@@ -70,6 +70,35 @@ export interface Mention {
   rect: number[];
 }
 
+/** One written dependency token. Columns are zero-based UTF-16 units and end is exclusive. */
+export interface LeanReference {
+  name: string;
+  line: number;
+  start: number;
+  end: number;
+  text: string;
+  part: "statement" | "proof";
+  basis: "source-index" | "reviewed-source";
+}
+
+/** An internal link printed in the PDF, with a target in the numbered index or bibliography. */
+export interface PdfReference {
+  page: number;
+  /** PDF points from the source page's top-left corner. */
+  rect: [number, number, number, number];
+  target: string;
+}
+
+export interface EditionSource {
+  files: Record<string, string>;
+  mentions: Mention[];
+  /** Written references keyed by the declaration whose source contains them. */
+  references?: Record<string, LeanReference[]>;
+  pdf_references?: PdfReference[];
+  /** Written citations whose targets are in the bibliography. */
+  pdf_citations?: PdfReference[];
+}
+
 export interface Claim {
   id: string;
   title: string;
@@ -77,6 +106,50 @@ export interface Claim {
   passage: string;
   lean: string[];
   checks?: string[];
+}
+
+/** Editorial links grounded in the paper. All IDs refer to the edition's passages. */
+export interface PaperArgument {
+  roots: string[];
+  nodes: { id: string; title: string; status?: "open" }[];
+  edges: {
+    /** The passage that uses or assumes the ingredient. */
+    from: string;
+    /** The ingredient in the argument, or the passage cited for context. */
+    to: string;
+    kind: "supports" | "assumes" | "cites";
+    /** The passage whose wording supports this relationship. */
+    because: string;
+    why: string;
+  }[];
+}
+
+/** A numbered item in the source PDF, identified by its named destination. */
+export interface NumberedPdfItem {
+  id: string;
+  kind: "section" | "subsection" | "subsubsection" | "equation" | "figure" | "table"
+    | "theorem" | "lemma" | "proposition" | "corollary" | "hypothesis" | "remark"
+    | "definition" | "example" | "claim" | "conjecture" | "axiom";
+  number: string;
+  label: string;
+  title: string;
+  page: number;
+  /** PDF points from the page's top-left corner. */
+  point: [number, number];
+  label_rect: [number, number, number, number];
+  lean_link?: { passage: string; relation: "direct" | "related" };
+  status?: "open";
+}
+
+/** The printed entry and its original links at a bibliography destination. */
+export interface PdfBibliographyEntry {
+  id: string;
+  label: string;
+  title: string;
+  text: string;
+  page: number;
+  rects: PdfReference["rect"][];
+  links: { url: string; label: string }[];
 }
 
 export interface Declaration {
@@ -208,6 +281,9 @@ export interface Edition {
     files: Record<string, string>;
   };
   claims: Claim[];
+  paper_argument?: PaperArgument;
+  numbered_index?: NumberedPdfItem[];
+  bibliography?: PdfBibliographyEntry[];
   sheets?: Sheet[];
   passages: Passage[];
   mentions: Mention[];
@@ -313,7 +389,7 @@ export async function loadEdition(slug: string): Promise<Edition> {
 }
 
 /** What only the Lean page, the PDF and a search need, kept out of the first screen. */
-export const loadSource = (slug: string) => json<{ files: Record<string, string>; mentions: Mention[] }>(paperFile(slug, "source.json"));
+export const loadSource = (slug: string) => json<EditionSource>(paperFile(slug, "source.json"));
 export const loadShelf = () => json<{ papers: ShelfItem[] }>(`${base}papers/index.json`);
 
 /** Whether Lean extraction is the default provenance for this edition's declaration records. */

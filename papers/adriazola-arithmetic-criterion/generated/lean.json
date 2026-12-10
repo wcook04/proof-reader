@@ -1,0 +1,4140 @@
+{
+  "lean_version": "leanprover/lean4:v4.37.0-rc2",
+  "modules": [
+    "JustRHLean.Accounting",
+    "JustRHLean.ArithmeticBound",
+    "JustRHLean.AuxiliaryField",
+    "JustRHLean.CosineBlocks",
+    "JustRHLean.Criterion",
+    "JustRHLean.ExponentialTails",
+    "JustRHLean.FieldWindow",
+    "JustRHLean.MellinG",
+    "JustRHLean.NearestPoles",
+    "JustRHLean.OneShift",
+    "JustRHLean.PowerSampling",
+    "JustRHLean.PrimeSum",
+    "JustRHLean.PsiReduction",
+    "JustRHLean.Sampling",
+    "JustRHLean.SamplingIdentity",
+    "JustRHLean.SamplingPsi",
+    "JustRHLean.StageClosed",
+    "JustRHLean.UpstreamBridge",
+    "JustRHLean.WeightCountAt",
+    "JustRHLean.Weights",
+    "JustRHLean.WindowCore",
+    "JustRHLean.ZeroSupremum",
+    "JustRHLean.ZetaCenter",
+    "JustRHLean.ZetaTaylor"
+  ],
+  "declarations": [
+    {
+      "name": "JustRH.barW",
+      "module": "JustRHLean.Accounting",
+      "kind": "def",
+      "line": 16,
+      "end_line": 18,
+      "type": "def barW {Φ : Type*} [Fintype Φ] {m : ℕ}\n    (w : Fin m → Φ → ℝ) (j : Fin m) : ℝ",
+      "doc": "The positive geometric mean $\\bar w_j$, specified by its logarithm.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.mainTerm",
+      "module": "JustRHLean.Accounting",
+      "kind": "def",
+      "line": 33,
+      "end_line": 36,
+      "type": "def mainTerm {T Φ : Type*} [Fintype T] [Fintype Φ] {m : ℕ}\n    (a : T → ℝ) (w : Fin m → Φ → ℝ) (lam : ℝ) : ℝ",
+      "doc": "The main term $\\mathcal M$ in `eq:account-main`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.barW"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.barW",
+          "line": 36,
+          "start": 21,
+          "end": 25,
+          "text": "barW",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.accounting",
+      "module": "JustRHLean.Accounting",
+      "kind": "theorem",
+      "line": 39,
+      "end_line": 105,
+      "type": "theorem accounting\n    {T Φ W : Type*} [Fintype T] [Nonempty T] [Fintype Φ] [Nonempty Φ]\n    [Fintype W] [Nonempty W]\n    (m : ℕ) (hm : 0 < m)\n    (a : T → ℝ) (ha : ∀ t, 0 < a t)\n    (w : Fin m → Φ → ℝ) (hw : ∀ j ρ, 0 < w j ρ)\n    (d : W → ℝ) (hd : ∀ u, 0 < d u)\n    (v g lam : ℝ) (hv : 0 < v)\n    (S Γ L μC : ℝ) (Tu μM μN h E : W → ℝ)\n    (hT : ∀ u, 0 < Tu u)\n    (e₁ e₂ e₃ e₄ e₅ e₆ e₇ : ℝ)\n    (he₁ : 0 ≤ e₁) (he₂ : 0 ≤ e₂) (he₃ : 0 ≤ e₃) (he₄ : 0 ≤ e₄)\n    (he₅ : 0 ≤ e₅) (he₆ : 0 ≤ e₆) (he₇ : 0 ≤ e₇)\n    (hgain : S ≤ Γ + e₁)\n    (hsource : ∀ u, μM u + Γ + L - E u ≤ μN u + e₂)\n    (hmean : weightedMean d (fun u => μN u - h u) ≤ μC + e₃)\n    (hheight : ∀ u,\n      μC + h u - L ≤ HΩ m a v lam - A a * Real.log (Tu u) + e₄)\n    (hlocal : ∀ u, E u ≤ (m : ℝ) * A a * g + e₅)\n    (hprime : ∀ u,\n      (∑ j, Real.log (barW w j * v / Real.pi)) + (m : ℝ) * g - e₆\n        ≤ Real.log (Tu u))\n    (hbase : ∀ u, -e₇ ≤ μM u) :\n    S - mainTerm a w lam ≤ e₁ + e₂ + e₃ + e₄ + e₅ + A a * e₆ + e₇",
+      "doc": "JustRH §3, proposition `prop:accounting`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.barW",
+        "JustRH.mainTerm"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.barW",
+          "line": 59,
+          "start": 22,
+          "end": 26,
+          "text": "barW",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.mainTerm",
+          "line": 62,
+          "start": 8,
+          "end": 16,
+          "text": "mainTerm",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.barW",
+          "line": 64,
+          "start": 49,
+          "end": 53,
+          "text": "barW",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.mainTerm",
+          "line": 65,
+          "start": 8,
+          "end": 16,
+          "text": "mainTerm",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.barW",
+          "line": 72,
+          "start": 29,
+          "end": 33,
+          "text": "barW",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.barW",
+          "line": 75,
+          "start": 10,
+          "end": 14,
+          "text": "barW",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.barW",
+          "line": 77,
+          "start": 37,
+          "end": 41,
+          "text": "barW",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.barW",
+          "line": 80,
+          "start": 10,
+          "end": 14,
+          "text": "barW",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.mainTerm",
+          "line": 81,
+          "start": 22,
+          "end": 30,
+          "text": "mainTerm",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.mainTerm",
+          "line": 93,
+          "start": 23,
+          "end": 31,
+          "text": "mainTerm",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.mainTerm",
+          "line": 99,
+          "start": 20,
+          "end": 28,
+          "text": "mainTerm",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.calB",
+      "module": "JustRHLean.ArithmeticBound",
+      "kind": "def",
+      "line": 20,
+      "end_line": 22,
+      "type": "def calB (ε x : ℝ) (e m k NT : ℕ) : ℝ",
+      "doc": "`ℬ = N_T a (1 + m²/k) + 2 n m² b x^ε`, with `a = x b`, `b = exp(x^ε)` and `n = 2^e`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.MeshPoint",
+      "module": "JustRHLean.ArithmeticBound",
+      "kind": "def",
+      "line": 28,
+      "end_line": 34,
+      "type": "def MeshPoint (ε : ℝ) (q d : ℕ) [Fact q.Prime] [Fact d.Prime] (x : ℝ) : Prop",
+      "doc": "The data of `hyp:one-shift-arithmetic` at one mesh point `x`: ranks with\n`eq:arithmetic-ranks`, a set `T₂` with `N₂ ≥ n x^{-ε}`, a weight set `T` with the bounds of\n`lem:weight-count`, and a shift, weights and nodes with `eq:weight-ranges` and\n`eq:arithmetic-bound`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.IsLeastPowTwoExp",
+        "JustRH.WeightCount",
+        "JustRH.WeightRanges",
+        "JustRH.calB",
+        "JustRH.excess"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.IsLeastPowTwoExp",
+          "line": 29,
+          "start": 11,
+          "end": 27,
+          "text": "IsLeastPowTwoExp",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.WeightCount",
+          "line": 31,
+          "start": 63,
+          "end": 74,
+          "text": "WeightCount",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.WeightRanges",
+          "line": 33,
+          "start": 4,
+          "end": 16,
+          "text": "WeightRanges",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.excess",
+          "line": 34,
+          "start": 4,
+          "end": 10,
+          "text": "excess",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.calB",
+          "line": 34,
+          "start": 39,
+          "end": 43,
+          "text": "calB",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.OneShiftArithmetic",
+      "module": "JustRHLean.ArithmeticBound",
+      "kind": "def",
+      "line": 37,
+      "end_line": 44,
+      "type": "def OneShiftArithmetic : Prop",
+      "doc": "`hyp:one-shift-arithmetic` (open input B).",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.FieldWindowAt",
+        "JustRH.MeshPoint"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.FieldWindowAt",
+          "line": 41,
+          "start": 8,
+          "end": 21,
+          "text": "FieldWindowAt",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.MeshPoint",
+          "line": 44,
+          "start": 19,
+          "end": 28,
+          "text": "MeshPoint",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.SparseSamplingStatement",
+      "module": "JustRHLean.ArithmeticBound",
+      "kind": "def",
+      "line": 49,
+      "end_line": 55,
+      "type": "def SparseSamplingStatement : Prop",
+      "doc": "The statement of `lem:sparse-sampling` (§2), as in `JustRH.sparse_sampling`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 54,
+          "start": 16,
+          "end": 17,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.OneShiftStatement",
+      "module": "JustRHLean.ArithmeticBound",
+      "kind": "def",
+      "line": 58,
+      "end_line": 67,
+      "type": "def OneShiftStatement : Prop",
+      "doc": "The statement of `prop:one-shift` (§5), as in `JustRH.one_shift`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.FieldWindowAt",
+        "JustRH.Fy",
+        "JustRH.IsLeastPowTwoExp",
+        "JustRH.WeightCount",
+        "JustRH.WeightRanges",
+        "JustRH.excess"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.FieldWindowAt",
+          "line": 61,
+          "start": 6,
+          "end": 19,
+          "text": "FieldWindowAt",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.IsLeastPowTwoExp",
+          "line": 62,
+          "start": 15,
+          "end": 31,
+          "text": "IsLeastPowTwoExp",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.WeightCount",
+          "line": 63,
+          "start": 67,
+          "end": 78,
+          "text": "WeightCount",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.WeightRanges",
+          "line": 65,
+          "start": 8,
+          "end": 20,
+          "text": "WeightRanges",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.excess",
+          "line": 66,
+          "start": 9,
+          "end": 15,
+          "text": "excess",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Fy",
+          "line": 67,
+          "start": 28,
+          "end": 30,
+          "text": "Fy",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.calB_div_le",
+      "module": "JustRHLean.ArithmeticBound",
+      "kind": "lemma",
+      "line": 72,
+      "end_line": 92,
+      "type": "lemma calB_div_le {x b n N₂ NT m k P R M1 M2 : ℝ} (hx : 0 < x) (hb : 0 < b) (hn : 0 < n)\n    (hN₂ : 0 < N₂) (hNT : 0 < NT) (hm : 0 < m) (hk : 0 < k) (hP : 0 < P) (hR : 0 < R)\n    (hM1 : 0 < M1) (h1 : n / P ≤ N₂) (h2 : n / (2 * R) ≤ NT) (h3 : M1 ≤ m) (h4 : m ≤ M2)\n    (h5 : x * m ≤ k) :\n    (NT * (x * b) * (1 + m ^ 2 / k) + 2 * n * m ^ 2 * b * P) / (NT * m * b * (N₂ / n) / 2) ≤\n      2 * x * P / M1 + 2 * P + 8 * R * M2 * P ^ 2",
+      "doc": "`ℬ/Q = (2x/δ₂)(1/m + m/k) + 4 n m x^ε / (N_T δ₂)` and its bound, in abstract form.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.G_le_of_meshPoint",
+      "module": "JustRHLean.ArithmeticBound",
+      "kind": "lemma",
+      "line": 137,
+      "end_line": 207,
+      "type": "lemma G_le_of_meshPoint {ε J U x : ℝ} (hε : 0 < ε) (hε' : ε < 1 / 52) {q d : ℕ}\n    [Fact q.Prime] [Fact d.Prime] (hFW : FieldWindowAt ε J U q d) (hxU : x ∈ Set.Icc U (U ^ J))\n    (hx2 : 2 ≤ x) {X₀ : ℝ} (hX₀ : X₀ ≤ x)\n    (hone : ∀ (U : ℝ) (q d : ℕ) (_ : Fact q.Prime) (_ : Fact d.Prime),\n      FieldWindowAt ε J U q d → ∀ x ∈ Set.Icc U (U ^ J), X₀ ≤ x →\n      ∀ e : ℕ, IsLeastPowTwoExp e (x ^ (2 + 8 * ε)) →\n      ∀ T₂ T : Finset (AuxH e), (2 : ℝ) ^ e * x ^ (-ε) ≤ T₂.card → WeightCount ε x T₂ T →\n      ∀ (u₀ : AuxH e) (m : ℕ), 1 ≤ m → ∀ (a : AuxH e → ℝ) (w : Fin m → AuxGal e → ℝ),\n        WeightRanges ε x T₂ T u₀ a w →\n        |excess q d e T a w / Qnorm ε x m T₂ T -\n          4 * ∑ h : AuxH e, Fy q d e x (Multiplicative.ofAdd 1, 1, h)| ≤ 1)\n    (hmp : MeshPoint ε q d x) : G x ≤ 16 * x ^ (1 / 2 + 8 * ε)",
+      "doc": "The pointwise bound in the proof of `thm:arithmetic-rh`: at a mesh point `x ≥ 2` of a\nwindow on which `prop:field-window` holds, and where the error of `prop:one-shift` is at most\n`1`, one has `G(x) ≤ 16 x^{1/2 + 8ε}`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.FieldWindowAt",
+        "JustRH.Fy",
+        "JustRH.G",
+        "JustRH.IsLeastPowTwoExp",
+        "JustRH.MeshPoint",
+        "JustRH.Qnorm",
+        "JustRH.WeightCount",
+        "JustRH.WeightRanges",
+        "JustRH.excess"
+      ],
+      "value_dependencies": [
+        "JustRH.Geta",
+        "JustRH.calB",
+        "JustRH.calB_div_le",
+        "JustRH.chiNeg",
+        "JustRH.chiNegProd",
+        "JustRH.field_projection"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.FieldWindowAt",
+          "line": 138,
+          "start": 41,
+          "end": 54,
+          "text": "FieldWindowAt",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.FieldWindowAt",
+          "line": 141,
+          "start": 6,
+          "end": 19,
+          "text": "FieldWindowAt",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.IsLeastPowTwoExp",
+          "line": 142,
+          "start": 15,
+          "end": 31,
+          "text": "IsLeastPowTwoExp",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.WeightCount",
+          "line": 143,
+          "start": 67,
+          "end": 78,
+          "text": "WeightCount",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.WeightRanges",
+          "line": 145,
+          "start": 8,
+          "end": 20,
+          "text": "WeightRanges",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.excess",
+          "line": 146,
+          "start": 9,
+          "end": 15,
+          "text": "excess",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Qnorm",
+          "line": 146,
+          "start": 30,
+          "end": 35,
+          "text": "Qnorm",
+          "part": "statement",
+          "basis": "reviewed-source"
+        },
+        {
+          "name": "JustRH.Fy",
+          "line": 147,
+          "start": 28,
+          "end": 30,
+          "text": "Fy",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.MeshPoint",
+          "line": 148,
+          "start": 11,
+          "end": 20,
+          "text": "MeshPoint",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 148,
+          "start": 32,
+          "end": 33,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.field_projection",
+          "line": 178,
+          "start": 16,
+          "end": 32,
+          "text": "field_projection",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 180,
+          "start": 38,
+          "end": 42,
+          "text": "Geta",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 180,
+          "start": 44,
+          "end": 50,
+          "text": "chiNeg",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 181,
+          "start": 38,
+          "end": 42,
+          "text": "Geta",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 181,
+          "start": 44,
+          "end": 50,
+          "text": "chiNeg",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 182,
+          "start": 38,
+          "end": 42,
+          "text": "Geta",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNegProd",
+          "line": 182,
+          "start": 44,
+          "end": 54,
+          "text": "chiNegProd",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 183,
+          "start": 12,
+          "end": 13,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.excess",
+          "line": 183,
+          "start": 18,
+          "end": 24,
+          "text": "excess",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Qnorm",
+          "line": 183,
+          "start": 39,
+          "end": 44,
+          "text": "Qnorm",
+          "part": "proof",
+          "basis": "reviewed-source"
+        },
+        {
+          "name": "JustRH.Qnorm",
+          "line": 190,
+          "start": 16,
+          "end": 21,
+          "text": "Qnorm",
+          "part": "proof",
+          "basis": "reviewed-source"
+        },
+        {
+          "name": "JustRH.Qnorm",
+          "line": 190,
+          "start": 46,
+          "end": 51,
+          "text": "Qnorm",
+          "part": "proof",
+          "basis": "reviewed-source"
+        },
+        {
+          "name": "JustRH.excess",
+          "line": 191,
+          "start": 13,
+          "end": 19,
+          "text": "excess",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Qnorm",
+          "line": 191,
+          "start": 34,
+          "end": 39,
+          "text": "Qnorm",
+          "part": "proof",
+          "basis": "reviewed-source"
+        },
+        {
+          "name": "JustRH.calB",
+          "line": 192,
+          "start": 21,
+          "end": 25,
+          "text": "calB",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Qnorm",
+          "line": 192,
+          "start": 45,
+          "end": 50,
+          "text": "Qnorm",
+          "part": "proof",
+          "basis": "reviewed-source"
+        },
+        {
+          "name": "JustRH.calB",
+          "line": 195,
+          "start": 13,
+          "end": 17,
+          "text": "calB",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Qnorm",
+          "line": 195,
+          "start": 37,
+          "end": 42,
+          "text": "Qnorm",
+          "part": "proof",
+          "basis": "reviewed-source"
+        },
+        {
+          "name": "JustRH.calB",
+          "line": 198,
+          "start": 11,
+          "end": 15,
+          "text": "calB",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Qnorm",
+          "line": 198,
+          "start": 16,
+          "end": 21,
+          "text": "Qnorm",
+          "part": "proof",
+          "basis": "reviewed-source"
+        },
+        {
+          "name": "JustRH.calB_div_le",
+          "line": 199,
+          "start": 11,
+          "end": 22,
+          "text": "calB_div_le",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.re_le_half_of_inputs",
+      "module": "JustRHLean.ArithmeticBound",
+      "kind": "theorem",
+      "line": 213,
+      "end_line": 235,
+      "type": "theorem re_le_half_of_inputs (hSS : SparseSamplingStatement) (hOS : OneShiftStatement)\n    (h : OneShiftArithmetic) {s : ℂ} (hs : riemannZeta s = 0)\n    (htriv : ¬∃ n : ℕ, s = -2 * (n + 1)) (hs1 : s ≠ 1) : s.re ≤ 1 / 2",
+      "doc": "Under `hyp:one-shift-arithmetic`, every zero of `ζ` other than the trivial zeros and\n`s = 1` has real part at most `1/2`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.OneShiftArithmetic",
+        "JustRH.OneShiftStatement",
+        "JustRH.SparseSamplingStatement"
+      ],
+      "value_dependencies": [
+        "JustRH.G_le_of_meshPoint"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.SparseSamplingStatement",
+          "line": 213,
+          "start": 36,
+          "end": 59,
+          "text": "SparseSamplingStatement",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.OneShiftStatement",
+          "line": 213,
+          "start": 68,
+          "end": 85,
+          "text": "OneShiftStatement",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.OneShiftArithmetic",
+          "line": 214,
+          "start": 9,
+          "end": 27,
+          "text": "OneShiftArithmetic",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G_le_of_meshPoint",
+          "line": 234,
+          "start": 8,
+          "end": 25,
+          "text": "G_le_of_meshPoint",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.arithmetic_rh_of_inputs",
+      "module": "JustRHLean.ArithmeticBound",
+      "kind": "theorem",
+      "line": 239,
+      "end_line": 268,
+      "type": "theorem arithmetic_rh_of_inputs (hSS : SparseSamplingStatement) (hOS : OneShiftStatement)\n    (h : OneShiftArithmetic) : RiemannHypothesis",
+      "doc": "`thm:arithmetic-rh` from the statements of `lem:sparse-sampling` and `prop:one-shift`:\nwith these two, `hyp:one-shift-arithmetic` implies the Riemann hypothesis.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.OneShiftArithmetic",
+        "JustRH.OneShiftStatement",
+        "JustRH.SparseSamplingStatement"
+      ],
+      "value_dependencies": [
+        "JustRH.re_le_half_of_inputs"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.SparseSamplingStatement",
+          "line": 239,
+          "start": 39,
+          "end": 62,
+          "text": "SparseSamplingStatement",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.OneShiftStatement",
+          "line": 239,
+          "start": 71,
+          "end": 88,
+          "text": "OneShiftStatement",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.OneShiftArithmetic",
+          "line": 240,
+          "start": 9,
+          "end": 27,
+          "text": "OneShiftArithmetic",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.re_le_half_of_inputs",
+          "line": 243,
+          "start": 13,
+          "end": 33,
+          "text": "re_le_half_of_inputs",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.re_le_half_of_inputs",
+          "line": 266,
+          "start": 13,
+          "end": 33,
+          "text": "re_le_half_of_inputs",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.arithmetic_rh_of_sparse_sampling",
+      "module": "JustRHLean.ArithmeticBound",
+      "kind": "theorem",
+      "line": 272,
+      "end_line": 274,
+      "type": "theorem arithmetic_rh_of_sparse_sampling (hSS : SparseSamplingStatement)\n    (h : OneShiftArithmetic) : RiemannHypothesis",
+      "doc": "`thm:arithmetic-rh` with sparse sampling as the explicit §2 input. The proof calls\n`one_shift`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.OneShiftArithmetic",
+        "JustRH.SparseSamplingStatement"
+      ],
+      "value_dependencies": [
+        "JustRH.arithmetic_rh_of_inputs",
+        "JustRH.one_shift"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.SparseSamplingStatement",
+          "line": 272,
+          "start": 48,
+          "end": 71,
+          "text": "SparseSamplingStatement",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.OneShiftArithmetic",
+          "line": 273,
+          "start": 9,
+          "end": 27,
+          "text": "OneShiftArithmetic",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.arithmetic_rh_of_inputs",
+          "line": 274,
+          "start": 2,
+          "end": 25,
+          "text": "arithmetic_rh_of_inputs",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.one_shift",
+          "line": 274,
+          "start": 30,
+          "end": 39,
+          "text": "one_shift",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.arithmetic_rh",
+      "module": "JustRHLean.ArithmeticBound",
+      "kind": "theorem",
+      "line": 309,
+      "end_line": 310,
+      "type": "theorem arithmetic_rh (h : OneShiftArithmetic) : RiemannHypothesis",
+      "doc": "JustRH §6, `thm:arithmetic-rh`: `hyp:one-shift-arithmetic` implies the Riemann\nhypothesis. The proof calls `sparse_sampling`. Every result on this path is proved, so\n`hyp:one-shift-arithmetic` is the sole hypothesis.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.OneShiftArithmetic"
+      ],
+      "value_dependencies": [
+        "JustRH.arithmetic_rh_of_sparse_sampling",
+        "JustRH.sparse_sampling"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.OneShiftArithmetic",
+          "line": 309,
+          "start": 27,
+          "end": 45,
+          "text": "OneShiftArithmetic",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.arithmetic_rh_of_sparse_sampling",
+          "line": 310,
+          "start": 2,
+          "end": 34,
+          "text": "arithmetic_rh_of_sparse_sampling",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sparse_sampling",
+          "line": 310,
+          "start": 35,
+          "end": 50,
+          "text": "sparse_sampling",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.AuxPrimes",
+      "module": "JustRHLean.AuxiliaryField",
+      "kind": "structure",
+      "line": 31,
+      "end_line": 35,
+      "type": "structure AuxPrimes (q d : ℕ) : Prop",
+      "doc": "The conditions of §4 on the primes `q, d` (their primality enters as `Fact` instances):\n`q ≠ d`, `q ≡ 3 (mod 8)`, `d ≡ 7 (mod 16)`, `d ≡ -1 (mod q)`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.chiNeg",
+      "module": "JustRHLean.AuxiliaryField",
+      "kind": "def",
+      "line": 38,
+      "end_line": 39,
+      "type": "def chiNeg (ℓ : ℕ) [Fact ℓ.Prime] : DirichletCharacter ℂ ℓ",
+      "doc": "`χ_{-ℓ}`, whose value at `a` is the Legendre symbol `(a/ℓ)`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.chiNegProd",
+      "module": "JustRHLean.AuxiliaryField",
+      "kind": "def",
+      "line": 42,
+      "end_line": 44,
+      "type": "def chiNegProd (q d : ℕ) [Fact q.Prime] [Fact d.Prime] : DirichletCharacter ℂ (q * d)",
+      "doc": "The product `χ_{-q} χ_{-d}`, at level `qd`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.chiNeg"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.chiNeg",
+          "line": 43,
+          "start": 54,
+          "end": 60,
+          "text": "chiNeg",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 44,
+          "start": 55,
+          "end": 61,
+          "text": "chiNeg",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.aux_field",
+      "module": "JustRHLean.AuxiliaryField",
+      "kind": "theorem",
+      "line": 1205,
+      "end_line": 1227,
+      "type": "theorem aux_field (q d e : ℕ) [Fact q.Prime] [Fact d.Prime] (hqd : AuxPrimes q d)\n    (he : 1 ≤ e) :\n    (IsCyclic (AuxH e) ∧ Nat.card (AuxH e) = 2 ^ e) ∧\n    FiniteDimensional ℚ (auxField q d e) ∧\n    NumberField.IsCMField (auxField q d e) ∧\n    (∀ x : auxField q d e,\n      x ∈ NumberField.maximalRealSubfield (auxField q d e) ↔\n        (x : ℂ) ∈ auxRealField q d e) ∧\n    IsGalois ℚ (auxField q d e) ∧\n    ∃ σ : AuxGal e ≃* (auxField q d e ≃ₐ[ℚ] auxField q d e),\n      (∀ (g : AuxGal e) (x : auxField q d e), (x : ℂ) = sqrtNeg d →\n        ((σ g x : auxField q d e) : ℂ) = coordSign g.1 * sqrtNeg d) ∧\n      (∀ (g : AuxGal e) (x : auxField q d e), (x : ℂ) = sqrtNeg q →\n        ((σ g x : auxField q d e) : ℂ) = coordSign g.2.1 * sqrtNeg q) ∧\n      (∀ (g : AuxGal e) (a : (ZMod (levelM e))ˣ), g.2.2 = QuotientGroup.mk a →\n        ∀ x : auxField q d e, (x : ℂ) = zetaM e + (zetaM e)⁻¹ →\n          ((σ g x : auxField q d e) : ℂ) =\n            zetaM e ^ (a : ZMod (levelM e)).val + (zetaM e ^ (a : ZMod (levelM e)).val)⁻¹) ∧\n      (∀ x : auxField q d e,\n        ((σ (Multiplicative.ofAdd 1, Multiplicative.ofAdd 1, 1) x : auxField q d e) : ℂ) =\n          starRingEnd ℂ (x : ℂ))",
+      "doc": "JustRH §4, `prop:aux-field`. The clause on `ζ_M + ζ_M⁻¹` fixes the identification of the\n`H` factor; the manuscript uses it in its proof and in the Frobenius computation after it.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.AuxPrimes"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.AuxPrimes",
+          "line": 1205,
+          "start": 67,
+          "end": 76,
+          "text": "AuxPrimes",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.Geta",
+      "module": "JustRHLean.AuxiliaryField",
+      "kind": "def",
+      "line": 1240,
+      "end_line": 1243,
+      "type": "def Geta {N : ℕ} [NeZero N] (η : DirichletCharacter ℂ N) (y : ℝ) : ℂ",
+      "doc": "`G_η(y) = ∑_{r ≤ y} Λ(r) η(r) (y/r - 1) + y L'(1,η)/L(1,η)`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.Gprim",
+      "module": "JustRHLean.AuxiliaryField",
+      "kind": "def",
+      "line": 1246,
+      "end_line": 1248,
+      "type": "def Gprim {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (y : ℝ) : ℂ",
+      "doc": "`G_{χ}` for the primitive character `χ` attached to a Dirichlet character, with `G_1 = G`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G",
+        "JustRH.Geta"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 1248,
+          "start": 27,
+          "end": 28,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 1248,
+          "start": 41,
+          "end": 45,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.IsLeastPowTwoExp",
+      "module": "JustRHLean.AuxiliaryField",
+      "kind": "def",
+      "line": 1251,
+      "end_line": 1252,
+      "type": "def IsLeastPowTwoExp (e : ℕ) (X : ℝ) : Prop",
+      "doc": "`2^e` is the least power of two that is at least `X`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.thin_eventually",
+      "module": "JustRHLean.AuxiliaryField",
+      "kind": "lemma",
+      "line": 1444,
+      "end_line": 1523,
+      "type": "lemma thin_eventually (ε c1 C1 cstar : ℝ) (hε : 0 < ε) (hc1 : 0 < c1) (hC1 : 0 < C1)\n    (hcs : 0 < cstar) :\n    ∀ᶠ x : ℝ in atTop, ∀ y : ℝ, Real.exp (x ^ (ε / 3)) / 3 ≤ y →\n      2 ≤ y ∧\n      C1 * (8 / c1 ^ 2 * (1 + c1 * Real.sqrt (Real.log y) / 2) * Real.exp (-c1 * Real.sqrt (Real.log y) / 2)) ≤\n        Real.exp (-(x ^ (ε / 8))) ∧\n      ∀ lam : ℝ, 1 ≤ lam → lam ≤ 6 * x ^ (ε / 5) * Real.log x ^ 2 →\n        thinBound c1 C1 lam cstar y ≤ Real.exp (-(x ^ (ε / 8)))",
+      "doc": "The asymptotic step of Proposition 4.2: once `x` is large, Proposition 5.3's bound and\nthe trivial-character bound both fall below `Real.exp (-x^(ε/8))` for `y ≥ Real.exp (x^(ε/3)) / 3`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.real_prim_two_pow_le_eight",
+      "module": "JustRHLean.AuxiliaryField",
+      "kind": "lemma",
+      "line": 1565,
+      "end_line": 1582,
+      "type": "lemma real_prim_two_pow_le_eight {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)\n    (hp : χ.IsPrimitive) (hr : IsRealChar χ) (k : ℕ) (hN : N ∣ 2 ^ k) : N ≤ 8",
+      "doc": "A real primitive character whose conductor is a power of two has conductor at most `8`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.cosine_blocks_int",
+      "module": "JustRHLean.CosineBlocks",
+      "kind": "theorem",
+      "line": 18,
+      "end_line": 24,
+      "type": "theorem cosine_blocks_int {φ : ℝ} (hφ0 : 0 < φ) (hφ1 : φ < π / 2) (α : ℝ) (m : ℤ) :\n    ∃ j : ℤ, m ≤ j ∧ j < m + (⌈2 * π / φ⌉₊ : ℤ) ∧ 1 / 2 ≤ Real.cos (α + j * φ)",
+      "doc": null,
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [
+        "JustRH.cosine_blocks"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.cosine_blocks",
+          "line": 20,
+          "start": 27,
+          "end": 40,
+          "text": "cosine_blocks",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.zeta_taylor",
+      "module": "JustRHLean.Criterion",
+      "kind": "theorem",
+      "line": 28,
+      "end_line": 29,
+      "type": "theorem zeta_taylor : ZetaTaylorInput",
+      "doc": "JustRH Section 2, the expansion `eq:coefficient-poles` from the nearest conjugate pair of\npoles, as the statement `ZetaTaylorInput` about the power series of\n`-ζ'/ζ(s) · 1/(s(s-1)) - 1/(s-1)² + (1+γ)/(s-1)` at a real point `σ > 1`. The proof is in\n`ZetaTaylor.lean`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [
+        "JustRH.zetaTaylorInput"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.zetaTaylorInput",
+          "line": 29,
+          "start": 2,
+          "end": 17,
+          "text": "zetaTaylorInput",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.pole_coefficients",
+      "module": "JustRHLean.Criterion",
+      "kind": "theorem",
+      "line": 34,
+      "end_line": 35,
+      "type": "theorem pole_coefficients : PoleCoefficientInput",
+      "doc": "JustRH Section 2, the expansion `eq:coefficient-poles` for the Taylor coefficients\n`eq:coefficient-integral` of the Mellin transform of `G`. Proved from `zeta_taylor` and the Mellin\ntransform `eq:mellin-transform`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [
+        "JustRH.poleCoefficientInput_of_zetaTaylor",
+        "JustRH.zeta_taylor"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.poleCoefficientInput_of_zetaTaylor",
+          "line": 35,
+          "start": 2,
+          "end": 36,
+          "text": "poleCoefficientInput_of_zetaTaylor",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.zeta_taylor",
+          "line": 35,
+          "start": 37,
+          "end": 48,
+          "text": "zeta_taylor",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.window_criterion",
+      "module": "JustRHLean.Criterion",
+      "kind": "theorem",
+      "line": 39,
+      "end_line": 43,
+      "type": "theorem window_criterion (θ lam C : ℝ) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)\n    (hlam : 1 < lam) (hC : 0 < C)\n    (h : ∀ Y₀ : ℝ, ∃ Y ≥ Y₀, ∀ x ∈ Set.Icc Y (Y ^ lam), G x ≤ C * x ^ θ) :\n    ∀ s : ℂ, θ < s.re → s ≠ 1 → riemannZeta s ≠ 0",
+      "doc": "JustRH Section 2, window criterion (`thm:window-criterion`). Proved from\n`pole_coefficients`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [
+        "JustRH.pole_coefficients",
+        "JustRH.window_criterion_of_poleInput"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 41,
+          "start": 56,
+          "end": 57,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.window_criterion_of_poleInput",
+          "line": 43,
+          "start": 2,
+          "end": 31,
+          "text": "window_criterion_of_poleInput",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.pole_coefficients",
+          "line": 43,
+          "start": 32,
+          "end": 49,
+          "text": "pole_coefficients",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.rh_criterion",
+      "module": "JustRHLean.Criterion",
+      "kind": "theorem",
+      "line": 77,
+      "end_line": 105,
+      "type": "theorem rh_criterion (c : ℝ) (hc : 0 < c)\n    (h : ∃ ε₀ > 0, ∀ ε : ℝ, 0 < ε → ε < ε₀ →\n      ∃ lam : ℝ, 1 < lam ∧ ∃ C : ℝ, 0 < C ∧ ∀ Y₀ : ℝ, ∃ Y ≥ Y₀,\n        ∀ x ∈ Set.Icc Y (Y ^ lam), G x ≤ C * x ^ (1 / 2 + c * ε)) :\n    RiemannHypothesis",
+      "doc": "JustRH Section 2, RH criterion (`thm:rh-criterion`).",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 80,
+          "start": 35,
+          "end": 36,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.truncated_explicit_formula",
+      "module": "JustRHLean.Criterion",
+      "kind": "theorem",
+      "line": 112,
+      "end_line": 113,
+      "type": "theorem truncated_explicit_formula : ExplicitFormulaInput",
+      "doc": "The truncated explicit formula of von Mangoldt at half-integers, in the form\n`ExplicitFormulaInput`: for `x = n + 1/2` there is a height `T` with `x ≤ T ≤ 2x` such that\n`ψ(x) - x + ∑_{|Im ρ| ≤ T} m_ρ x^ρ/ρ` is at most `C log²(2x)` in absolute value. The proof is the\nupstream theorem `explicitFormula_closed` of Alpöge and Claude at the trivial character, see\n`UpstreamBridge.lean`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [
+        "JustRH.explicitFormulaInput"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.explicitFormulaInput",
+          "line": 113,
+          "start": 2,
+          "end": 22,
+          "text": "explicitFormulaInput",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.unit_zero_count",
+      "module": "JustRHLean.Criterion",
+      "kind": "theorem",
+      "line": 119,
+      "end_line": 120,
+      "type": "theorem unit_zero_count : UnitZeroCountInput",
+      "doc": "The zero count in unit intervals of heights, in the form `UnitZeroCountInput`: the nontrivial\nzeros with `k < |Im ρ| ≤ k + 1`, counted with multiplicity, number at most `C log (k + 1)`. The\nproof is the upstream theorem `zerosWindow_closed` of Alpöge and Claude at the trivial character,\nsee `UpstreamBridge.lean`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [
+        "JustRH.unitZeroCountInput"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.unitZeroCountInput",
+          "line": 120,
+          "start": 2,
+          "end": 20,
+          "text": "unitZeroCountInput",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.sampling_psi_lt_one",
+      "module": "JustRHLean.Criterion",
+      "kind": "theorem",
+      "line": 125,
+      "end_line": 126,
+      "type": "theorem sampling_psi_lt_one : SamplingPsiInput",
+      "doc": "JustRH Section 2, `eq:sampling-psi` when the supremum `Θ` of the real parts of the\nnontrivial zeros is less than `1`: `|ψ(t) - t| ≤ A t^Θ log²(2t)` for `t ≥ 2`. Proved from\n`truncated_explicit_formula` and `unit_zero_count`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [
+        "JustRH.samplingPsiInput_of_explicit_formula_and_count",
+        "JustRH.truncated_explicit_formula",
+        "JustRH.unit_zero_count"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.samplingPsiInput_of_explicit_formula_and_count",
+          "line": 126,
+          "start": 2,
+          "end": 48,
+          "text": "samplingPsiInput_of_explicit_formula_and_count",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.truncated_explicit_formula",
+          "line": 126,
+          "start": 49,
+          "end": 75,
+          "text": "truncated_explicit_formula",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.unit_zero_count",
+          "line": 126,
+          "start": 76,
+          "end": 91,
+          "text": "unit_zero_count",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.sparse_sampling",
+      "module": "JustRHLean.Criterion",
+      "kind": "theorem",
+      "line": 130,
+      "end_line": 138,
+      "type": "theorem sparse_sampling (θ lam κ C K : ℝ) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)\n    (hlam : 1 < lam) (hκ0 : 0 < κ) (hκ1 : κ < 1) (hC : 0 < C) (hK : 0 < K)\n    (h : ∀ Y₀ : ℝ, ∃ Y ≥ Y₀, ∃ (ν : ℕ) (x : ℕ → ℝ),\n      x 0 = Y ∧ x ν = Y ^ lam ∧\n      (∀ i < ν, x i < x (i + 1) ∧ x (i + 1) - x i ≤ K * x i ^ (1 - κ)) ∧\n      (∀ i ≤ ν, G (x i) ≤ C * x i ^ θ)) :\n    ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 → s.re ≤ θ",
+      "doc": "JustRH Section 2, sparse sampling (`lem:sparse-sampling`). Proved from `sampling_psi_lt_one`\nand `window_criterion`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [
+        "JustRH.sampling_psi_lt_one",
+        "JustRH.sparse_sampling_of_inputs",
+        "JustRH.window_criterion"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 135,
+          "start": 16,
+          "end": 17,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sparse_sampling_of_inputs",
+          "line": 137,
+          "start": 2,
+          "end": 27,
+          "text": "sparse_sampling_of_inputs",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sampling_psi_lt_one",
+          "line": 137,
+          "start": 28,
+          "end": 47,
+          "text": "sampling_psi_lt_one",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.window_criterion",
+          "line": 137,
+          "start": 48,
+          "end": 64,
+          "text": "window_criterion",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.exponential_tail_left",
+      "module": "JustRHLean.ExponentialTails",
+      "kind": "lemma",
+      "line": 53,
+      "end_line": 105,
+      "type": "lemma exponential_tail_left (n : ℕ) (hn : 0 < n) {a U : ℝ} (ha : 0 < a) (hU : 0 < U)\n    (hz : a * U / n ≤ 1) :\n    (∫ x in Ioc 0 U, density (n - 1) a x) ≤\n      a ^ (-(n : ℝ)) * exp (-(n : ℝ) * windowI (a * U / n))",
+      "doc": null,
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.exponential_tail_right",
+      "module": "JustRHLean.ExponentialTails",
+      "kind": "lemma",
+      "line": 108,
+      "end_line": 160,
+      "type": "lemma exponential_tail_right (n : ℕ) (hn : 0 < n) {a U : ℝ} (ha : 0 < a) (hU : 0 < U)\n    (hz : 1 ≤ a * U / n) :\n    (∫ x in Ioi U, density (n - 1) a x) ≤\n      a ^ (-(n : ℝ)) * exp (-(n : ℝ) * windowI (a * U / n))",
+      "doc": null,
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.field_window_of_stage_inputsA",
+      "module": "JustRHLean.FieldWindow",
+      "kind": "theorem",
+      "line": 24,
+      "end_line": 122,
+      "type": "theorem field_window_of_stage_inputsA (ε J a : ℝ) (hε : 0 < ε) (hε' : ε < 1 / 52) (_hJ : 1 < J)\n    (_ha : 0 < a) (ha1 : a ≤ 1) (hS1 : Stage1InputA ε J a) (hS2 : Stage2InputA ε J a) :\n    ∃ U₀ : ℝ, ∀ U ≥ U₀, ∃ q d : ℕ, ∃ (_ : Fact q.Prime) (_ : Fact d.Prime),\n      AuxPrimes q d ∧\n      (∀ y ∈ Set.Icc U (U ^ J),\n        ‖Geta (chiNeg q) y‖ ≤ y ^ (1 / 2 + ε) ∧\n        ‖Geta (chiNeg d) y‖ ≤ y ^ (1 / 2 + ε) ∧\n        ‖Geta (chiNegProd q d) y‖ ≤ y ^ (1 / 2 + ε)) ∧\n      ∀ x ∈ Set.Icc U (U ^ J), ∀ e : ℕ, IsLeastPowTwoExp e (x ^ (2 + 8 * ε)) →\n        ∀ ψ : AuxGal e →* ℂˣ, ∀ y : ℝ, Real.exp (x ^ (ε / 3)) / 3 ≤ y →\n          ‖Gprim (chiPsi q d e ψ) y‖ / y ≤ Real.exp (-(x ^ (ε / 8)))",
+      "doc": null,
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.AuxPrimes",
+        "JustRH.Geta",
+        "JustRH.Gprim",
+        "JustRH.IsLeastPowTwoExp",
+        "JustRH.chiNeg",
+        "JustRH.chiNegProd"
+      ],
+      "value_dependencies": [
+        "JustRH.real_prim_two_pow_le_eight",
+        "JustRH.thin_eventually"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.AuxPrimes",
+          "line": 27,
+          "start": 6,
+          "end": 15,
+          "text": "AuxPrimes",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 29,
+          "start": 9,
+          "end": 13,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 29,
+          "start": 15,
+          "end": 21,
+          "text": "chiNeg",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 30,
+          "start": 9,
+          "end": 13,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 30,
+          "start": 15,
+          "end": 21,
+          "text": "chiNeg",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 31,
+          "start": 9,
+          "end": 13,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNegProd",
+          "line": 31,
+          "start": 15,
+          "end": 25,
+          "text": "chiNegProd",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.IsLeastPowTwoExp",
+          "line": 32,
+          "start": 40,
+          "end": 56,
+          "text": "IsLeastPowTwoExp",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Gprim",
+          "line": 34,
+          "start": 11,
+          "end": 16,
+          "text": "Gprim",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.thin_eventually",
+          "line": 52,
+          "start": 5,
+          "end": 20,
+          "text": "thin_eventually",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Gprim",
+          "line": 82,
+          "start": 9,
+          "end": 14,
+          "text": "Gprim",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.real_prim_two_pow_le_eight",
+          "line": 118,
+          "start": 25,
+          "end": 51,
+          "text": "real_prim_two_pow_le_eight",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.field_window",
+      "module": "JustRHLean.FieldWindow",
+      "kind": "theorem",
+      "line": 125,
+      "end_line": 145,
+      "type": "theorem field_window (ε J : ℝ) (hε : 0 < ε) (hε' : ε < 1 / 52) (hJ : 1 < J) :\n    ∃ U₀ : ℝ, ∀ U ≥ U₀, ∃ q d : ℕ, ∃ (_ : Fact q.Prime) (_ : Fact d.Prime),\n      AuxPrimes q d ∧\n      (∀ y ∈ Set.Icc U (U ^ J),\n        ‖Geta (chiNeg q) y‖ ≤ y ^ (1 / 2 + ε) ∧\n        ‖Geta (chiNeg d) y‖ ≤ y ^ (1 / 2 + ε) ∧\n        ‖Geta (chiNegProd q d) y‖ ≤ y ^ (1 / 2 + ε)) ∧\n      ∀ x ∈ Set.Icc U (U ^ J), ∀ e : ℕ, IsLeastPowTwoExp e (x ^ (2 + 8 * ε)) →\n        ∀ ψ : AuxGal e →* ℂˣ, ∀ y : ℝ, Real.exp (x ^ (ε / 3)) / 3 ≤ y →\n          ‖Gprim (chiPsi q d e ψ) y‖ / y ≤ Real.exp (-(x ^ (ε / 8)))",
+      "doc": "JustRH §4, `prop:field-window` (Paper 1, Proposition 4.2).",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.AuxPrimes",
+        "JustRH.Geta",
+        "JustRH.Gprim",
+        "JustRH.IsLeastPowTwoExp",
+        "JustRH.chiNeg",
+        "JustRH.chiNegProd"
+      ],
+      "value_dependencies": [
+        "JustRH.field_window_of_stage_inputsA",
+        "JustRH.stage1InputA",
+        "JustRH.stage2InputA"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.AuxPrimes",
+          "line": 127,
+          "start": 6,
+          "end": 15,
+          "text": "AuxPrimes",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 129,
+          "start": 9,
+          "end": 13,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 129,
+          "start": 15,
+          "end": 21,
+          "text": "chiNeg",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 130,
+          "start": 9,
+          "end": 13,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 130,
+          "start": 15,
+          "end": 21,
+          "text": "chiNeg",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 131,
+          "start": 9,
+          "end": 13,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNegProd",
+          "line": 131,
+          "start": 15,
+          "end": 25,
+          "text": "chiNegProd",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.IsLeastPowTwoExp",
+          "line": 132,
+          "start": 40,
+          "end": 56,
+          "text": "IsLeastPowTwoExp",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Gprim",
+          "line": 134,
+          "start": 11,
+          "end": 16,
+          "text": "Gprim",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.field_window_of_stage_inputsA",
+          "line": 143,
+          "start": 8,
+          "end": 37,
+          "text": "field_window_of_stage_inputsA",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.stage1InputA",
+          "line": 144,
+          "start": 5,
+          "end": 17,
+          "text": "stage1InputA",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.stage2InputA",
+          "line": 145,
+          "start": 5,
+          "end": 17,
+          "text": "stage2InputA",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.poleCoefficientInput_of_zetaTaylor",
+      "module": "JustRHLean.MellinG",
+      "kind": "theorem",
+      "line": 311,
+      "end_line": 315,
+      "type": "theorem poleCoefficientInput_of_zetaTaylor (hZ : ZetaTaylorInput) : PoleCoefficientInput",
+      "doc": "`PoleCoefficientInput` from the statement `ZetaTaylorInput` about `ζ` alone.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.nearest_poles",
+      "module": "JustRHLean.NearestPoles",
+      "kind": "theorem",
+      "line": 23,
+      "end_line": 139,
+      "type": "theorem nearest_poles (P : Set ℂ) (hP1 : ∀ s ∈ P, s.re ≤ 1) (hclosed : IsClosed P)\n    (hdisc : DiscreteTopology P) (hconj : ∀ s ∈ P, conj s ∈ P)\n    (hpos : ∀ t : ℝ, 0 < t → (t : ℂ) ∉ P)\n    {θ : ℝ} {ρ₀ : ℂ} (hθ0 : 0 ≤ θ) (_hθ1 : θ < 1) (hρ₀ : ρ₀ ∈ P) (hre : θ < ρ₀.re) :\n    ∀ σ₀ : ℝ, ∃ σ : ℝ, σ₀ < σ ∧ 1 < σ ∧ ∃ ρ ∈ P, 0 < ρ.im ∧\n      (∀ s ∈ P, ‖(σ : ℂ) - ρ‖ ≤ ‖(σ : ℂ) - s‖) ∧\n      (∀ s ∈ P, ‖(σ : ℂ) - s‖ = ‖(σ : ℂ) - ρ‖ → s = ρ ∨ s = conj ρ) ∧\n      σ - 1 < ‖(σ : ℂ) - ρ‖ ∧ ‖(σ : ℂ) - ρ‖ < σ - (θ + ρ₀.re) / 2",
+      "doc": "Paper 1, Lemma 2.3. The hypothesis `θ < 1` of the printed statement is not used.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.nearest_poles_ratio",
+      "module": "JustRHLean.NearestPoles",
+      "kind": "theorem",
+      "line": 142,
+      "end_line": 154,
+      "type": "theorem nearest_poles_ratio (θ' : ℝ) {δ : ℝ} (hδ : 0 < δ) :\n    ∃ σ₀ : ℝ, ∀ σ r : ℝ, σ₀ ≤ σ → σ - 1 < r → r < σ - θ' → |r / (σ - 1) - 1| < δ",
+      "doc": "Paper 1, Lemma 2.3, last sentence: the bounds `σ - 1 < r < σ - θ'` give `r/(σ - 1) → 1`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.excess_eq",
+      "module": "JustRHLean.OneShift",
+      "kind": "theorem",
+      "line": 334,
+      "end_line": 393,
+      "type": "theorem excess_eq (hqd : AuxPrimes q d) (he : 1 ≤ e) {m : ℕ} (T : Finset (AuxH e))\n    (a : AuxH e → ℝ) (w : Fin m → AuxGal e → ℝ) (ha : ∀ t ∈ T, 0 < a t)\n    (hw : ∀ j : Fin m, ∀ ρ : AuxGal e, InPhi ρ → 0 < w j ρ) :\n    excess q d e T a w =\n      2 * ∑ j : Fin m, ∑ t ∈ T, a t * ∑ g : AuxGal e,\n        if InPhi g then 0 else Fy q d e (a t / w j (pT t g)) g / (a t / w j (pT t g))",
+      "doc": "`eq:weight-excess`: `D = 2 ∑_{j,t} a_t ∑_{g ∉ Φ} K_{y_{jtg}}(g)` with\n`y_{jtg} = a_t / w_j(p_t g)`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.AuxPrimes",
+        "JustRH.Fy",
+        "JustRH.InPhi",
+        "JustRH.excess",
+        "JustRH.pT"
+      ],
+      "value_dependencies": [
+        "JustRH.placeSum"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.AuxPrimes",
+          "line": 334,
+          "start": 25,
+          "end": 34,
+          "text": "AuxPrimes",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.InPhi",
+          "line": 336,
+          "start": 39,
+          "end": 44,
+          "text": "InPhi",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.excess",
+          "line": 337,
+          "start": 4,
+          "end": 10,
+          "text": "excess",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.InPhi",
+          "line": 339,
+          "start": 11,
+          "end": 16,
+          "text": "InPhi",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Fy",
+          "line": 339,
+          "start": 31,
+          "end": 33,
+          "text": "Fy",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.pT",
+          "line": 339,
+          "start": 52,
+          "end": 54,
+          "text": "pT",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.pT",
+          "line": 339,
+          "start": 77,
+          "end": 79,
+          "text": "pT",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.excess",
+          "line": 340,
+          "start": 9,
+          "end": 15,
+          "text": "excess",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.pT",
+          "line": 347,
+          "start": 6,
+          "end": 8,
+          "text": "pT",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.pT",
+          "line": 349,
+          "start": 10,
+          "end": 12,
+          "text": "pT",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.placeSum",
+          "line": 355,
+          "start": 6,
+          "end": 14,
+          "text": "placeSum",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Fy",
+          "line": 357,
+          "start": 13,
+          "end": 15,
+          "text": "Fy",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Fy",
+          "line": 386,
+          "start": 4,
+          "end": 6,
+          "text": "Fy",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.Ker",
+      "module": "JustRHLean.OneShift",
+      "kind": "def",
+      "line": 574,
+      "end_line": 574,
+      "type": "def Ker (y : ℝ) (g : AuxGal e) : ℝ",
+      "doc": "`K_y(g) = F_y(g) / y`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.Fy"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.Fy",
+          "line": 574,
+          "start": 38,
+          "end": 40,
+          "text": "Fy",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.sum_abs_Ker_le",
+      "module": "JustRHLean.OneShift",
+      "kind": "lemma",
+      "line": 655,
+      "end_line": 735,
+      "type": "lemma sum_abs_Ker_le (hqd : AuxPrimes q d) (he : 1 ≤ e) {x Z ω : ℝ} (hx : 1 ≤ x) (hxZ : x ≤ Z)\n    (hthin : ∀ ψ : AuxGal e →* ℂˣ, ‖Gprim (chiPsi q d e ψ) Z‖ ≤ Z * ω) :\n    ∑ g : AuxGal e, |Ker q d e x g| ≤\n      (4 * 2 ^ e + 1) * ω + (Real.log 4 + 4) + 2 * Real.log Z",
+      "doc": "The variation bound `‖K_x‖₁ ≤ (4n + 1) ω + (log 4 + 4) + 2 log Z`\n(`eq:weight-variation`), from the bound `|G_{χ_ψ}(Z)| ≤ Z ω`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.AuxPrimes",
+        "JustRH.Gprim",
+        "JustRH.Ker"
+      ],
+      "value_dependencies": [
+        "JustRH.G"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.AuxPrimes",
+          "line": 655,
+          "start": 28,
+          "end": 37,
+          "text": "AuxPrimes",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Gprim",
+          "line": 656,
+          "start": 36,
+          "end": 41,
+          "text": "Gprim",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 657,
+          "start": 21,
+          "end": 24,
+          "text": "Ker",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 666,
+          "start": 30,
+          "end": 33,
+          "text": "Ker",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 671,
+          "start": 16,
+          "end": 19,
+          "text": "Ker",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 672,
+          "start": 13,
+          "end": 16,
+          "text": "Ker",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 705,
+          "start": 15,
+          "end": 16,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 710,
+          "start": 17,
+          "end": 18,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 724,
+          "start": 24,
+          "end": 27,
+          "text": "Ker",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.pair_bound",
+      "module": "JustRHLean.OneShift",
+      "kind": "lemma",
+      "line": 863,
+      "end_line": 1041,
+      "type": "lemma pair_bound (hqd : AuxPrimes q d) (he : 1 ≤ e) {ε x ω : ℝ} (hx : 2 ≤ x)\n    (hxZ : x ≤ Real.exp (x ^ (ε / 3))) {m : ℕ}\n    (T₂ T : Finset (AuxH e)) (u₀ : AuxH e) (a : AuxH e → ℝ) (w : Fin m → AuxGal e → ℝ)\n    (hWR : WeightRanges ε x T₂ T u₀ a w)\n    (hthin : ∀ ψ : AuxGal e →* ℂˣ, ∀ y : ℝ, Real.exp (x ^ (ε / 3)) / 3 ≤ y →\n      ‖Gprim (chiPsi q d e ψ) y‖ / y ≤ ω)\n    (j : Fin m) (t : AuxH e) (ht : t ∈ T) :\n    |a t * (∑ k : Multiplicative (ZMod 2) × AuxH e,\n        Ker q d e (a t / w j ((1, k * (Multiplicative.ofAdd 1, t)) : AuxGal e))\n          (Multiplicative.ofAdd 1, k)) -\n      Real.exp (x ^ ε) * x * ∑ h : AuxH e,\n        (if h * t * u₀⁻¹ ∈ T₂ then Ker q d e x (Multiplicative.ofAdd 1, 1, h) else 0)| ≤\n    Real.exp (x ^ ε) * (4 * 2 ^ e * x * ω + 2 * x * ((4 + 8 * (Real.log 4 + 4)) / x ^ 2) +\n      ((4 * 2 ^ e + 1) * ω + (Real.log 4 + 4) + 2 * Real.log (Real.exp (x ^ (ε / 3)))) / x)",
+      "doc": "The bound for one pair `(j, t)`: thin places, the comparison at thick places and the\nreplacement of `a_t` by `b x`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.AuxPrimes",
+        "JustRH.Gprim",
+        "JustRH.WeightRanges"
+      ],
+      "value_dependencies": [
+        "JustRH.IsThick",
+        "JustRH.sum_abs_Ker_le"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.AuxPrimes",
+          "line": 863,
+          "start": 24,
+          "end": 33,
+          "text": "AuxPrimes",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.WeightRanges",
+          "line": 866,
+          "start": 11,
+          "end": 23,
+          "text": "WeightRanges",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Gprim",
+          "line": 868,
+          "start": 7,
+          "end": 12,
+          "text": "Gprim",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.IsThick",
+          "line": 914,
+          "start": 23,
+          "end": 30,
+          "text": "IsThick",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.IsThick",
+          "line": 933,
+          "start": 22,
+          "end": 29,
+          "text": "IsThick",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Gprim",
+          "line": 958,
+          "start": 39,
+          "end": 44,
+          "text": "Gprim",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sum_abs_Ker_le",
+          "line": 961,
+          "start": 15,
+          "end": 29,
+          "text": "sum_abs_Ker_le",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.IsThick",
+          "line": 964,
+          "start": 62,
+          "end": 69,
+          "text": "IsThick",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.one_shift_bound",
+      "module": "JustRHLean.OneShift",
+      "kind": "lemma",
+      "line": 1046,
+      "end_line": 1191,
+      "type": "lemma one_shift_bound (hqd : AuxPrimes q d) (he : 1 ≤ e) {ε x ω κ₄ : ℝ} (hx : 2 ≤ x)\n    (hxZ : x ≤ Real.exp (x ^ (ε / 3))) {m : ℕ} (hm : 1 ≤ m)\n    (T₂ T : Finset (AuxH e)) (hT₂ : 0 < T₂.card) (hT : 0 < T.card) (u₀ : AuxH e)\n    (a : AuxH e → ℝ) (w : Fin m → AuxGal e → ℝ) (hWR : WeightRanges ε x T₂ T u₀ a w)\n    (hthin : ∀ ψ : AuxGal e →* ℂˣ, ∀ y : ℝ, Real.exp (x ^ (ε / 3)) / 3 ≤ y →\n      ‖Gprim (chiPsi q d e ψ) y‖ / y ≤ ω)\n    (hC : ∀ s : AuxH e,\n      |(transCount T₂ T s : ℝ) / (T.card * ((T₂.card : ℝ) / 2 ^ e)) - 1| ≤ κ₄) :\n    |excess q d e T a w / Qnorm ε x m T₂ T -\n        4 * ∑ h : AuxH e, Fy q d e x (Multiplicative.ofAdd 1, 1, h)| ≤\n      κ₄ * (4 * x * ((4 * 2 ^ e + 1) * ω + (Real.log 4 + 4) +\n        2 * Real.log (Real.exp (x ^ (ε / 3))))) +\n      4 * (4 * 2 ^ e * x * ω + 2 * x * ((4 + 8 * (Real.log 4 + 4)) / x ^ 2) +\n        ((4 * 2 ^ e + 1) * ω + (Real.log 4 + 4) + 2 * Real.log (Real.exp (x ^ (ε / 3)))) / x) /\n        ((T₂.card : ℝ) / 2 ^ e)",
+      "doc": "The deterministic form of `eq:one-shift`: the error is at most\n`κ₄ · 4 x V + 4 E₀ / δ₂`, where `κ₄` bounds `|C_s / (N_T δ₂) - 1|`, `V` is the variation bound\nand `E₀` is the error for one pair `(j, t)`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.AuxPrimes",
+        "JustRH.Fy",
+        "JustRH.Gprim",
+        "JustRH.WeightRanges",
+        "JustRH.excess"
+      ],
+      "value_dependencies": [
+        "JustRH.InPhi",
+        "JustRH.Ker",
+        "JustRH.excess_eq",
+        "JustRH.pT",
+        "JustRH.pair_bound",
+        "JustRH.sum_abs_Ker_le"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.AuxPrimes",
+          "line": 1046,
+          "start": 29,
+          "end": 38,
+          "text": "AuxPrimes",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.WeightRanges",
+          "line": 1049,
+          "start": 55,
+          "end": 67,
+          "text": "WeightRanges",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Gprim",
+          "line": 1051,
+          "start": 7,
+          "end": 12,
+          "text": "Gprim",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.excess",
+          "line": 1054,
+          "start": 5,
+          "end": 11,
+          "text": "excess",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Fy",
+          "line": 1055,
+          "start": 26,
+          "end": 28,
+          "text": "Fy",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.InPhi",
+          "line": 1084,
+          "start": 41,
+          "end": 46,
+          "text": "InPhi",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 1088,
+          "start": 6,
+          "end": 9,
+          "text": "Ker",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 1090,
+          "start": 33,
+          "end": 36,
+          "text": "Ker",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.excess",
+          "line": 1093,
+          "start": 12,
+          "end": 18,
+          "text": "excess",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.excess_eq",
+          "line": 1094,
+          "start": 8,
+          "end": 17,
+          "text": "excess_eq",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.pT",
+          "line": 1099,
+          "start": 8,
+          "end": 10,
+          "text": "pT",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.pT",
+          "line": 1101,
+          "start": 12,
+          "end": 14,
+          "text": "pT",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 1102,
+          "start": 26,
+          "end": 29,
+          "text": "Ker",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.pair_bound",
+          "line": 1104,
+          "start": 4,
+          "end": 14,
+          "text": "pair_bound",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Gprim",
+          "line": 1120,
+          "start": 41,
+          "end": 46,
+          "text": "Gprim",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sum_abs_Ker_le",
+          "line": 1123,
+          "start": 24,
+          "end": 38,
+          "text": "sum_abs_Ker_le",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 1124,
+          "start": 57,
+          "end": 60,
+          "text": "Ker",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 1126,
+          "start": 9,
+          "end": 12,
+          "text": "Ker",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 1127,
+          "start": 59,
+          "end": 62,
+          "text": "Ker",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 1130,
+          "start": 9,
+          "end": 12,
+          "text": "Ker",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Fy",
+          "line": 1133,
+          "start": 27,
+          "end": 29,
+          "text": "Fy",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Ker",
+          "line": 1134,
+          "start": 19,
+          "end": 22,
+          "text": "Ker",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.excess",
+          "line": 1136,
+          "start": 17,
+          "end": 23,
+          "text": "excess",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Fy",
+          "line": 1137,
+          "start": 24,
+          "end": 26,
+          "text": "Fy",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.one_shift",
+      "module": "JustRHLean.OneShift",
+      "kind": "theorem",
+      "line": 1225,
+      "end_line": 1438,
+      "type": "theorem one_shift (ε J : ℝ) (hε : 0 < ε) (hε' : ε < 1 / 52) (_hJ : 1 < J) :\n    ∀ η > 0, ∃ X₀ : ℝ, ∀ (U : ℝ) (q d : ℕ) (_ : Fact q.Prime) (_ : Fact d.Prime),\n      FieldWindowAt ε J U q d → ∀ x ∈ Set.Icc U (U ^ J), X₀ ≤ x →\n      ∀ e : ℕ, IsLeastPowTwoExp e (x ^ (2 + 8 * ε)) →\n      ∀ T₂ T : Finset (AuxH e), (2 : ℝ) ^ e * x ^ (-ε) ≤ T₂.card → WeightCount ε x T₂ T →\n      ∀ (u₀ : AuxH e) (m : ℕ), 1 ≤ m → ∀ (a : AuxH e → ℝ) (w : Fin m → AuxGal e → ℝ),\n        WeightRanges ε x T₂ T u₀ a w →\n        |excess q d e T a w / Qnorm ε x m T₂ T -\n          4 * ∑ h : AuxH e, Fy q d e x (Multiplicative.ofAdd 1, 1, h)| ≤ η",
+      "doc": "`prop:one-shift`. Fix `ε` and the window exponent `J`. The error in `eq:one-shift` tends to\nzero as `x → ∞`, uniformly in the window `[U, U^J]` containing `x`, the primes `q, d` of\n`prop:field-window` on that window, the sets `T₂` and `T`, the shift, the weights and the\nnodes.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.FieldWindowAt",
+        "JustRH.Fy",
+        "JustRH.IsLeastPowTwoExp",
+        "JustRH.Qnorm",
+        "JustRH.WeightCount",
+        "JustRH.WeightRanges",
+        "JustRH.excess"
+      ],
+      "value_dependencies": [
+        "JustRH.one_shift_bound"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.FieldWindowAt",
+          "line": 1227,
+          "start": 6,
+          "end": 19,
+          "text": "FieldWindowAt",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.IsLeastPowTwoExp",
+          "line": 1228,
+          "start": 15,
+          "end": 31,
+          "text": "IsLeastPowTwoExp",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.WeightCount",
+          "line": 1229,
+          "start": 67,
+          "end": 78,
+          "text": "WeightCount",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.WeightRanges",
+          "line": 1231,
+          "start": 8,
+          "end": 20,
+          "text": "WeightRanges",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.excess",
+          "line": 1232,
+          "start": 9,
+          "end": 15,
+          "text": "excess",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Qnorm",
+          "line": 1232,
+          "start": 30,
+          "end": 35,
+          "text": "Qnorm",
+          "part": "statement",
+          "basis": "reviewed-source"
+        },
+        {
+          "name": "JustRH.Fy",
+          "line": 1233,
+          "start": 28,
+          "end": 30,
+          "text": "Fy",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.one_shift_bound",
+          "line": 1316,
+          "start": 13,
+          "end": 28,
+          "text": "one_shift_bound",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.pow_succ_sub_pow_le",
+      "module": "JustRHLean.PowerSampling",
+      "kind": "lemma",
+      "line": 20,
+      "end_line": 49,
+      "type": "lemma pow_succ_sub_pow_le {k : ℕ} (hk : 1 ≤ k) {n : ℝ} (hn : 1 ≤ n) :\n    (n + 1) ^ k - n ^ k ≤ (k * 2 ^ (k - 1) : ℝ) * (n ^ k) ^ (1 - 1 / (k : ℝ))",
+      "doc": "The gap between consecutive `k`th powers.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.power_sampling",
+      "module": "JustRHLean.PowerSampling",
+      "kind": "theorem",
+      "line": 52,
+      "end_line": 165,
+      "type": "theorem power_sampling (k : ℕ) (hk : 2 ≤ k) (θ lam C : ℝ) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)\n    (hlam : 1 < lam) (hC : 0 < C)\n    (h : ∀ Y₀ : ℝ, ∃ Y ≥ Y₀, ∀ n : ℕ, 1 ≤ n → Y ≤ (n : ℝ) ^ k → (n : ℝ) ^ k ≤ Y ^ lam →\n      G ((n : ℝ) ^ k) ≤ C * ((n : ℝ) ^ k) ^ θ) :\n    ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 → s.re ≤ θ",
+      "doc": "JustRH Section 2, `cor:power-sampling`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [
+        "JustRH.pow_succ_sub_pow_le",
+        "JustRH.sparse_sampling"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 55,
+          "start": 6,
+          "end": 7,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sparse_sampling",
+          "line": 77,
+          "start": 9,
+          "end": 24,
+          "text": "sparse_sampling",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.pow_succ_sub_pow_le",
+          "line": 150,
+          "start": 12,
+          "end": 31,
+          "text": "pow_succ_sub_pow_le",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.G",
+      "module": "JustRHLean.PrimeSum",
+      "kind": "def",
+      "line": 13,
+      "end_line": 15,
+      "type": "def G (x : ℝ) : ℝ",
+      "doc": "The smoothed prime sum of JustRH, equation (2.1).",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.samplingPsiInput_of_explicit_formula_and_count",
+      "module": "JustRHLean.PsiReduction",
+      "kind": "theorem",
+      "line": 313,
+      "end_line": 315,
+      "type": "theorem samplingPsiInput_of_explicit_formula_and_count (hE : ExplicitFormulaInput)\n    (hU : UnitZeroCountInput) : SamplingPsiInput",
+      "doc": "`eq:sampling-psi` from the truncated explicit formula at half-integers and the zero count in\nunit intervals of heights.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.sampling_node_bound",
+      "module": "JustRHLean.Sampling",
+      "kind": "lemma",
+      "line": 117,
+      "end_line": 137,
+      "type": "lemma sampling_node_bound {theta Θ κ C K A u y : ℝ}\n    (htheta0 : 0 ≤ theta) (hΘ : Θ ≤ 1) (hκ : 0 < κ)\n    (hC : 0 < C) (hK : 0 < K) (hA : 0 < A) (hψ : SamplingPsiBound A Θ)\n    (hu : 2 ≤ u) (huy : u ≤ y) (hgap : y - u ≤ K * u ^ (1 - κ))\n    (hratio : y / u ≤ 2) (hnode : G u ≤ C * u ^ theta) :\n    G y ≤ 2 * C * y ^ theta + samplingFactor A K Θ κ * y ^ (Θ - κ) *\n      (Real.log (2 * y)) ^ 2",
+      "doc": null,
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [
+        "JustRH.sampling_identity"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 121,
+          "start": 34,
+          "end": 35,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 122,
+          "start": 4,
+          "end": 5,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 126,
+          "start": 26,
+          "end": 27,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 128,
+          "start": 16,
+          "end": 17,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sampling_identity",
+          "line": 136,
+          "start": 6,
+          "end": 23,
+          "text": "sampling_identity",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.exists_mesh_preceding",
+      "module": "JustRHLean.Sampling",
+      "kind": "lemma",
+      "line": 164,
+      "end_line": 178,
+      "type": "lemma exists_mesh_preceding {y : ℝ} (ν : ℕ) (x : ℕ → ℝ) :\n    x 0 ≤ y → y ≤ x ν →\n      y = x 0 ∨ ∃ i < ν, x i ≤ y ∧ y ≤ x (i + 1)",
+      "doc": null,
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.sampling_mesh_bound",
+      "module": "JustRHLean.Sampling",
+      "kind": "lemma",
+      "line": 180,
+      "end_line": 214,
+      "type": "lemma sampling_mesh_bound {theta Θ κ C K A lam Y : ℝ} {ν : ℕ} {x : ℕ → ℝ}\n    (htheta0 : 0 ≤ theta) (hΘ : Θ ≤ 1) (hκ : 0 < κ)\n    (hC : 0 < C) (hK : 0 < K) (hA : 0 < A) (hψ : SamplingPsiBound A Θ)\n    (hY : 2 ≤ Y) (hKY : K ≤ Y ^ κ)\n    (hx0 : x 0 = Y) (hxν : x ν = Y ^ lam)\n    (hx : ∀ i < ν, x i < x (i + 1) ∧ x (i + 1) - x i ≤ K * x i ^ (1 - κ))\n    (hnode : ∀ i ≤ ν, G (x i) ≤ C * x i ^ theta) :\n    ∀ y ∈ Set.Icc Y (Y ^ lam),\n      G y ≤ 2 * C * y ^ theta + samplingFactor A K Θ κ * y ^ (Θ - κ) *\n        (Real.log (2 * y)) ^ 2",
+      "doc": null,
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [
+        "JustRH.exists_mesh_preceding",
+        "JustRH.sampling_node_bound"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 186,
+          "start": 22,
+          "end": 23,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 188,
+          "start": 6,
+          "end": 7,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.exists_mesh_preceding",
+          "line": 193,
+          "start": 9,
+          "end": 30,
+          "text": "exists_mesh_preceding",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sampling_node_bound",
+          "line": 197,
+          "start": 10,
+          "end": 29,
+          "text": "sampling_node_bound",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sampling_node_bound",
+          "line": 213,
+          "start": 10,
+          "end": 29,
+          "text": "sampling_node_bound",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.sampling_mesh_bound_pow",
+      "module": "JustRHLean.Sampling",
+      "kind": "lemma",
+      "line": 261,
+      "end_line": 309,
+      "type": "lemma sampling_mesh_bound_pow {theta theta' Θ κ C K A lam : ℝ}\n    (htheta0 : 0 ≤ theta) (hthetatheta' : theta ≤ theta') (hΘ : Θ ≤ 1)\n    (hΘκ : Θ - κ < theta') (hκ : 0 < κ)\n    (hC : 0 < C) (hK : 0 < K) (hA : 0 < A) (hψ : SamplingPsiBound A Θ) :\n    ∃ C' > 0, ∃ Y₀ > 1, ∀ Y ≥ Y₀, ∀ (ν : ℕ) (x : ℕ → ℝ),\n      x 0 = Y → x ν = Y ^ lam → K ≤ Y ^ κ →\n      (∀ i < ν, x i < x (i + 1) ∧ x (i + 1) - x i ≤ K * x i ^ (1 - κ)) →\n      (∀ i ≤ ν, G (x i) ≤ C * x i ^ theta) →\n      ∀ y ∈ Set.Icc Y (Y ^ lam), G y ≤ C' * y ^ theta'",
+      "doc": null,
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [
+        "JustRH.sampling_mesh_bound"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 268,
+          "start": 16,
+          "end": 17,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 269,
+          "start": 33,
+          "end": 34,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sampling_mesh_bound",
+          "line": 289,
+          "start": 16,
+          "end": 35,
+          "text": "sampling_mesh_bound",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 296,
+          "start": 4,
+          "end": 5,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.sparse_sampling_of_analytic_inputs",
+      "module": "JustRHLean.Sampling",
+      "kind": "theorem",
+      "line": 313,
+      "end_line": 367,
+      "type": "theorem sparse_sampling_of_analytic_inputs\n    (theta lam κ C K A Θ : ℝ)\n    (htheta0 : 0 ≤ theta) (_htheta1 : theta < 1)\n    (hlam : 1 < lam) (hκ0 : 0 < κ) (_hκ1 : κ < 1)\n    (hC : 0 < C) (hK : 0 < K) (hA : 0 < A) (hΘ1 : Θ ≤ 1)\n    (hψ : SamplingPsiBound A Θ)\n    (hΘmem : ∀ s : ℂ, riemannZeta s = 0 →\n      (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 → s.re ≤ Θ)\n    (hΘsup : ∀ tau : ℝ, (∀ s : ℂ, riemannZeta s = 0 →\n      (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 → s.re ≤ tau) → Θ ≤ tau)\n    (hwindow : ∀ (a b c : ℝ), 0 ≤ a → a < 1 → 1 < b → 0 < c →\n      (∀ R : ℝ, ∃ Y ≥ R, ∀ z ∈ Set.Icc Y (Y ^ b), G z ≤ c * z ^ a) →\n      ∀ s : ℂ, a < s.re → s ≠ 1 → riemannZeta s ≠ 0)\n    (h : ∀ Y₀ : ℝ, ∃ Y ≥ Y₀, ∃ (ν : ℕ) (x : ℕ → ℝ),\n      x 0 = Y ∧ x ν = Y ^ lam ∧\n      (∀ i < ν, x i < x (i + 1) ∧ x (i + 1) - x i ≤ K * x i ^ (1 - κ)) ∧\n      (∀ i ≤ ν, G (x i) ≤ C * x i ^ theta)) :\n    ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 →\n      s.re ≤ theta",
+      "doc": "Sparse sampling from the three remaining analytic interfaces.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [
+        "JustRH.sampling_mesh_bound_pow"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 324,
+          "start": 50,
+          "end": 51,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 329,
+          "start": 16,
+          "end": 17,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sampling_mesh_bound_pow",
+          "line": 348,
+          "start": 40,
+          "end": 63,
+          "text": "sampling_mesh_bound_pow",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 351,
+          "start": 8,
+          "end": 9,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.sampling_identity",
+      "module": "JustRHLean.SamplingIdentity",
+      "kind": "theorem",
+      "line": 18,
+      "end_line": 109,
+      "type": "theorem sampling_identity {u y : ℝ} (hu : 2 ≤ u) (huy : u ≤ y) :\n    G y = (y / u) * G u + y * (∫ t in u..y, (ψ t - t) / t ^ 2)",
+      "doc": "JustRH Section 2, `eq:sampling-identity`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 19,
+          "start": 4,
+          "end": 5,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 19,
+          "start": 20,
+          "end": 21,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 77,
+          "start": 6,
+          "end": 7,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 89,
+          "start": 8,
+          "end": 16,
+          "text": "JustRH.G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 92,
+          "start": 17,
+          "end": 18,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 92,
+          "start": 27,
+          "end": 28,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 97,
+          "start": 15,
+          "end": 16,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 97,
+          "start": 25,
+          "end": 26,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 102,
+          "start": 16,
+          "end": 17,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 102,
+          "start": 26,
+          "end": 27,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 106,
+          "start": 4,
+          "end": 5,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 106,
+          "start": 15,
+          "end": 16,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 107,
+          "start": 13,
+          "end": 14,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 107,
+          "start": 24,
+          "end": 25,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 107,
+          "start": 34,
+          "end": 35,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 108,
+          "start": 13,
+          "end": 14,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 109,
+          "start": 18,
+          "end": 19,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.exists_samplingPsiBound",
+      "module": "JustRHLean.SamplingPsi",
+      "kind": "theorem",
+      "line": 59,
+      "end_line": 64,
+      "type": "theorem exists_samplingPsiBound (h : SamplingPsiInput) :\n    ∃ A : ℝ, 0 < A ∧ SamplingPsiBound A zeroSup",
+      "doc": "`eq:sampling-psi` at `Θ = zeroSup`, given the case `Θ < 1`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.WindowCriterionStatement",
+      "module": "JustRHLean.SamplingPsi",
+      "kind": "def",
+      "line": 67,
+      "end_line": 70,
+      "type": "def WindowCriterionStatement : Prop",
+      "doc": "The statement of `thm:window-criterion`, as in `JustRH.window_criterion`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 69,
+          "start": 52,
+          "end": 53,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.sparse_sampling_of_inputs",
+      "module": "JustRHLean.SamplingPsi",
+      "kind": "theorem",
+      "line": 73,
+      "end_line": 85,
+      "type": "theorem sparse_sampling_of_inputs (hψ : SamplingPsiInput) (hW : WindowCriterionStatement)\n    (theta lam κ C K : ℝ) (htheta0 : 0 ≤ theta) (htheta1 : theta < 1)\n    (hlam : 1 < lam) (hκ0 : 0 < κ) (hκ1 : κ < 1) (hC : 0 < C) (hK : 0 < K)\n    (h : ∀ Y₀ : ℝ, ∃ Y ≥ Y₀, ∃ (ν : ℕ) (x : ℕ → ℝ),\n      x 0 = Y ∧ x ν = Y ^ lam ∧\n      (∀ i < ν, x i < x (i + 1) ∧ x (i + 1) - x i ≤ K * x i ^ (1 - κ)) ∧\n      (∀ i ≤ ν, G (x i) ≤ C * x i ^ theta)) :\n    ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 → s.re ≤ theta",
+      "doc": "`lem:sparse-sampling` from `eq:sampling-psi` (case `Θ < 1`) and `thm:window-criterion`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G",
+        "JustRH.WindowCriterionStatement"
+      ],
+      "value_dependencies": [
+        "JustRH.exists_samplingPsiBound",
+        "JustRH.sparse_sampling_of_nonempty_zero_and_psi_bound"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.WindowCriterionStatement",
+          "line": 73,
+          "start": 64,
+          "end": 88,
+          "text": "WindowCriterionStatement",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 79,
+          "start": 16,
+          "end": 17,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.exists_samplingPsiBound",
+          "line": 83,
+          "start": 25,
+          "end": 48,
+          "text": "exists_samplingPsiBound",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sparse_sampling_of_nonempty_zero_and_psi_bound",
+          "line": 84,
+          "start": 8,
+          "end": 54,
+          "text": "sparse_sampling_of_nonempty_zero_and_psi_bound",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.stage1InputA",
+      "module": "JustRHLean.StageClosed",
+      "kind": "theorem",
+      "line": 60,
+      "end_line": 99,
+      "type": "theorem stage1InputA (ε J a : ℝ) (hε : 0 < ε) (hε1 : ε ≤ 1 / 4) (hJ : 1 < J) (ha : 0 < a)\n    (ha1 : a ≤ 1) : Stage1InputA ε J a",
+      "doc": null,
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [
+        "JustRH.real_prim_two_pow_le_eight"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.real_prim_two_pow_le_eight",
+          "line": 95,
+          "start": 24,
+          "end": 50,
+          "text": "real_prim_two_pow_le_eight",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.stage2InputA",
+      "module": "JustRHLean.StageClosed",
+      "kind": "theorem",
+      "line": 120,
+      "end_line": 204,
+      "type": "theorem stage2InputA (ε J a : ℝ) (hε : 0 < ε) (hε1 : ε ≤ 1 / 4) (hJ : 1 < J) (ha : 0 < a)\n    (ha1 : a ≤ 1) (haJ : a * J ^ 2 ≤ 2) : Stage2InputA ε J a",
+      "doc": null,
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [
+        "JustRH.real_prim_two_pow_le_eight"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.real_prim_two_pow_le_eight",
+          "line": 195,
+          "start": 28,
+          "end": 54,
+          "text": "real_prim_two_pow_le_eight",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.real_prim_two_pow_le_eight",
+          "line": 200,
+          "start": 28,
+          "end": 54,
+          "text": "real_prim_two_pow_le_eight",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.unitZeroCountInput",
+      "module": "JustRHLean.UpstreamBridge",
+      "kind": "theorem",
+      "line": 250,
+      "end_line": 251,
+      "type": "theorem unitZeroCountInput : UnitZeroCountInput",
+      "doc": "`UnitZeroCountInput`, from the upstream theorem `zerosWindow_closed`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.explicitFormulaInput",
+      "module": "JustRHLean.UpstreamBridge",
+      "kind": "theorem",
+      "line": 255,
+      "end_line": 256,
+      "type": "theorem explicitFormulaInput : ExplicitFormulaInput",
+      "doc": "`ExplicitFormulaInput`, from the upstream theorems `explicitFormula_closed` and\n`zerosWindow_closed`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.weight_count_at",
+      "module": "JustRHLean.WeightCountAt",
+      "kind": "theorem",
+      "line": 21,
+      "end_line": 94,
+      "type": "theorem weight_count_at (ε : ℝ) (hε : 0 < ε) :\n    ∃ X₀ : ℝ, ∀ x ≥ X₀, ∀ e : ℕ, IsLeastPowTwoExp e (x ^ (2 + 8 * ε)) →\n      ∀ T₂ : Finset (AuxH e), (2 : ℝ) ^ e * x ^ (-ε) ≤ T₂.card →\n        ∃ T : Finset (AuxH e), WeightCount ε x T₂ T",
+      "doc": "Paper 1, Lemma 5.1.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.IsLeastPowTwoExp",
+        "JustRH.WeightCount"
+      ],
+      "value_dependencies": [
+        "JustRH.weight_count"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.IsLeastPowTwoExp",
+          "line": 22,
+          "start": 33,
+          "end": 49,
+          "text": "IsLeastPowTwoExp",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.WeightCount",
+          "line": 24,
+          "start": 31,
+          "end": 42,
+          "text": "WeightCount",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.weight_count",
+          "line": 92,
+          "start": 28,
+          "end": 40,
+          "text": "weight_count",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.weight_count",
+      "module": "JustRHLean.Weights",
+      "kind": "theorem",
+      "line": 291,
+      "end_line": 305,
+      "type": "theorem weight_count (T₂ : Finset H) (hT₂ : T₂.Nonempty) (p : ℝ) (hp : 0 < p) (hp1 : p ≤ 1)\n    (hn : 2 ≤ Fintype.card H)\n    (hκ : Real.sqrt (12 * Real.log (Fintype.card H) / (p * T₂.card)) ≤ 1 / 2) :\n    ∃ T : Finset H, p * Fintype.card H / 2 ≤ T.card ∧ (T.card : ℝ) ≤ 2 * p * Fintype.card H ∧\n      ∀ s : H, |(transCount T₂ T s : ℝ) / (T.card * ((T₂.card : ℝ) / Fintype.card H)) - 1| ≤\n        4 * Real.sqrt (12 * Real.log (Fintype.card H) / (p * T₂.card))",
+      "doc": "`lem:weight-count`, first sentence, for a finite commutative group `H` of order `n ≥ 2`.\nThe condition \"for sufficiently large `x`\" enters as `κ ≤ 1/2`, where\n`κ = (12 log n / (p N₂))^{1/2}`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.InPhi",
+      "module": "JustRHLean.Weights",
+      "kind": "def",
+      "line": 537,
+      "end_line": 537,
+      "type": "def InPhi {e : ℕ} (g : AuxGal e) : Prop",
+      "doc": "The CM type `Φ = {(0, j, h)}`: the embeddings that fix `√-d`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.pT",
+      "module": "JustRHLean.Weights",
+      "kind": "def",
+      "line": 540,
+      "end_line": 541,
+      "type": "def pT {e : ℕ} (t : AuxH e) (g : AuxGal e) : AuxGal e",
+      "doc": "The translation `p_t (1, j, h) = (0, j + 1, h + t)`, as a map on all of `𝒢`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.Fy",
+      "module": "JustRHLean.Weights",
+      "kind": "def",
+      "line": 553,
+      "end_line": 554,
+      "type": "def Fy (y : ℝ) (g : AuxGal e) : ℝ",
+      "doc": "`F_y(g) = (1/4n) ∑_ψ conj ψ(g) G_{χ_ψ}(y)`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.Gprim"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.Gprim",
+          "line": 554,
+          "start": 52,
+          "end": 57,
+          "text": "Gprim",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.field_projection",
+      "module": "JustRHLean.Weights",
+      "kind": "theorem",
+      "line": 585,
+      "end_line": 660,
+      "type": "theorem field_projection (hqd : AuxPrimes q d) (he : 1 ≤ e) (y : ℝ) :\n    4 * ∑ h : AuxH e, Fy q d e y (Multiplicative.ofAdd 1, 1, h) =\n      G y + (Geta (chiNeg q) y).re - (Geta (chiNeg d) y).re -\n        (Geta (chiNegProd q d) y).re",
+      "doc": "`eq:field-projection`:\n`4 ∑_h F_y(1,0,h) = G(y) + G_{χ_{-q}}(y) - G_{χ_{-d}}(y) - G_{χ_{-q}χ_{-d}}(y)`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.AuxPrimes",
+        "JustRH.Fy",
+        "JustRH.G",
+        "JustRH.Geta",
+        "JustRH.chiNeg",
+        "JustRH.chiNegProd"
+      ],
+      "value_dependencies": [
+        "JustRH.Gprim"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.AuxPrimes",
+          "line": 585,
+          "start": 32,
+          "end": 41,
+          "text": "AuxPrimes",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Fy",
+          "line": 586,
+          "start": 22,
+          "end": 24,
+          "text": "Fy",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 587,
+          "start": 6,
+          "end": 7,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 587,
+          "start": 13,
+          "end": 17,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 587,
+          "start": 19,
+          "end": 25,
+          "text": "chiNeg",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 587,
+          "start": 38,
+          "end": 42,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 587,
+          "start": 44,
+          "end": 50,
+          "text": "chiNeg",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 588,
+          "start": 9,
+          "end": 13,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNegProd",
+          "line": 588,
+          "start": 15,
+          "end": 25,
+          "text": "chiNegProd",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Gprim",
+          "line": 590,
+          "start": 44,
+          "end": 49,
+          "text": "Gprim",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Fy",
+          "line": 613,
+          "start": 26,
+          "end": 28,
+          "text": "Fy",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Fy",
+          "line": 617,
+          "start": 11,
+          "end": 13,
+          "text": "Fy",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 648,
+          "start": 7,
+          "end": 8,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 648,
+          "start": 18,
+          "end": 22,
+          "text": "Geta",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 648,
+          "start": 24,
+          "end": 30,
+          "text": "chiNeg",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 648,
+          "start": 38,
+          "end": 42,
+          "text": "Geta",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 648,
+          "start": 44,
+          "end": 50,
+          "text": "chiNeg",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 648,
+          "start": 58,
+          "end": 62,
+          "text": "Geta",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNegProd",
+          "line": 648,
+          "start": 64,
+          "end": 74,
+          "text": "chiNegProd",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.placeSum",
+      "module": "JustRHLean.Weights",
+      "kind": "def",
+      "line": 672,
+      "end_line": 674,
+      "type": "def placeSum (a w : ℝ) (g : AuxGal e) : ℝ",
+      "doc": "The prime-power sum at one place:\n`∑_r Λ(r) μ_r(g) (a/r - w)_+`, a finite sum since the terms vanish for `r > a/w`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.excess",
+      "module": "JustRHLean.Weights",
+      "kind": "def",
+      "line": 683,
+      "end_line": 687,
+      "type": "def excess {m : ℕ} (T : Finset (AuxH e)) (a : AuxH e → ℝ) (w : Fin m → AuxGal e → ℝ) : ℝ",
+      "doc": "The excess of §3 for the weights `a_t` (`t ∈ T`) and the nodes `w_j(ρ)` (`ρ ∈ Φ`):\n`D = ∑_{j,t} [S_{jt} - a_t (log(a_t / w̄_j) - 1 - γ + λ₁)]`, with\n`S_{jt} = 2 ∑_{g ∉ Φ} ∑_r Λ(r) μ_r(g) (a_t/r - w_j(p_t g))_+`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.InPhi",
+        "JustRH.pT",
+        "JustRH.placeSum"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.InPhi",
+          "line": 685,
+          "start": 29,
+          "end": 34,
+          "text": "InPhi",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.placeSum",
+          "line": 685,
+          "start": 49,
+          "end": 57,
+          "text": "placeSum",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.pT",
+          "line": 685,
+          "start": 76,
+          "end": 78,
+          "text": "pT",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.IsThick",
+      "module": "JustRHLean.Weights",
+      "kind": "def",
+      "line": 690,
+      "end_line": 691,
+      "type": "def IsThick {e : ℕ} (T₂ : Finset (AuxH e)) (u₀ : AuxH e) (ρ : AuxGal e) : Prop",
+      "doc": "The thick places `(0, 1, s)` with `s ∈ T₂ + u₀`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.WeightRanges",
+      "module": "JustRHLean.Weights",
+      "kind": "def",
+      "line": 695,
+      "end_line": 702,
+      "type": "def WeightRanges (ε x : ℝ) {e m : ℕ} (T₂ T : Finset (AuxH e)) (u₀ : AuxH e)\n    (a : AuxH e → ℝ) (w : Fin m → AuxGal e → ℝ) : Prop",
+      "doc": "`eq:weight-ranges`, with `b = exp(x^ε)` and `Z = exp(x^{ε/3})`. The nodes are positive on\n`Φ`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.InPhi",
+        "JustRH.IsThick"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.InPhi",
+          "line": 698,
+          "start": 31,
+          "end": 36,
+          "text": "InPhi",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.IsThick",
+          "line": 700,
+          "start": 5,
+          "end": 12,
+          "text": "IsThick",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.IsThick",
+          "line": 702,
+          "start": 7,
+          "end": 14,
+          "text": "IsThick",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.WeightCount",
+      "module": "JustRHLean.Weights",
+      "kind": "def",
+      "line": 706,
+      "end_line": 709,
+      "type": "def WeightCount (ε x : ℝ) {e : ℕ} (T₂ T : Finset (AuxH e)) : Prop",
+      "doc": "The conclusion of `lem:weight-count` at the scale `x`, with `n = 2^e`, `p = x^{-ε/8}`,\n`δ₂ = N₂/n` and `κ = (12 log n / (p N₂))^{1/2}`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.Qnorm",
+      "module": "JustRHLean.Weights",
+      "kind": "def",
+      "line": 712,
+      "end_line": 713,
+      "type": "def Qnorm (ε x : ℝ) {e : ℕ} (m : ℕ) (T₂ T : Finset (AuxH e)) : ℝ",
+      "doc": "`Q = N_T m b δ₂ / 2`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.FieldWindowAt",
+      "module": "JustRHLean.Weights",
+      "kind": "def",
+      "line": 717,
+      "end_line": 725,
+      "type": "def FieldWindowAt (ε J U : ℝ) (q d : ℕ) [Fact q.Prime] [Fact d.Prime] : Prop",
+      "doc": "The conclusion of `prop:field-window` for the primes `q, d` on the window `[U, U^J]`:\n`eq:field-window-bound` and `eq:field-large-arguments`. This is the body of `field_window`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.AuxPrimes",
+        "JustRH.Geta",
+        "JustRH.Gprim",
+        "JustRH.IsLeastPowTwoExp",
+        "JustRH.chiNeg",
+        "JustRH.chiNegProd"
+      ],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.AuxPrimes",
+          "line": 718,
+          "start": 2,
+          "end": 11,
+          "text": "AuxPrimes",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 720,
+          "start": 5,
+          "end": 9,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 720,
+          "start": 11,
+          "end": 17,
+          "text": "chiNeg",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 721,
+          "start": 5,
+          "end": 9,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNeg",
+          "line": 721,
+          "start": 11,
+          "end": 17,
+          "text": "chiNeg",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Geta",
+          "line": 722,
+          "start": 5,
+          "end": 9,
+          "text": "Geta",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.chiNegProd",
+          "line": 722,
+          "start": 11,
+          "end": 21,
+          "text": "chiNegProd",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.IsLeastPowTwoExp",
+          "line": 723,
+          "start": 36,
+          "end": 52,
+          "text": "IsLeastPowTwoExp",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.Gprim",
+          "line": 725,
+          "start": 7,
+          "end": 12,
+          "text": "Gprim",
+          "part": "statement",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.cosine_blocks",
+      "module": "JustRHLean.WindowCore",
+      "kind": "lemma",
+      "line": 30,
+      "end_line": 82,
+      "type": "lemma cosine_blocks {φ : ℝ} (hφ0 : 0 < φ) (hφ1 : φ < π / 2) (α : ℝ) (m : ℕ) :\n    ∃ j : ℕ, m ≤ j ∧ j < m + ⌈2 * π / φ⌉₊ ∧ 1 / 2 ≤ cos (α + j * φ)",
+      "doc": "`thm:cosine-blocks`: every block of `⌈2π/φ⌉` consecutive integers contains `j` with\n`cos (α + j φ) ≥ 1/2`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.windowCoeff_le",
+      "module": "JustRHLean.WindowCore",
+      "kind": "theorem",
+      "line": 130,
+      "end_line": 225,
+      "type": "theorem windowCoeff_le {C θ σ lam L d : ℝ} {n : ℕ} (hn : 0 < n) (hC : 0 ≤ C)\n    (hσ : 1 < σ) (hθ : θ < σ) (hL : 0 < L) (hlam : 1 < lam)\n    (hz1 : (σ - 1) * L / n ≤ 1) (hz2 : 1 ≤ (σ - 1) * (lam * L) / n)\n    (hd1 : d ≤ windowI ((σ - 1) * L / n)) (hd2 : d ≤ windowI ((σ - 1) * (lam * L) / n))\n    (hwin : ∀ u ∈ Icc L (lam * L), G (exp u) ≤ C * exp (θ * u)) :\n    windowCoeff σ (n - 1) ≤\n      2 * growthB * ((σ - 1) ^ (-(n : ℝ)) * exp (-(n : ℝ) * d)) + C * (σ - θ) ^ (-(n : ℝ))",
+      "doc": "`eq:coefficient-upper-bound`: the coefficients from a window. Here `L = log Y`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [
+        "JustRH.exponential_tail_left",
+        "JustRH.exponential_tail_right"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 134,
+          "start": 35,
+          "end": 36,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 153,
+          "start": 32,
+          "end": 33,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 159,
+          "start": 15,
+          "end": 16,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 179,
+          "start": 18,
+          "end": 19,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.exponential_tail_left",
+          "line": 210,
+          "start": 14,
+          "end": 35,
+          "text": "exponential_tail_left",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.exponential_tail_right",
+          "line": 211,
+          "start": 14,
+          "end": 36,
+          "text": "exponential_tail_right",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.window_criterion_of_poleInput",
+      "module": "JustRHLean.WindowCore",
+      "kind": "theorem",
+      "line": 242,
+      "end_line": 366,
+      "type": "theorem window_criterion_of_poleInput (hP : PoleCoefficientInput) : WindowCriterionStatement",
+      "doc": "`thm:window-criterion` from the pole expansion `PoleCoefficientInput`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [
+        "JustRH.G",
+        "JustRH.cosine_blocks",
+        "JustRH.windowCoeff_le"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.cosine_blocks",
+          "line": 293,
+          "start": 32,
+          "end": 45,
+          "text": "cosine_blocks",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 330,
+          "start": 38,
+          "end": 39,
+          "text": "G",
+          "part": "proof",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.windowCoeff_le",
+          "line": 338,
+          "start": 14,
+          "end": 28,
+          "text": "windowCoeff_le",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.sparse_sampling_of_nonempty_zero_and_psi_bound",
+      "module": "JustRHLean.ZeroSupremum",
+      "kind": "theorem",
+      "line": 80,
+      "end_line": 102,
+      "type": "theorem sparse_sampling_of_nonempty_zero_and_psi_bound\n    (theta lam κ C K A : ℝ)\n    (htheta0 : 0 ≤ theta) (htheta1 : theta < 1)\n    (hlam : 1 < lam) (hκ0 : 0 < κ) (hκ1 : κ < 1)\n    (hC : 0 < C) (hK : 0 < K) (hA : 0 < A)\n    (hne : nontrivialZeroSet.Nonempty) (hψ : SamplingPsiBound A zeroSup)\n    (hwindow : ∀ (a b c : ℝ), 0 ≤ a → a < 1 → 1 < b → 0 < c →\n      (∀ R : ℝ, ∃ Y ≥ R, ∀ z ∈ Set.Icc Y (Y ^ b), G z ≤ c * z ^ a) →\n      ∀ s : ℂ, a < s.re → s ≠ 1 → riemannZeta s ≠ 0)\n    (h : ∀ Y₀ : ℝ, ∃ Y ≥ Y₀, ∃ (ν : ℕ) (x : ℕ → ℝ),\n      x 0 = Y ∧ x ν = Y ^ lam ∧\n      (∀ i < ν, x i < x (i + 1) ∧ x (i + 1) - x i ≤ K * x i ^ (1 - κ)) ∧\n      (∀ i ≤ ν, G (x i) ≤ C * x i ^ theta)) :\n    ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 →\n      s.re ≤ theta",
+      "doc": "Sparse sampling once zero existence and the explicit psi input are supplied.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [
+        "JustRH.G"
+      ],
+      "value_dependencies": [
+        "JustRH.sparse_sampling_of_analytic_inputs"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.G",
+          "line": 87,
+          "start": 50,
+          "end": 51,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.G",
+          "line": 92,
+          "start": 16,
+          "end": 17,
+          "text": "G",
+          "part": "statement",
+          "basis": "source-index"
+        },
+        {
+          "name": "JustRH.sparse_sampling_of_analytic_inputs",
+          "line": 95,
+          "start": 8,
+          "end": 42,
+          "text": "sparse_sampling_of_analytic_inputs",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.exists_center",
+      "module": "JustRHLean.ZetaCenter",
+      "kind": "theorem",
+      "line": 48,
+      "end_line": 158,
+      "type": "theorem exists_center (H01 : ∀ t : ℝ, 0 < t → t < 1 → riemannZeta t ≠ 0) {θ : ℝ} {ρ₀ : ℂ}\n    (hθ0 : 0 ≤ θ) (hzero : riemannZeta ρ₀ = 0) (hre : θ < ρ₀.re) {δ : ℝ} (hδ : 0 < δ) :\n    ∃ (σ : ℝ) (ρ : ℂ) (Rs : ℝ), 1 + 1 / δ < σ ∧ riemannZeta ρ = 0 ∧ 0 < ρ.im ∧ ρ.re < 1 ∧\n      ‖(σ : ℂ) - ρ‖ < σ - θ ∧ ‖(σ : ℂ) - ρ‖ < Rs ∧ Rs ≤ σ ∧\n      ∀ z : ℂ, riemannZeta z = 0 → ‖(σ : ℂ) - z‖ < Rs → z = ρ ∨ z = conj ρ",
+      "doc": "`thm:nearest-poles`, in the form used for `eq:coefficient-poles`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [],
+      "structural_dependencies": [],
+      "references": []
+    },
+    {
+      "name": "JustRH.zetaTaylorInput_of_real_nonvanishing",
+      "module": "JustRHLean.ZetaTaylor",
+      "kind": "theorem",
+      "line": 96,
+      "end_line": 316,
+      "type": "theorem zetaTaylorInput_of_real_nonvanishing\n    (H01 : ∀ t : ℝ, 0 < t → t < 1 → riemannZeta t ≠ 0) : ZetaTaylorInput",
+      "doc": "`ZetaTaylorInput` from the nonvanishing of `ζ` on the real segment `(0, 1)`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [
+        "JustRH.exists_center"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.exists_center",
+          "line": 100,
+          "start": 4,
+          "end": 17,
+          "text": "exists_center",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    },
+    {
+      "name": "JustRH.zetaTaylorInput",
+      "module": "JustRHLean.ZetaTaylor",
+      "kind": "theorem",
+      "line": 319,
+      "end_line": 320,
+      "type": "theorem zetaTaylorInput : ZetaTaylorInput",
+      "doc": "The expansion `eq:coefficient-poles`, in the form `ZetaTaylorInput`.",
+      "axioms": [],
+      "is_class": false,
+      "type_dependencies": [],
+      "value_dependencies": [
+        "JustRH.zetaTaylorInput_of_real_nonvanishing"
+      ],
+      "structural_dependencies": [],
+      "references": [
+        {
+          "name": "JustRH.zetaTaylorInput_of_real_nonvanishing",
+          "line": 320,
+          "start": 2,
+          "end": 38,
+          "text": "zetaTaylorInput_of_real_nonvanishing",
+          "part": "proof",
+          "basis": "source-index"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "kind": "source-read",
+    "text": "Named uses within the reader's selected declarations. Read from the pinned source, without elaborating or running Lean.",
+    "revision": "a2961ca27047a5af607afc42a85296b28f3496ce",
+    "modules_sha256": {
+      "JustRHLean.Accounting": "779f009d96a903222caa210350ac175ed910df051b6ad87937c6bb076fbbe31f",
+      "JustRHLean.ArithmeticBound": "c163b119cc7ce836d14680402cfb4357a24d449817dc2cb4ffc0ec1abbafd405",
+      "JustRHLean.AuxiliaryField": "885bbcc024214346b4699102175999fb3bb3af0c91cae85512cb9fb4d85f3374",
+      "JustRHLean.CosineBlocks": "5b9254d047f89e267f5a4d987847dc46d1334ab00329b871dab08e81ebfc1026",
+      "JustRHLean.Criterion": "7f68b2b0de306558cf4aade9d4a089c627220654caa2c3d2bca064c6d0e4f868",
+      "JustRHLean.ExponentialTails": "3244feec2b19e57962ef56b3870134b45a553d1519709a220b829180000f9e9a",
+      "JustRHLean.FieldWindow": "7df16202a20276301ff3de5edb5a19e8879eb94b66e411f1fd423958678b44ff",
+      "JustRHLean.MellinG": "aeaf8282f066cce47a78d2c167127ddb2401b9347a8ce1d91960bd3b9865af28",
+      "JustRHLean.NearestPoles": "dd8a0779d4d140db2abb53d676aa44bba898c182bc4038ad0b1c58e0fce99f99",
+      "JustRHLean.OneShift": "07c9e4c3ddc0c43317080e2b57d8d06ca57ff173eb362d9c79ce372daa926f49",
+      "JustRHLean.PowerSampling": "a61456655343ab76b801651ef03d869603c228bd0fc436b78f82437031d3e38e",
+      "JustRHLean.PrimeSum": "aafc857c6b91cf3697e9e2b07dbbb033ff62f22f6b4f00e8a84f33db4b470e59",
+      "JustRHLean.PsiReduction": "b91e257e011de1871a995a197a5033930dec93d9a01501058b8ddeb70ec782ea",
+      "JustRHLean.Sampling": "ca21a1970576b5cb31116f00fbe3a730e09790ada158118d38229f7e5c3e2e80",
+      "JustRHLean.SamplingIdentity": "f06209c74a8ce6e77a66b27ba696e0c47968261913bfbdaef3345dba47905a00",
+      "JustRHLean.SamplingPsi": "e9ae0f27a916eacd2b3ad94d60ef30253584d9ce7b15c998033681d650d2e366",
+      "JustRHLean.StageClosed": "954b25b2a92cd40ecf7f3a7d385ed9afd622dafb14cff47e7512cc8c072b32d3",
+      "JustRHLean.UpstreamBridge": "6464f332768d5e3f924a7e8eccc03c7ede38623c145b4e7d2ab269eef6685544",
+      "JustRHLean.WeightCountAt": "4c6508f3f5f145cdfb78cd9fed171b36e8d91550d3bd205297ae2a2505ff4e8d",
+      "JustRHLean.Weights": "54a8a9f885ca417570830595f5e3758496c6cad365947153914b53e7363649fd",
+      "JustRHLean.WindowCore": "d32a1907465176e4154d969250b9f4b23c137ce06f51bc8bacd28dd350c3d8e6",
+      "JustRHLean.ZeroSupremum": "d697c52f12673470411b09b2d96965c4cb48eb2a8311016c13e837c8745c8447",
+      "JustRHLean.ZetaCenter": "e47e22d1ed65da399b8f68cdca2399cd5c95d10be49e462899cdd5c4d83f822b",
+      "JustRHLean.ZetaTaylor": "70e1699d685cbf98131aea781043dfde37dcd5b57bc0ad16da4fa94d964d5836"
+    },
+    "author_audit": {
+      "kind": "author-reported",
+      "checked_revision": "a2961ca27047a5af607afc42a85296b28f3496ce",
+      "exit_code": 0,
+      "command": "lake env lean CheckPaper1.lean",
+      "procedure": "Incremental laptop build recovery",
+      "log_url": "https://github.com/jimjamzola/JustRH-Lean/blob/26e78e0b038dcfb125c465336bfe5c510957d160/reproducibility/M3_VERIFICATION_2026-12-10.log",
+      "log_sha256": "66dc0629f25ffc39750b0807ac835ae69dd900e977d981284a13bf1e6ce79402",
+      "checker_url": "https://github.com/jimjamzola/JustRH-Lean/blob/a2961ca27047a5af607afc42a85296b28f3496ce/CheckPaper1.lean",
+      "checker_sha256": "964ddf017f51aedb686153339ec272eaa63029c61ac1ca2dd7255254270dee1c",
+      "declarations": [
+        "JustRH.exponential_tail_left",
+        "JustRH.exponential_tail_right",
+        "JustRH.cosine_blocks_int",
+        "JustRH.nearest_poles",
+        "JustRH.nearest_poles_ratio",
+        "JustRH.window_criterion",
+        "JustRH.rh_criterion",
+        "JustRH.sparse_sampling",
+        "JustRH.power_sampling",
+        "JustRH.accounting",
+        "JustRH.aux_field",
+        "JustRH.field_window",
+        "JustRH.weight_count_at",
+        "JustRH.one_shift",
+        "JustRH.arithmetic_rh"
+      ]
+    }
+  }
+}

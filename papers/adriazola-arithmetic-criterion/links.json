@@ -1,0 +1,2861 @@
+{
+  "schema": 1,
+  "claims": [
+    {
+      "id": "arithmetic-rh",
+      "passage": "arithmetic-rh",
+      "section": "6",
+      "title": "Hypothesis 6.1 implies the Riemann hypothesis",
+      "lean": [
+        "JustRH.arithmetic_rh"
+      ]
+    },
+    {
+      "id": "sparse-sampling",
+      "passage": "sparse-sampling",
+      "section": "2.5",
+      "title": "A sparse mesh bound excludes zeros to the right of the bound exponent",
+      "lean": [
+        "JustRH.sparse_sampling"
+      ]
+    },
+    {
+      "id": "same-pair",
+      "passage": "same-pair",
+      "section": "4",
+      "title": "One prime pair gives both estimates throughout a window",
+      "lean": [
+        "JustRH.field_window"
+      ]
+    },
+    {
+      "id": "one-shift",
+      "passage": "one-shift",
+      "section": "5",
+      "title": "The normalized excess at one shift tracks the projected prime sum",
+      "lean": [
+        "JustRH.one_shift"
+      ]
+    }
+  ],
+  "passages": [
+    {
+      "id": "exponential-tails",
+      "section": "2.2",
+      "role": "states",
+      "quote": "Lemma 2.1. Let",
+      "lean": [
+        "JustRH.exponential_tail_left",
+        "JustRH.exponential_tail_right"
+      ],
+      "page": 7,
+      "title": "Lower exponential-integral tail"
+    },
+    {
+      "id": "cosine-blocks",
+      "section": "2.2",
+      "role": "states",
+      "quote": "Lemma 2.2. Let",
+      "lean": [
+        "JustRH.cosine_blocks_int"
+      ],
+      "page": 8,
+      "title": "Cosine reaches ½ in each integer block"
+    },
+    {
+      "id": "nearest-poles",
+      "section": "2.2",
+      "role": "states",
+      "quote": "Lemma 2.3. Let",
+      "lean": [
+        "JustRH.nearest_poles",
+        "JustRH.nearest_poles_ratio"
+      ],
+      "page": 9,
+      "title": "Isolate the nearest conjugate poles"
+    },
+    {
+      "id": "window-criterion",
+      "section": "2.3",
+      "role": "states",
+      "quote": "Theorem 2.4 ( JustRH.window_criterion ).",
+      "lean": [
+        "JustRH.window_criterion"
+      ],
+      "page": 10,
+      "title": "Window bounds exclude zeros"
+    },
+    {
+      "id": "rh-criterion",
+      "section": "2.4",
+      "role": "states",
+      "quote": "Corollary 2.5 ( JustRH.rh_criterion ).",
+      "lean": [
+        "JustRH.rh_criterion"
+      ],
+      "page": 13,
+      "title": "RH from bounds on whole windows"
+    },
+    {
+      "id": "sparse-sampling",
+      "section": "2.5",
+      "role": "states",
+      "quote": "Lemma 2.7 (sparse sampling, JustRH.sparse_sampling ).",
+      "lean": [
+        "JustRH.sparse_sampling"
+      ],
+      "page": 14,
+      "title": "Sparse samples suffice to exclude zeros"
+    },
+    {
+      "id": "power-sampling",
+      "section": "2.5",
+      "role": "states",
+      "quote": "Corollary 2.8 (samples at perfect powers).",
+      "lean": [
+        "JustRH.power_sampling"
+      ],
+      "page": 15,
+      "title": "Perfect-power samples exclude zeros"
+    },
+    {
+      "id": "accounting",
+      "section": "3",
+      "role": "states",
+      "quote": "Proposition 3.1 ( JustRH.accounting ).",
+      "lean": [
+        "JustRH.accounting"
+      ],
+      "page": 17,
+      "title": "Seven inequalities bound the excess"
+    },
+    {
+      "id": "auxiliary-field",
+      "section": "4",
+      "role": "states",
+      "quote": "Proposition 4.1. The group",
+      "lean": [
+        "JustRH.aux_field"
+      ],
+      "page": 19,
+      "title": "Galois group of the auxiliary field"
+    },
+    {
+      "id": "same-pair",
+      "section": "4",
+      "role": "states",
+      "quote": "Proposition 4.2. Fix",
+      "lean": [
+        "JustRH.field_window"
+      ],
+      "page": 21,
+      "title": "One prime pair for both estimates"
+    },
+    {
+      "id": "weight-count",
+      "section": "5",
+      "role": "states",
+      "quote": "Lemma 5.1. For sufficiently large",
+      "lean": [
+        "JustRH.weight_count_at"
+      ],
+      "page": 23,
+      "title": "Choose weights with near-even coverage"
+    },
+    {
+      "id": "one-shift",
+      "section": "5",
+      "role": "states",
+      "quote": "Proposition 5.2. Take",
+      "lean": [
+        "JustRH.one_shift"
+      ],
+      "page": 24,
+      "title": "Normalized excess and four prime sums"
+    },
+    {
+      "id": "arithmetic-input",
+      "section": "6",
+      "role": "defines",
+      "quote": "Hypothesis 6.1 (One-shift arithmetic).",
+      "lean": [
+        "JustRH.OneShiftArithmetic"
+      ],
+      "page": 25,
+      "lines": [
+        37,
+        44
+      ],
+      "title": "Hypothesis 6.1 · Open one-shift bound"
+    },
+    {
+      "id": "matching-window-estimates",
+      "section": "6",
+      "role": "uses",
+      "quote": "For this pair, the estimates in Equations (4.5) and (4.6)",
+      "lean": [
+        "JustRH.FieldWindowAt"
+      ],
+      "page": 25,
+      "lines": [
+        717,
+        725
+      ],
+      "title": "Two estimates for the same prime pair"
+    },
+    {
+      "id": "mesh-gaps",
+      "section": "6",
+      "role": "defines",
+      "quote": "There is a finite mesh",
+      "lean": [
+        "JustRH.OneShiftArithmetic"
+      ],
+      "page": 25,
+      "lines": [
+        42,
+        44
+      ],
+      "title": "Hypothesis 6.1 (open)"
+    },
+    {
+      "id": "shift-at-a-node",
+      "section": "6",
+      "role": "defines",
+      "quote": "For this T there are a shift",
+      "lean": [
+        "JustRH.MeshPoint"
+      ],
+      "page": 26,
+      "lines": [
+        28,
+        34
+      ],
+      "title": "Arithmetic conditions at one mesh point"
+    },
+    {
+      "id": "arithmetic-rh",
+      "section": "6",
+      "role": "states",
+      "quote": "Theorem 6.2. Hypothesis 6.1 implies the Riemann hypothesis.",
+      "lean": [
+        "JustRH.arithmetic_rh"
+      ],
+      "page": 26,
+      "lines": [
+        309,
+        310
+      ],
+      "title": "A condition for the Riemann hypothesis"
+    },
+    {
+      "id": "normalize-budget",
+      "section": "6",
+      "role": "proves",
+      "quote": "At a mesh point, division by Q gives",
+      "lean": [
+        "JustRH.calB_div_le"
+      ],
+      "page": 26,
+      "title": "Divide the error budget by Q"
+    },
+    {
+      "id": "bound-at-node",
+      "section": "6",
+      "role": "proves",
+      "quote": "bounds the error uniformly on the mesh.",
+      "lean": [
+        "JustRH.G_le_of_meshPoint"
+      ],
+      "page": 26,
+      "lines": [
+        175,
+        194
+      ],
+      "title": "Uniform error at the mesh points"
+    },
+    {
+      "id": "exclude-zeros",
+      "section": "6",
+      "role": "proves",
+      "quote": "The bound on G ( x ) at the mesh points has one implied constant",
+      "lean": [
+        "JustRH.re_le_half_of_inputs"
+      ],
+      "page": 26,
+      "lines": [
+        213,
+        235
+      ],
+      "title": "Exclude zeros right of the line"
+    },
+    {
+      "id": "reflect-zeros",
+      "section": "6",
+      "role": "proves",
+      "quote": "The functional equation gives the same inequality",
+      "lean": [
+        "JustRH.arithmetic_rh_of_inputs"
+      ],
+      "page": 26,
+      "lines": [
+        253,
+        268
+      ],
+      "title": "Use reflection to prove equality"
+    },
+    {
+      "id": "verification-pair",
+      "section": "Formal verification",
+      "role": "explains",
+      "quote": "chooses one pair of primes for the whole window.",
+      "lean": [
+        "JustRH.field_window"
+      ],
+      "page": 27,
+      "lines": [
+        125,
+        134
+      ],
+      "title": "One prime pair for both estimates"
+    },
+    {
+      "id": "figure-portal",
+      "section": "Formal verification",
+      "role": "mentions",
+      "quote": "The ring at the right marks Hypothesis 6.1",
+      "lean": [
+        "JustRH.OneShiftArithmetic"
+      ],
+      "page": 28,
+      "lines": [
+        37,
+        44
+      ],
+      "title": "Figure 11 · Hypothesis 6.1"
+    },
+    {
+      "id": "prime-sum",
+      "section": "2.1",
+      "page": 3,
+      "role": "defines",
+      "quote": "defines G as JustRH.G.",
+      "lean": [
+        "JustRH.G"
+      ],
+      "lines": [
+        13,
+        15
+      ],
+      "title": "Smoothed prime sum"
+    },
+    {
+      "id": "normalization",
+      "section": "6",
+      "page": 25,
+      "role": "defines",
+      "quote": "At a point x put a = xb and keep Q",
+      "lean": [
+        "JustRH.Qnorm"
+      ],
+      "lines": [
+        712,
+        713
+      ],
+      "title": "Normalization for the excess"
+    },
+    {
+      "id": "node-ranks",
+      "section": "6",
+      "page": 25,
+      "role": "defines",
+      "quote": "There are positive integers m, k satisfying",
+      "lean": [
+        "JustRH.MeshPoint"
+      ],
+      "lines": [
+        29,
+        31
+      ],
+      "title": "Arithmetic conditions at one mesh point"
+    },
+    {
+      "id": "excess-inequality",
+      "section": "6",
+      "page": 26,
+      "role": "defines",
+      "quote": "D u 0 ≤ x 5ε B . (6.2)",
+      "lean": [
+        "JustRH.MeshPoint"
+      ],
+      "lines": [
+        34,
+        34
+      ],
+      "title": "Required bound on the excess"
+    },
+    {
+      "id": "shared-primes",
+      "section": "6",
+      "page": 26,
+      "role": "explains",
+      "quote": "We choose q, d once per window",
+      "lean": [
+        "JustRH.OneShiftArithmetic"
+      ],
+      "lines": [
+        40,
+        44
+      ],
+      "title": "Use the same primes across the window"
+    },
+    {
+      "id": "assemble-node-bound",
+      "section": "6",
+      "page": 26,
+      "role": "proves",
+      "quote": "By Equations (5.3), (4.4) and (4.5)",
+      "lean": [
+        "JustRH.G_le_of_meshPoint"
+      ],
+      "lines": [
+        175,
+        188
+      ],
+      "title": "Bound the prime sum at a mesh point"
+    },
+    {
+      "id": "window-tail-estimate",
+      "section": "2.3",
+      "page": 12,
+      "role": "proves",
+      "quote": "Applying Lemma 2.1 at the two ends of the window",
+      "lean": [
+        "JustRH.windowCoeff_le"
+      ],
+      "lines": [
+        210,
+        211
+      ],
+      "title": "Bound both tails of the integral"
+    },
+    {
+      "id": "window-oscillation",
+      "section": "2.3",
+      "page": 12,
+      "role": "proves",
+      "quote": "Lemma 2.2 gives a fixed integer",
+      "lean": [
+        "JustRH.window_criterion_of_poleInput"
+      ],
+      "lines": [
+        289,
+        310
+      ],
+      "title": "Find a large positive coefficient"
+    },
+    {
+      "id": "half-integer-formula",
+      "section": "2.5",
+      "page": 15,
+      "role": "uses",
+      "quote": "Apply von Mangoldt's explicit formula at the half-integer",
+      "lean": [
+        "JustRH.truncated_explicit_formula"
+      ],
+      "lines": [
+        112,
+        113
+      ],
+      "title": "Truncated formula at half-integers"
+    },
+    {
+      "id": "unit-interval-count",
+      "section": "2.5",
+      "page": 15,
+      "role": "uses",
+      "quote": "Counting zeros with multiplicities, the unit-interval zero estimate",
+      "lean": [
+        "JustRH.unit_zero_count"
+      ],
+      "lines": [
+        119,
+        120
+      ],
+      "title": "Count zeros per unit of height"
+    },
+    {
+      "id": "both-supremum-cases",
+      "section": "2.5",
+      "page": 15,
+      "role": "mirrors",
+      "quote": "including the case Θ = 1",
+      "lean": [
+        "JustRH.exists_samplingPsiBound"
+      ],
+      "lines": [
+        59,
+        64
+      ],
+      "title": "Bound the prime-count error"
+    },
+    {
+      "id": "sampling-identity",
+      "section": "2.5",
+      "page": 15,
+      "role": "states",
+      "quote": "Continuity at the endpoints lets us add the integrals",
+      "lean": [
+        "JustRH.sampling_identity"
+      ],
+      "lines": [
+        18,
+        19
+      ],
+      "title": "Relate two prime sums by an integral"
+    },
+    {
+      "id": "preceding-mesh-point",
+      "section": "2.5",
+      "page": 15,
+      "role": "uses",
+      "quote": "the largest mesh point at most y",
+      "lean": [
+        "JustRH.exists_mesh_preceding"
+      ],
+      "lines": [
+        164,
+        166
+      ],
+      "title": "Find the preceding mesh point"
+    },
+    {
+      "id": "uniform-mesh-propagation",
+      "section": "2.5",
+      "page": 15,
+      "role": "proves",
+      "quote": "independent of the window, such that",
+      "lean": [
+        "JustRH.sampling_mesh_bound"
+      ],
+      "lines": [
+        180,
+        189
+      ],
+      "title": "Extend a sample bound to the window"
+    },
+    {
+      "id": "supremum-contradiction",
+      "section": "2.5",
+      "page": 15,
+      "role": "proves",
+      "quote": "contradicting the definition of Θ",
+      "lean": [
+        "JustRH.sparse_sampling_of_analytic_inputs"
+      ],
+      "lines": [
+        336,
+        367
+      ],
+      "title": "Contradict the largest real-part bound"
+    },
+    {
+      "id": "power-gaps",
+      "section": "2.5",
+      "page": 15,
+      "role": "uses",
+      "quote": "Consecutive kth powers have gaps at most",
+      "lean": [
+        "JustRH.pow_succ_sub_pow_le"
+      ],
+      "lines": [
+        20,
+        21
+      ],
+      "title": "Gap between consecutive perfect powers"
+    },
+    {
+      "id": "power-window-endpoints",
+      "section": "2.5",
+      "page": 15,
+      "role": "mirrors",
+      "quote": "allows both endpoints of the original window to fall between perfect powers",
+      "lean": [
+        "JustRH.power_sampling"
+      ],
+      "lines": [
+        128,
+        150
+      ],
+      "title": "Choose a window inside the original"
+    },
+    {
+      "id": "archive-explicit-formula",
+      "section": "Formal verification",
+      "page": 27,
+      "role": "explains",
+      "quote": "explicitFormula_closed gives the truncated explicit formula",
+      "lean": [
+        "JustRH.explicitFormulaInput"
+      ],
+      "lines": [
+        255,
+        256
+      ],
+      "title": "Use the archived explicit formula"
+    },
+    {
+      "id": "archive-unit-count",
+      "section": "Formal verification",
+      "page": 27,
+      "role": "explains",
+      "quote": "zerosWindow_closed counts zeros in an interval of bounded length",
+      "lean": [
+        "JustRH.unitZeroCountInput"
+      ],
+      "lines": [
+        250,
+        251
+      ],
+      "title": "Use the archived zero count"
+    },
+    {
+      "id": "accounting-main-term",
+      "section": "3",
+      "page": 17,
+      "role": "defines",
+      "quote": "(3.2)",
+      "lean": [
+        "JustRH.mainTerm"
+      ],
+      "lines": [
+        33,
+        36
+      ],
+      "title": "Logarithmic main term"
+    },
+    {
+      "id": "accounting-average",
+      "section": "3",
+      "page": 18,
+      "role": "mirrors",
+      "quote": "Average Equation (3.4) and use Equation (3.9)",
+      "lean": [
+        "JustRH.accounting"
+      ],
+      "lines": [
+        89,
+        105
+      ],
+      "title": "Take the weighted mean"
+    },
+    {
+      "id": "accounting-cancellation",
+      "section": "3",
+      "page": 18,
+      "role": "proves",
+      "quote": "cancels mAg for each",
+      "lean": [
+        "JustRH.accounting"
+      ],
+      "lines": [
+        93,
+        98
+      ],
+      "title": "Cancel the common term"
+    },
+    {
+      "id": "primes-congruences",
+      "section": "4",
+      "page": 21,
+      "role": "defines",
+      "quote": "The second congruence gives",
+      "lean": [
+        "JustRH.AuxPrimes"
+      ],
+      "lines": [
+        31,
+        35
+      ],
+      "title": "Congruence conditions on the primes"
+    },
+    {
+      "id": "prime-stage-one",
+      "section": "4",
+      "page": 22,
+      "role": "proves",
+      "quote": "First select q",
+      "lean": [
+        "JustRH.stage1InputA"
+      ],
+      "lines": [
+        60,
+        75
+      ],
+      "title": "First choose the prime q"
+    },
+    {
+      "id": "prime-stage-two",
+      "section": "4",
+      "page": 22,
+      "role": "proves",
+      "quote": "With this q fixed, select d",
+      "lean": [
+        "JustRH.stage2InputA"
+      ],
+      "lines": [
+        120,
+        132
+      ],
+      "title": "Then choose d with q fixed"
+    },
+    {
+      "id": "pair-assembly",
+      "section": "4",
+      "page": 21,
+      "role": "explains",
+      "quote": "with these same primes",
+      "lean": [
+        "JustRH.field_window_of_stage_inputsA"
+      ],
+      "lines": [
+        49,
+        73
+      ],
+      "title": "Combine the two prime choices"
+    },
+    {
+      "id": "small-real-conductors",
+      "section": "4",
+      "page": 22,
+      "role": "proves",
+      "quote": "Every real character of H factors through reduction modulo",
+      "lean": [
+        "JustRH.real_prim_two_pow_le_eight"
+      ],
+      "lines": [
+        1565,
+        1568
+      ],
+      "title": "Real conductor is at most eight"
+    },
+    {
+      "id": "large-argument-decay",
+      "section": "4",
+      "page": 22,
+      "role": "proves",
+      "quote": "Both exponents 2/15 and 1/6 exceed 1/8",
+      "lean": [
+        "JustRH.thin_eventually"
+      ],
+      "lines": [
+        1444,
+        1469
+      ],
+      "title": "Large-argument decay for all characters"
+    },
+    {
+      "id": "fourier-def",
+      "section": "4",
+      "page": 21,
+      "role": "defines",
+      "quote": "take the inverse Fourier transform",
+      "lean": [
+        "JustRH.Fy"
+      ],
+      "lines": [
+        553,
+        554
+      ],
+      "title": "Fourier inversion of the prime sums"
+    },
+    {
+      "id": "four-character-projection",
+      "section": "4",
+      "page": 21,
+      "role": "states",
+      "quote": "Summing over the elements ( 1, 0, h )",
+      "lean": [
+        "JustRH.field_projection"
+      ],
+      "lines": [
+        585,
+        588
+      ],
+      "title": "Signed sum of four character terms"
+    },
+    {
+      "id": "counts-at-all-shifts",
+      "section": "5",
+      "page": 23,
+      "role": "proves",
+      "quote": "for every shift s.",
+      "lean": [
+        "JustRH.weight_count"
+      ],
+      "lines": [
+        291,
+        305
+      ],
+      "title": "Choose one set for all shifted counts"
+    },
+    {
+      "id": "thick-membership",
+      "section": "5",
+      "page": 23,
+      "role": "defines",
+      "quote": "call the places ( 0, 1, s )",
+      "lean": [
+        "JustRH.IsThick"
+      ],
+      "lines": [
+        690,
+        691
+      ],
+      "title": "Which places are thick"
+    },
+    {
+      "id": "node-weight-ranges",
+      "section": "5",
+      "page": 24,
+      "role": "defines",
+      "quote": "satisfying Equation (5.2)",
+      "lean": [
+        "JustRH.WeightRanges"
+      ],
+      "lines": [
+        695,
+        702
+      ],
+      "title": "Allowed weights and nodes"
+    },
+    {
+      "id": "kernel-definition",
+      "section": "5",
+      "page": 24,
+      "role": "defines",
+      "quote": "Write K y ( g ) = F y ( g ) /y.",
+      "lean": [
+        "JustRH.Ker"
+      ],
+      "lines": [
+        574,
+        574
+      ],
+      "title": "Fourier sum divided by its argument"
+    },
+    {
+      "id": "kernel-variation",
+      "section": "5",
+      "page": 24,
+      "role": "proves",
+      "quote": "Integration from x to Z with Equation (4.6)",
+      "lean": [
+        "JustRH.sum_abs_Ker_le"
+      ],
+      "lines": [
+        655,
+        658
+      ],
+      "title": "Bound total kernel size at x"
+    },
+    {
+      "id": "prime-power-sum",
+      "section": "5",
+      "page": 24,
+      "role": "defines",
+      "quote": "For each j, t, define",
+      "lean": [
+        "JustRH.placeSum"
+      ],
+      "lines": [
+        672,
+        674
+      ],
+      "title": "Prime-power sum at one place"
+    },
+    {
+      "id": "thin-places",
+      "section": "5",
+      "page": 24,
+      "role": "proves",
+      "quote": "At a thin place",
+      "lean": [
+        "JustRH.pair_bound"
+      ],
+      "lines": [
+        913,
+        931
+      ],
+      "title": "Discard the small thin-place terms"
+    },
+    {
+      "id": "thick-places",
+      "section": "5",
+      "page": 24,
+      "role": "proves",
+      "quote": "At a thick place",
+      "lean": [
+        "JustRH.pair_bound"
+      ],
+      "lines": [
+        932,
+        956
+      ],
+      "title": "Keep the thick-place terms near x"
+    },
+    {
+      "id": "replace-count-ratios",
+      "section": "5",
+      "page": 25,
+      "role": "proves",
+      "quote": "Replacing each ratio by 1 costs at most",
+      "lean": [
+        "JustRH.one_shift_bound"
+      ],
+      "lines": [
+        1173,
+        1182
+      ],
+      "title": "Replace the count ratios by one"
+    },
+    {
+      "id": "power-route-remains-open",
+      "section": "6",
+      "page": 26,
+      "role": "explains",
+      "quote": "Realizing the conditions of Hypothesis 6.1 simultaneously at those points remains open",
+      "lean": [
+        "JustRH.OneShiftArithmetic"
+      ],
+      "lines": [
+        37,
+        44
+      ],
+      "title": "Open arithmetic at perfect powers"
+    },
+    {
+      "id": "geometric-node-mean",
+      "section": "3",
+      "page": 17,
+      "role": "defines",
+      "quote": "is the geometric mean of the nodes",
+      "lean": [
+        "JustRH.barW"
+      ],
+      "lines": [
+        16,
+        18
+      ],
+      "title": "Geometric mean of a lift's nodes"
+    },
+    {
+      "id": "excess-identity",
+      "section": "5",
+      "page": 24,
+      "role": "states",
+      "quote": "D u 0 = 2",
+      "lean": [
+        "JustRH.excess_eq"
+      ],
+      "lines": [
+        334,
+        339
+      ],
+      "title": "Write the excess as a sum of kernels"
+    },
+    {
+      "id": "twisted-prime-sum",
+      "section": "4",
+      "page": 21,
+      "role": "defines",
+      "quote": "For each nonprincipal primitive character",
+      "lean": [
+        "JustRH.Geta"
+      ],
+      "lines": [
+        1240,
+        1243
+      ],
+      "title": "Smoothed prime sum for a character"
+    },
+    {
+      "id": "figure-sampling",
+      "section": "2.5",
+      "page": 16,
+      "role": "explains",
+      "quote": "Figure 7: The function",
+      "lean": [
+        "JustRH.sampling_identity"
+      ],
+      "lines": [
+        18,
+        19
+      ],
+      "title": "Figure 7 · Between perfect squares"
+    },
+    {
+      "id": "figure-galois",
+      "section": "4",
+      "page": 20,
+      "role": "explains",
+      "quote": "Figure 9: The Galois group",
+      "lean": [
+        "JustRH.aux_field"
+      ],
+      "lines": [
+        1205,
+        1225
+      ],
+      "title": "Figure 9 · The Galois group"
+    },
+    {
+      "id": "figure-shaded-rings",
+      "section": "4",
+      "page": 20,
+      "role": "explains",
+      "quote": "The shaded rings form the CM type",
+      "lean": [
+        "JustRH.InPhi"
+      ],
+      "lines": [
+        537,
+        537
+      ],
+      "title": "Figure 9 · Shaded rings"
+    },
+    {
+      "id": "figure-translation-arrows",
+      "section": "4",
+      "page": 20,
+      "role": "explains",
+      "quote": "the arrows show the translation",
+      "lean": [
+        "JustRH.pT"
+      ],
+      "lines": [
+        540,
+        541
+      ],
+      "title": "Figure 9 · Translation arrows"
+    },
+    {
+      "id": "figure-four-sums",
+      "section": "4",
+      "page": 23,
+      "role": "explains",
+      "quote": "Figure 10: The four sums",
+      "lean": [
+        "JustRH.field_projection"
+      ],
+      "lines": [
+        585,
+        588
+      ],
+      "title": "Figure 10 · Four prime sums"
+    },
+    {
+      "id": "zeta-centre",
+      "section": "2.3",
+      "page": 11,
+      "role": "mirrors",
+      "quote": "The pole set P satisfies the hypotheses of Lemma 2.3",
+      "lean": [
+        "JustRH.exists_center"
+      ],
+      "lines": [
+        48,
+        52
+      ],
+      "title": "Choose a centre near two zeta zeros"
+    },
+    {
+      "id": "one-sided-node",
+      "section": "2.5",
+      "page": 15,
+      "role": "proves",
+      "quote": "the one-sided bound at u suffices",
+      "lean": [
+        "JustRH.sampling_node_bound"
+      ],
+      "lines": [
+        124,
+        137
+      ],
+      "title": "Use the sample on the left"
+    },
+    {
+      "id": "accounting-route",
+      "section": "6",
+      "page": 26,
+      "quote": "The arithmetic construction proves Equation (6.2) through Proposition 3.1",
+      "role": "mentions",
+      "lean": [],
+      "title": "A proposed route to the excess bound"
+    },
+    {
+      "id": "power-window-exclusion",
+      "section": "2.5",
+      "page": 15,
+      "quote": "contradicts Theorem 2.4, as in the proof of Lemma 2.7",
+      "role": "mentions",
+      "lean": [],
+      "title": "Apply the window zero-exclusion result"
+    },
+    {
+      "id": "apply-window-criterion",
+      "section": "2.5",
+      "page": 15,
+      "quote": "Theorem 2.4 excludes all zeros with real part greater than",
+      "role": "mentions",
+      "lean": [],
+      "title": "Exclude zeros on the full window"
+    },
+    {
+      "id": "propagation-inputs",
+      "section": "2.5",
+      "page": 15,
+      "quote": "By Equations (2.19)–(2.20)",
+      "role": "mentions",
+      "lean": [],
+      "title": "Prime-count error and integral identity"
+    },
+    {
+      "id": "count-condition",
+      "section": "5",
+      "page": 23,
+      "quote": "Lemma 5.1. For sufficiently large x there is a set T",
+      "role": "explains",
+      "lean": [
+        "JustRH.WeightCount"
+      ],
+      "title": "Required counts in shifted sets"
+    },
+    {
+      "id": "fifth-section-prime-sum",
+      "section": "5",
+      "page": 25,
+      "quote": "Equations (4.4), (4.5) and (5.3) give",
+      "role": "mentions",
+      "lean": [],
+      "title": "Combine projection and twist bounds"
+    },
+    {
+      "id": "weight-ranges-in-use",
+      "section": "5",
+      "page": 24,
+      "quote": "satisfying Equation (5.2), the excess of §3 satisfies",
+      "role": "mentions",
+      "lean": [],
+      "title": "Use the allowed weights and nodes"
+    },
+    {
+      "id": "one-shift-main-term",
+      "section": "5",
+      "page": 24,
+      "quote": "(3.2). At a thin place",
+      "role": "mentions",
+      "lean": [],
+      "title": "Cancel the logarithmic main term"
+    },
+    {
+      "id": "mesh-excess-definition",
+      "section": "6",
+      "page": 26,
+      "quote": "Equation (3.2) defines",
+      "role": "mentions",
+      "lean": [],
+      "title": "Define the excess at a mesh point"
+    },
+    {
+      "id": "prime-sum-equation",
+      "section": "1",
+      "page": 2,
+      "role": "states",
+      "quote": "( x ≥ 1 ) . (1.1)",
+      "lean": [
+        "JustRH.G"
+      ],
+      "lines": [
+        13,
+        15
+      ],
+      "title": "The smoothed prime sum"
+    },
+    {
+      "id": "coefficient-window-bound",
+      "section": "2.3",
+      "page": 12,
+      "role": "states",
+      "quote": "(2.17)",
+      "lean": [
+        "JustRH.windowCoeff_le"
+      ],
+      "lines": [
+        130,
+        136
+      ],
+      "title": "Upper bound on the Taylor coefficient"
+    },
+    {
+      "id": "accounting-gain",
+      "section": "3",
+      "page": 17,
+      "role": "states",
+      "quote": "(3.3)",
+      "lean": [
+        "JustRH.accounting"
+      ],
+      "lines": [
+        52,
+        52
+      ],
+      "title": "Bound on the gain"
+    },
+    {
+      "id": "accounting-source",
+      "section": "3",
+      "page": 17,
+      "role": "states",
+      "quote": "(3.4)",
+      "lean": [
+        "JustRH.accounting"
+      ],
+      "lines": [
+        53,
+        53
+      ],
+      "title": "Inequality for the source lattice"
+    },
+    {
+      "id": "accounting-mean",
+      "section": "3",
+      "page": 17,
+      "role": "states",
+      "quote": "(3.5)",
+      "lean": [
+        "JustRH.accounting"
+      ],
+      "lines": [
+        54,
+        54
+      ],
+      "title": "Bound on the weighted mean"
+    },
+    {
+      "id": "accounting-height",
+      "section": "3",
+      "page": 17,
+      "role": "states",
+      "quote": "(3.6)",
+      "lean": [
+        "JustRH.accounting"
+      ],
+      "lines": [
+        55,
+        56
+      ],
+      "title": "Height inequality"
+    },
+    {
+      "id": "accounting-local-error",
+      "section": "3",
+      "page": 17,
+      "role": "states",
+      "quote": "(3.7)",
+      "lean": [
+        "JustRH.accounting"
+      ],
+      "lines": [
+        57,
+        57
+      ],
+      "title": "Bound on the local error"
+    },
+    {
+      "id": "accounting-prime",
+      "section": "3",
+      "page": 17,
+      "role": "states",
+      "quote": "(3.8)",
+      "lean": [
+        "JustRH.accounting"
+      ],
+      "lines": [
+        58,
+        60
+      ],
+      "title": "Lower bound on the prime term"
+    },
+    {
+      "id": "accounting-base",
+      "section": "3",
+      "page": 17,
+      "role": "states",
+      "quote": "(3.9)",
+      "lean": [
+        "JustRH.accounting"
+      ],
+      "lines": [
+        61,
+        61
+      ],
+      "title": "Lower bound for the base lattice"
+    },
+    {
+      "id": "accounting-conclusion",
+      "section": "3",
+      "page": 17,
+      "role": "states",
+      "quote": "(3.10)",
+      "lean": [
+        "JustRH.accounting"
+      ],
+      "lines": [
+        62,
+        62
+      ],
+      "title": "Accounting bound on the excess"
+    },
+    {
+      "id": "cm-type-equation",
+      "section": "4.1",
+      "page": 19,
+      "role": "states",
+      "quote": "(4.1)",
+      "lean": [
+        "JustRH.InPhi"
+      ],
+      "lines": [
+        537,
+        537
+      ],
+      "title": "Which embeddings form the CM type"
+    },
+    {
+      "id": "embedding-shift-equation",
+      "section": "4.1",
+      "page": 19,
+      "role": "states",
+      "quote": "(4.2)",
+      "lean": [
+        "JustRH.pT"
+      ],
+      "lines": [
+        540,
+        541
+      ],
+      "title": "The shift of an embedding"
+    },
+    {
+      "id": "window-character-estimates",
+      "section": "4.3",
+      "page": 21,
+      "role": "states",
+      "quote": "(4.5) For each x",
+      "lean": [
+        "JustRH.FieldWindowAt"
+      ],
+      "lines": [
+        719,
+        722
+      ],
+      "title": "Three character bounds on the window"
+    },
+    {
+      "id": "window-large-argument-estimate",
+      "section": "4.3",
+      "page": 21,
+      "role": "states",
+      "quote": "(4.6)",
+      "lean": [
+        "JustRH.FieldWindowAt"
+      ],
+      "lines": [
+        723,
+        725
+      ],
+      "title": "Decay at large arguments"
+    },
+    {
+      "id": "rank-inequalities",
+      "section": "6",
+      "page": 25,
+      "role": "states",
+      "quote": "(6.1) xm ≤ k.",
+      "lean": [
+        "JustRH.MeshPoint"
+      ],
+      "lines": [
+        30,
+        30
+      ],
+      "title": "Rank bounds at a mesh point"
+    }
+  ],
+  "plain": {
+    "JustRH.exponential_tail_left": "Lower exponential-integral tail",
+    "JustRH.cosine_blocks_int": "Cosine reaches ½ in each integer block",
+    "JustRH.nearest_poles": "Isolate the nearest conjugate poles",
+    "JustRH.window_criterion": "Window bounds exclude zeros",
+    "JustRH.rh_criterion": "RH from bounds on whole windows",
+    "JustRH.sparse_sampling": "Sparse samples suffice to exclude zeros",
+    "JustRH.power_sampling": "Perfect-power samples exclude zeros",
+    "JustRH.accounting": "Seven inequalities bound the excess",
+    "JustRH.aux_field": "Galois group of the auxiliary field",
+    "JustRH.field_window": "One prime pair for both estimates",
+    "JustRH.weight_count_at": "Choose weights with near-even coverage",
+    "JustRH.one_shift": "Normalized excess and four prime sums",
+    "JustRH.OneShiftArithmetic": "Hypothesis 6.1 (open)",
+    "JustRH.FieldWindowAt": "Two estimates for a fixed prime pair",
+    "JustRH.MeshPoint": "Arithmetic conditions at one mesh point",
+    "JustRH.arithmetic_rh": "RH if Hypothesis 6.1 holds",
+    "JustRH.calB_div_le": "Bound the error budget after scaling",
+    "JustRH.G_le_of_meshPoint": "Bound the prime sum at a mesh point",
+    "JustRH.re_le_half_of_inputs": "Exclude zeros right of the critical line",
+    "JustRH.arithmetic_rh_of_inputs": "Use symmetry to reach the critical line",
+    "JustRH.exponential_tail_right": "Upper exponential-integral tail",
+    "JustRH.nearest_poles_ratio": "Distance ratio for the nearest poles",
+    "JustRH.G": "Smoothed prime sum",
+    "JustRH.AuxPrimes": "Congruence conditions on the primes",
+    "JustRH.Geta": "Smoothed prime sum for a character",
+    "JustRH.Gprim": "Smoothed sum for the inducing character",
+    "JustRH.IsLeastPowTwoExp": "Smallest qualifying power of two",
+    "JustRH.WeightCount": "Required counts in shifted sets",
+    "JustRH.WeightRanges": "Bounds on weights and nodes",
+    "JustRH.excess": "Excess over the logarithmic main term",
+    "JustRH.calB": "Arithmetic error budget",
+    "JustRH.Qnorm": "Normalization for the excess",
+    "JustRH.arithmetic_rh_of_sparse_sampling": "From mesh bounds to the critical line",
+    "JustRH.field_projection": "Signed sum of four character terms",
+    "JustRH.one_shift_bound": "Bound the one-shift approximation error",
+    "JustRH.sparse_sampling_of_inputs": "Exclude zeros using the mesh bounds",
+    "JustRH.SparseSamplingStatement": "Sparse-sampling statement",
+    "JustRH.OneShiftStatement": "One-shift comparison statement",
+    "JustRH.windowCoeff_le": "Window bound on a Taylor coefficient",
+    "JustRH.window_criterion_of_poleInput": "Use pole oscillations to exclude zeros",
+    "JustRH.truncated_explicit_formula": "Truncated formula at half-integers",
+    "JustRH.unit_zero_count": "Count zeros per unit of height",
+    "JustRH.exists_samplingPsiBound": "Bound the prime-count error",
+    "JustRH.sampling_identity": "Relate two prime sums by an integral",
+    "JustRH.exists_mesh_preceding": "Find the preceding mesh point",
+    "JustRH.sampling_mesh_bound": "Extend mesh bounds across the window",
+    "JustRH.sparse_sampling_of_analytic_inputs": "Lower the supremum of zero real parts",
+    "JustRH.pow_succ_sub_pow_le": "Gap between consecutive powers",
+    "JustRH.explicitFormulaInput": "Use the archived explicit formula",
+    "JustRH.unitZeroCountInput": "Use the archived zero count",
+    "JustRH.mainTerm": "Logarithmic main term",
+    "JustRH.stage1InputA": "Choose q to control its quadratic twist",
+    "JustRH.stage2InputA": "Fix q and choose d for two twists",
+    "JustRH.field_window_of_stage_inputsA": "Combine the two prime choices",
+    "JustRH.real_prim_two_pow_le_eight": "Real conductor is at most eight",
+    "JustRH.Fy": "Fourier inversion of the prime sums",
+    "JustRH.weight_count": "Choose one set for all shifted counts",
+    "JustRH.IsThick": "Which places are thick",
+    "JustRH.Ker": "Fourier sum divided by its argument",
+    "JustRH.sum_abs_Ker_le": "Bound the sum of absolute kernel values",
+    "JustRH.pair_bound": "Bound the error for a lift and a weight",
+    "JustRH.sparse_sampling_of_nonempty_zero_and_psi_bound": "Apply the window bound to zeta zeros",
+    "JustRH.samplingPsiInput_of_explicit_formula_and_count": "Derive the prime-count error bound",
+    "JustRH.sampling_psi_lt_one": "Prime-count error away from Re s = 1",
+    "JustRH.sampling_mesh_bound_pow": "Absorb the mesh error into a power",
+    "JustRH.WindowCriterionStatement": "Full-window zero exclusion statement",
+    "JustRH.chiNeg": "Legendre symbol as a character",
+    "JustRH.chiNegProd": "Product of two quadratic characters",
+    "JustRH.placeSum": "Prime-power sum at one place",
+    "JustRH.barW": "Geometric mean of a lift's nodes",
+    "JustRH.excess_eq": "Write the excess as a sum of kernels",
+    "JustRH.InPhi": "Which embeddings form the CM type",
+    "JustRH.pT": "Flip signs and shift the embedding",
+    "JustRH.cosine_blocks": "Cosine bound in a block of indices",
+    "JustRH.pole_coefficients": "Mellin coefficients from the pole pair",
+    "JustRH.poleCoefficientInput_of_zetaTaylor": "Transfer the zeta pole expansion",
+    "JustRH.zeta_taylor": "Taylor expansion from the pole pair",
+    "JustRH.zetaTaylorInput": "Prove the expansion from the pole pair",
+    "JustRH.zetaTaylorInput_of_real_nonvanishing": "Extract the two pole contributions",
+    "JustRH.exists_center": "Choose a centre near two zeta zeros",
+    "JustRH.sampling_node_bound": "Bound the sum between mesh points",
+    "JustRH.thin_eventually": "Large-argument decay for all characters"
+  },
+  "notes": {
+    "JustRH.exponential_tail_left": {
+      "text": "The printed lemma contains two bounds. Lean separates the integral below the cutoff from the integral above it.",
+      "because": [
+        "exponential-tails"
+      ]
+    },
+    "JustRH.cosine_blocks_int": {
+      "text": "Among consecutive phase increments there is one with cosine at least one half. This is the oscillation step used in the window argument.",
+      "because": [
+        "cosine-blocks"
+      ]
+    },
+    "JustRH.nearest_poles": {
+      "text": "At suitable arbitrarily large real centres the nearest poles form one complex-conjugate pair. Lean gives the distance bounds here and the limiting ratio separately.",
+      "because": [
+        "nearest-poles"
+      ]
+    },
+    "JustRH.window_criterion": {
+      "text": "For fixed exponent, window power and constant, an upper bound throughout arbitrarily large windows excludes zeros to the right of that exponent.",
+      "because": [
+        "window-criterion"
+      ]
+    },
+    "JustRH.rh_criterion": {
+      "text": "The exponent tends to one half as ε tends to zero. The window power and bound constant may depend on ε.",
+      "because": [
+        "rh-criterion"
+      ]
+    },
+    "JustRH.sparse_sampling": {
+      "text": "For fixed exponent, power, gap and bound constants, the upper bound is needed only at mesh points. This is the analytic step used in Theorem 6.2.",
+      "because": [
+        "sparse-sampling"
+      ]
+    },
+    "JustRH.power_sampling": {
+      "text": "For a fixed integer power at least two, consecutive powers provide the shrinking relative gaps needed for sparse sampling. The paper works in a smaller window and interpolates from the preceding perfect powers. Lean constructs a smaller window whose endpoints are themselves perfect powers, then invokes the sparse-mesh theorem.",
+      "because": [
+        "power-sampling",
+        "power-window-endpoints"
+      ]
+    },
+    "JustRH.accounting": {
+      "text": "The resulting excess estimate assumes all seven input inequalities for the same data. This conditional calculation does not supply the theta-lift bounds required to use it. The paper averages early. Lean first bounds each summand from below and then takes the weighted mean.",
+      "because": [
+        "accounting",
+        "accounting-average",
+        "accounting-cancellation"
+      ]
+    },
+    "JustRH.aux_field": {
+      "text": "The field has two quadratic factors and a cyclic factor. The two signs specify how the automorphisms act on the two imaginary square roots.",
+      "because": [
+        "auxiliary-field",
+        "figure-galois"
+      ]
+    },
+    "JustRH.field_window": {
+      "text": "For each sufficiently large window, the prime pair is fixed before the points and characters are chosen. Both character estimates use this same pair.",
+      "because": [
+        "same-pair"
+      ]
+    },
+    "JustRH.weight_count_at": {
+      "text": "For a fixed thick set, a choice of weight indices controls their intersections with every translate. This supplies one part of the mesh-point data.",
+      "because": [
+        "weight-count"
+      ]
+    },
+    "JustRH.one_shift": {
+      "text": "With admissible weights and nodes, the normalized excess at a given shift differs from the projected prime sum by an error that tends to zero uniformly. The identity alone does not bound the excess.",
+      "because": [
+        "one-shift",
+        "replace-count-ratios",
+        "four-character-projection"
+      ]
+    },
+    "JustRH.OneShiftArithmetic": {
+      "text": "For arbitrarily small ε, fix the window and mesh constants before taking arbitrarily large windows. Choose the primes once per window. At every mesh node the data must satisfy the excess bound for those primes.",
+      "because": [
+        "arithmetic-input",
+        "matching-window-estimates",
+        "mesh-gaps",
+        "shift-at-a-node",
+        "figure-portal",
+        "shared-primes",
+        "power-route-remains-open"
+      ],
+      "summary": "The open input marked by the portal in Figure 11"
+    },
+    "JustRH.FieldWindowAt": {
+      "text": "This predicate is about an already chosen pair of primes. Proposition 4.2 chooses such primes for the character estimates. Hypothesis 6.1 requires the arithmetic excess estimate for those same primes at the mesh points.",
+      "because": [
+        "matching-window-estimates"
+      ]
+    },
+    "JustRH.MeshPoint": {
+      "text": "The node chooses the power of two, ranks, the two sets, and a shift with weights and nodes. The last line is Equation (6.2). The primes are parameters supplied by the window.",
+      "because": [
+        "shift-at-a-node",
+        "node-ranks",
+        "excess-inequality"
+      ]
+    },
+    "JustRH.arithmetic_rh": {
+      "text": "The only premise of this exported theorem is Hypothesis 6.1. The proof supplies sparse sampling and derives the one-shift comparison through its helper. The hypothesis is the open arithmetic step.",
+      "because": [
+        "arithmetic-rh"
+      ]
+    },
+    "JustRH.calB_div_le": {
+      "text": "After dividing by the positive normalization, the rank inequalities bound the three terms. This is how the arithmetic bound becomes small enough at mesh points.",
+      "because": [
+        "normalize-budget"
+      ]
+    },
+    "JustRH.G_le_of_meshPoint": {
+      "text": "Combines the one-shift comparison, projection onto the untwisted sum, and the arithmetic bound divided by the normalization.",
+      "because": [
+        "bound-at-node",
+        "shift-at-a-node",
+        "normalize-budget",
+        "assemble-node-bound"
+      ]
+    },
+    "JustRH.re_le_half_of_inputs": {
+      "text": "The one constant works across the selected windows. For each desired tolerance the proof takes ε smaller than that tolerance divided by eight and applies sparse sampling.",
+      "because": [
+        "exclude-zeros",
+        "sparse-sampling",
+        "bound-at-node"
+      ]
+    },
+    "JustRH.arithmetic_rh_of_inputs": {
+      "text": "Apply the real-part bound first to a zero s and then to 1 − s using the functional equation. The two bounds force real part one half.",
+      "because": [
+        "reflect-zeros"
+      ]
+    },
+    "JustRH.exponential_tail_right": {
+      "text": "The other inequality of Lemma 2.1 bounds the integral above the cutoff when the normalized cutoff is at least one.",
+      "on": "lean"
+    },
+    "JustRH.nearest_poles_ratio": {
+      "text": "This is the last sentence of Lemma 2.3. The ratio tends to one along the permitted choices of the real centre.",
+      "on": "lean"
+    },
+    "JustRH.arithmetic_rh_of_sparse_sampling": {
+      "text": "This helper receives the sparse-sampling theorem and supplies the one-shift comparison. The exported theorem fills the sparse-sampling argument with its proved declaration.",
+      "on": "lean"
+    },
+    "JustRH.SparseSamplingStatement": {
+      "text": "This definition records the signature of Lemma 2.7 for use as a helper parameter. The exported theorem supplies the proof.",
+      "on": "lean"
+    },
+    "JustRH.OneShiftStatement": {
+      "text": "This definition records the one-shift comparison in the form used by Section 6. The exported theorem supplies the proof.",
+      "on": "lean"
+    },
+    "JustRH.G": {
+      "text": "The smooth weight vanishes as each integer enters the sum. The correction terms centre the prime sum by removing the pole contribution at one.",
+      "because": [
+        "prime-sum"
+      ]
+    },
+    "JustRH.Qnorm": {
+      "text": "The positive scale Q normalizes the weighted excess. The proof uses the same scale for the one-shift identity and the bound on the arithmetic budget.",
+      "because": [
+        "normalization",
+        "one-shift",
+        "normalize-budget"
+      ]
+    },
+    "JustRH.windowCoeff_le": {
+      "text": "Split the coefficient integral into its window and two tails. The window bound handles the middle, while the exponential tail bounds control the two outside intervals.",
+      "because": [
+        "window-tail-estimate"
+      ]
+    },
+    "JustRH.window_criterion_of_poleInput": {
+      "text": "A conjugate pole pair gives recurrent positive coefficients. The proof uses their asymptotic form and the window estimate in the same index block to reach a contradiction.",
+      "because": [
+        "window-oscillation",
+        "window-tail-estimate",
+        "zeta-centre"
+      ]
+    },
+    "JustRH.truncated_explicit_formula": {
+      "text": "This is the explicit formula after specializing the archive theorem to the trivial character. The half-integer input avoids evaluation at an integer jump.",
+      "because": [
+        "half-integer-formula"
+      ]
+    },
+    "JustRH.unit_zero_count": {
+      "text": "The count weights zeros by multiplicity. Together with the explicit formula, it controls the sum weighted by the reciprocal absolute value of each zero.",
+      "because": [
+        "unit-interval-count"
+      ]
+    },
+    "JustRH.exists_samplingPsiBound": {
+      "text": "The paper uses the explicit formula through the endpoint case. Lean uses the explicit-formula reduction when the supremum is below one and an elementary bound otherwise. Both yield the estimate required by the mesh argument.",
+      "because": [
+        "both-supremum-cases"
+      ]
+    },
+    "JustRH.sampling_identity": {
+      "text": "Equation (2.20) gives G at the later point as the rescaled earlier value plus the integral of the prime-count error. The Lean proof establishes it by summation by parts.",
+      "because": [
+        "sampling-identity",
+        "figure-sampling"
+      ]
+    },
+    "JustRH.exists_mesh_preceding": {
+      "text": "Lean selects a mesh interval containing y, with a separate case for the initial point. Its lower endpoint is the sample used to estimate G(y).",
+      "because": [
+        "preceding-mesh-point"
+      ]
+    },
+    "JustRH.sampling_mesh_bound": {
+      "text": "The pointwise bound has two contributions. The node contributes a power with exponent θ and the interval integral contributes the power Θ − κ times a logarithmic factor.",
+      "because": [
+        "uniform-mesh-propagation"
+      ]
+    },
+    "JustRH.sparse_sampling_of_analytic_inputs": {
+      "text": "If Θ is greater than θ, select an exponent strictly between max(θ, Θ − κ) and Θ. Full-window exclusion at this intermediate exponent contradicts the supremum of the real parts.",
+      "because": [
+        "supremum-contradiction"
+      ]
+    },
+    "JustRH.pow_succ_sub_pow_le": {
+      "text": "The bound on consecutive k-th powers gives the mesh exponent κ = 1/k. Lean supplies the explicit constant k times 2 to the power k−1.",
+      "because": [
+        "power-gaps"
+      ]
+    },
+    "JustRH.explicitFormulaInput": {
+      "text": "This adapter supplies the explicit formula used by the paper. It draws on the archive results at the trivial character.",
+      "because": [
+        "archive-explicit-formula"
+      ]
+    },
+    "JustRH.unitZeroCountInput": {
+      "text": "This adapter specializes the archive zero-count theorem to the zeta function.",
+      "because": [
+        "archive-unit-count"
+      ]
+    },
+    "JustRH.mainTerm": {
+      "text": "The main term sums the logarithmic expression over lifts and weights. It uses the geometric mean of the nodes for each lift. The Lean proof expands the logarithms at lines 63–88 of accounting.",
+      "because": [
+        "accounting-main-term"
+      ]
+    },
+    "JustRH.AuxPrimes": {
+      "text": "The pair must be distinct. The d ≡ −1 mod q condition is expressed as divisibility of d + 1 by q.",
+      "because": [
+        "primes-congruences"
+      ]
+    },
+    "JustRH.stage1InputA": {
+      "text": "The first family selects q, establishes its allowed log-size interval and provides the estimate for the first twist on the whole window.",
+      "because": [
+        "prime-stage-one"
+      ]
+    },
+    "JustRH.stage2InputA": {
+      "text": "The second family takes q and its bounds as inputs. It chooses d in the required congruence class and supplies the two remaining window estimates.",
+      "because": [
+        "prime-stage-two"
+      ]
+    },
+    "JustRH.field_window_of_stage_inputsA": {
+      "text": "The two stages yield one pair for each sufficiently large window. Lean introduces x and the character only after returning that pair.",
+      "because": [
+        "pair-assembly"
+      ]
+    },
+    "JustRH.real_prim_two_pow_le_eight": {
+      "text": "A primitive real character with conductor dividing a power of two has conductor at most eight. This handles the case in the window proof when the conductor involves neither q nor d.",
+      "because": [
+        "small-real-conductors"
+      ]
+    },
+    "JustRH.Fy": {
+      "text": "Each character contributes its smoothed prime sum times the conjugate character value. Lean takes the real part and divides by 4n.",
+      "because": [
+        "fourier-def"
+      ]
+    },
+    "JustRH.field_projection": {
+      "text": "Summing over the cyclic factor cancels the terms for characters that are nontrivial on that factor. The four terms left are the smoothed prime sum and three twists, with signs +, +, −, −. Equation (4.5) bounds the three twists. Figure 10 illustrates the identity for q = 3 and d = 23.",
+      "because": [
+        "four-character-projection",
+        "figure-four-sums"
+      ]
+    },
+    "JustRH.weight_count": {
+      "text": "The generic concentration argument gives one set T that works for all translates. The scale-specific lemma verifies the required size and concentration inequalities before calling it.",
+      "because": [
+        "counts-at-all-shifts"
+      ]
+    },
+    "JustRH.IsThick": {
+      "text": "Membership is tested on the two quadratic coordinates and a translate of T₂. Lean writes its cyclic group multiplicatively.",
+      "because": [
+        "thick-membership"
+      ]
+    },
+    "JustRH.WeightRanges": {
+      "text": "The weight is close to bx. The lower and upper node bounds at thick places keep a/w close to x. The thin-place upper bound instead makes a/w large.",
+      "because": [
+        "node-weight-ranges"
+      ]
+    },
+    "JustRH.Ker": {
+      "text": "The kernel K_y(g) is F_y(g) divided by y. The proof controls it far from x and controls its variation close to x.",
+      "because": [
+        "kernel-definition"
+      ]
+    },
+    "JustRH.sum_abs_Ker_le": {
+      "text": "The large-argument estimate supplies the value at Z. Integrating the bound for the change of the kernel controls the sum of absolute values back at x.",
+      "because": [
+        "kernel-variation"
+      ]
+    },
+    "JustRH.excess": {
+      "text": "The definition subtracts the logarithmic term from each pair's prime-power sum. It gives the arithmetic quantity that the one-shift estimate compares with the field projection.",
+      "because": [
+        "excess-identity"
+      ]
+    },
+    "JustRH.pair_bound": {
+      "text": "Thin places lie in the large-argument range and contribute at most ω per kernel term. Thick places remain within 2/x of x, so their error is controlled by the change in the kernel.",
+      "because": [
+        "thin-places",
+        "thick-places"
+      ]
+    },
+    "JustRH.one_shift_bound": {
+      "text": "There are two errors after normalization. One comes from the approximation for each pair; the other comes from replacing the translate-count ratios by one.",
+      "because": [
+        "replace-count-ratios"
+      ]
+    },
+    "JustRH.placeSum": {
+      "text": "This is the inner sum at a single place in S_{jt}. The expression uses the positive part, so terms above a/w vanish. The definition of the excess takes twice the sum over places outside the CM type.",
+      "because": [
+        "prime-power-sum",
+        "excess-identity"
+      ]
+    },
+    "JustRH.barW": {
+      "text": "Lean takes the exponential of the mean logarithm over the node set for each lift.",
+      "because": [
+        "geometric-node-mean"
+      ]
+    },
+    "JustRH.excess_eq": {
+      "text": "Equation (5.6) rewrites the excess as a weighted kernel sum outside the CM type. Lean writes the kernel as F divided by its argument and sets the terms inside the type to zero.",
+      "because": [
+        "excess-identity"
+      ]
+    },
+    "JustRH.Geta": {
+      "text": "The prime sum is twisted by the character and corrected by its logarithmic derivative at one. The trivial character term in the projection uses G.",
+      "because": [
+        "twisted-prime-sum"
+      ]
+    },
+    "JustRH.InPhi": {
+      "text": "The shaded rings are the elements whose first sign coordinate is positive. In Lean the first coordinate is written multiplicatively, so those elements have first coordinate one.",
+      "because": [
+        "figure-shaded-rings"
+      ]
+    },
+    "JustRH.pT": {
+      "text": "Multiplication by the two sign flips and the cyclic shift exchanges the two sides of the CM type. The figure draws the translation for one specific cyclic element.",
+      "because": [
+        "figure-translation-arrows"
+      ]
+    },
+    "JustRH.exists_center": {
+      "text": "The paper uses the general nearest-poles lemma. This branch of Lean proves a zeta-specific centre result and supplies a radius containing just the two conjugate zeros.",
+      "because": [
+        "zeta-centre"
+      ]
+    },
+    "JustRH.sampling_node_bound": {
+      "text": "The multiplier y/u is positive, so the upper bound at u is enough. The integral term has its own error bound.",
+      "because": [
+        "one-sided-node"
+      ]
+    },
+    "JustRH.thin_eventually": {
+      "text": "For y above the stated threshold, the positive gaps between exponents let the decay absorb the log-size factors from the conductor. This lemma supplies the quantitative large-argument estimate used for the fixed pair.",
+      "because": [
+        "large-argument-decay",
+        "pair-assembly"
+      ]
+    },
+    "JustRH.cosine_blocks": {
+      "text": "The window proof needs natural-number Taylor indices and calls this version of the block lemma. The integer statement of Lemma 2.2 is derived from it.",
+      "because": [
+        "cosine-blocks",
+        "window-oscillation"
+      ]
+    }
+  },
+  "fidelity": {
+    "JustRH.arithmetic_rh": {
+      "verdict": "same",
+      "text": "Theorem 6.2 and Lean both assume the one-shift arithmetic hypothesis and conclude the Riemann hypothesis. Lean packages the window and mesh quantifiers in OneShiftArithmetic.",
+      "because": [
+        "arithmetic-rh"
+      ]
+    },
+    "JustRH.sparse_sampling": {
+      "verdict": "same",
+      "text": "The same five constants constrain arbitrarily large meshes, and the same pointwise bounds imply the real-part bound on nontrivial zeros. Lean spells out the excluded negative even integers and the pole at one.",
+      "because": [
+        "sparse-sampling"
+      ]
+    },
+    "JustRH.field_window": {
+      "verdict": "same",
+      "text": "The threshold comes before the window. One pair of distinct primes meets the congruences and both estimates. Lean uses the exponent of the power of two and expresses the large-argument maximum by bounding every character.",
+      "because": [
+        "same-pair"
+      ]
+    },
+    "JustRH.one_shift": {
+      "verdict": "same",
+      "text": "The paper states a uniform error tending to zero. Lean fixes the window parameters, then chooses a single threshold for each error tolerance before ranging over windows, primes, shifts, weights and nodes.",
+      "because": [
+        "one-shift"
+      ]
+    },
+    "JustRH.exponential_tail_left": {
+      "verdict": "same",
+      "because": [
+        "exponential-tails"
+      ],
+      "text": "This is the lower integral in the printed lemma, with z at most one. Lean expresses the integrand as density and I(z) as windowI(z). The use of a half-open interval leaves the integral unchanged."
+    },
+    "JustRH.exponential_tail_right": {
+      "verdict": "same",
+      "because": [
+        "exponential-tails"
+      ],
+      "text": "This is the upper integral in Lemma 2.1, with z at least one. Lean writes the unbounded domain as the open ray above U."
+    },
+    "JustRH.cosine_blocks_int": {
+      "verdict": "same",
+      "because": [
+        "cosine-blocks"
+      ],
+      "text": "Both give an integer in any block of ceiling(2π/φ) consecutive integers with cosine at least one half. Lean gives the block by its integer start and an exclusive upper endpoint."
+    },
+    "JustRH.nearest_poles": {
+      "verdict": "same",
+      "because": [
+        "nearest-poles"
+      ],
+      "text": "This declaration gives the arbitrarily large centres, the uniqueness up to conjugation and both strict distance bounds. The ratio limit is stated in a second Lean declaration."
+    },
+    "JustRH.nearest_poles_ratio": {
+      "verdict": "same",
+      "because": [
+        "nearest-poles"
+      ],
+      "text": "This is the final sentence of Lemma 2.3 as an explicit tolerance bound. Once σ is large enough it holds for every r between the two bounds furnished by nearest_poles."
+    },
+    "JustRH.window_criterion": {
+      "verdict": "same",
+      "because": [
+        "window-criterion"
+      ],
+      "text": "The bound is one-sided and uses constants fixed across arbitrarily large full windows. Lean explicitly excludes the pole at one from the zero-free conclusion."
+    },
+    "JustRH.rh_criterion": {
+      "verdict": "same",
+      "because": [
+        "rh-criterion"
+      ],
+      "text": "Both require the window estimate for every sufficiently small positive ε. The constants C and λ can depend on ε and then work for arbitrarily large windows."
+    },
+    "JustRH.power_sampling": {
+      "verdict": "same",
+      "because": [
+        "power-sampling",
+        "power-window-endpoints"
+      ],
+      "text": "Both conclude the same zero exclusion from bounds on k-th powers in the given windows. Lean reaches it by choosing an inner window with perfect-power endpoints and invoking sparse_sampling."
+    },
+    "JustRH.accounting": {
+      "verdict": "same",
+      "because": [
+        "accounting",
+        "accounting-average"
+      ],
+      "text": "The seven inequalities and the coefficient A on e₆ agree. The nonempty types and positive inputs in Lean are the finite sets, weights and nodes introduced immediately before the proposition."
+    },
+    "JustRH.aux_field": {
+      "verdict": "stronger",
+      "because": [
+        "auxiliary-field"
+      ],
+      "text": "Lean supplies the cyclic group, the maximal real subfield and the two signs in Proposition 4.1. Its statement also gives the action on the real cyclotomic generator that the text explains in the proof."
+    },
+    "JustRH.weight_count_at": {
+      "verdict": "stronger",
+      "because": [
+        "weight-count"
+      ],
+      "text": "The existence and translate-count bounds use the same scale and density assumptions. The section takes 0 < ε < 1/52, and the Lean result works for any ε > 0 once x is large enough."
+    }
+  },
+  "paper_argument": {
+    "open": [
+      "arithmetic-input"
+    ],
+    "edges": [
+      {
+        "from": "arithmetic-rh",
+        "to": "arithmetic-input",
+        "kind": "assumes",
+        "because": "arithmetic-rh",
+        "why": "The theorem takes the existence of one-shift arithmetic data as its sole premise."
+      },
+      {
+        "from": "arithmetic-rh",
+        "to": "assemble-node-bound",
+        "kind": "supports",
+        "because": "assemble-node-bound",
+        "why": "The proof obtains an upper bound for the smoothed prime sum at each mesh point."
+      },
+      {
+        "from": "arithmetic-rh",
+        "to": "exclude-zeros",
+        "kind": "supports",
+        "because": "exclude-zeros",
+        "why": "The mesh estimate excludes zeros to the right of one half after shrinking ε."
+      },
+      {
+        "from": "arithmetic-rh",
+        "to": "reflect-zeros",
+        "kind": "supports",
+        "because": "reflect-zeros",
+        "why": "Apply the real-part bound to a zero and its reflection to get equality."
+      },
+      {
+        "from": "reflect-zeros",
+        "to": "exclude-zeros",
+        "kind": "supports",
+        "because": "reflect-zeros",
+        "why": "The functional equation applies the same upper bound to the reflected zero."
+      },
+      {
+        "from": "exclude-zeros",
+        "to": "assemble-node-bound",
+        "kind": "supports",
+        "because": "exclude-zeros",
+        "why": "The prime-sum estimate has one constant across the chosen windows."
+      },
+      {
+        "from": "exclude-zeros",
+        "to": "sparse-sampling",
+        "kind": "supports",
+        "because": "exclude-zeros",
+        "why": "Lemma 2.7 uses the bound on the mesh, whose right endpoint is Y to the power 3/2."
+      },
+      {
+        "from": "assemble-node-bound",
+        "to": "normalize-budget",
+        "kind": "supports",
+        "because": "normalize-budget",
+        "why": "Dividing the arithmetic budget by Q and using the rank bounds controls its size."
+      },
+      {
+        "from": "assemble-node-bound",
+        "to": "excess-inequality",
+        "kind": "supports",
+        "because": "assemble-node-bound",
+        "why": "The next sentence invokes Equation (6.2) to bound the excess divided by Q."
+      },
+      {
+        "from": "assemble-node-bound",
+        "to": "one-shift",
+        "kind": "supports",
+        "because": "assemble-node-bound",
+        "why": "Equation (5.3) relates the normalized excess to the field sum."
+      },
+      {
+        "from": "assemble-node-bound",
+        "to": "four-character-projection",
+        "kind": "supports",
+        "because": "assemble-node-bound",
+        "why": "Equation (4.4) expresses the field sum as the untwisted sum and three twists."
+      },
+      {
+        "from": "assemble-node-bound",
+        "to": "matching-window-estimates",
+        "kind": "supports",
+        "because": "assemble-node-bound",
+        "why": "Equation (4.5) bounds the three twists for the pair in Hypothesis 6.1."
+      },
+      {
+        "from": "arithmetic-input",
+        "to": "same-pair",
+        "kind": "cites",
+        "because": "matching-window-estimates",
+        "why": "The hypothesis requires the estimates of Proposition 4.2 for the pair used in the mesh arithmetic."
+      },
+      {
+        "from": "arithmetic-input",
+        "to": "excess-inequality",
+        "kind": "cites",
+        "because": "excess-inequality",
+        "why": "Each point needs a shift, weights and nodes satisfying this upper bound."
+      },
+      {
+        "from": "excess-inequality",
+        "to": "accounting",
+        "kind": "cites",
+        "because": "accounting-route",
+        "why": "The manuscript describes a route through Proposition 3.1 that would require seven bounds for one chain of lifts."
+      },
+      {
+        "from": "excess-inequality",
+        "to": "accounting-main-term",
+        "kind": "cites",
+        "because": "mesh-excess-definition",
+        "why": "The excess subtracts the logarithmic main term from the sum over prime powers."
+      },
+      {
+        "from": "same-pair",
+        "to": "prime-stage-one",
+        "kind": "supports",
+        "because": "prime-stage-one",
+        "why": "The first selection fixes q and controls its twist throughout the window."
+      },
+      {
+        "from": "same-pair",
+        "to": "prime-stage-two",
+        "kind": "supports",
+        "because": "prime-stage-two",
+        "why": "With q fixed, the second selection controls the twist by d and the product twist."
+      },
+      {
+        "from": "prime-stage-two",
+        "to": "prime-stage-one",
+        "kind": "supports",
+        "because": "prime-stage-two",
+        "why": "The choice of d depends on the first choice of q."
+      },
+      {
+        "from": "same-pair",
+        "to": "large-argument-decay",
+        "kind": "supports",
+        "because": "large-argument-decay",
+        "why": "The exponent comparison supplies Equation (4.6) throughout its large-argument range."
+      },
+      {
+        "from": "one-shift",
+        "to": "count-condition",
+        "kind": "assumes",
+        "because": "one-shift",
+        "why": "The chosen weight set must satisfy the size and translate-count bounds of Lemma 5.1."
+      },
+      {
+        "from": "one-shift",
+        "to": "node-weight-ranges",
+        "kind": "assumes",
+        "because": "weight-ranges-in-use",
+        "why": "Equation (5.2) gives the required bounds on weights and on both classes of nodes."
+      },
+      {
+        "from": "one-shift",
+        "to": "excess-identity",
+        "kind": "supports",
+        "because": "excess-identity",
+        "why": "The proof rewrites the excess as a sum over places outside the CM type."
+      },
+      {
+        "from": "excess-identity",
+        "to": "accounting-main-term",
+        "kind": "supports",
+        "because": "one-shift-main-term",
+        "why": "The constant terms cancel against the logarithmic expression in Equation (3.2)."
+      },
+      {
+        "from": "one-shift",
+        "to": "thin-places",
+        "kind": "supports",
+        "because": "thin-places",
+        "why": "At thin places Equation (4.6) makes the kernel sufficiently small."
+      },
+      {
+        "from": "thin-places",
+        "to": "matching-window-estimates",
+        "kind": "supports",
+        "because": "thin-places",
+        "why": "The large-argument estimate is applied for the fixed pair of primes."
+      },
+      {
+        "from": "one-shift",
+        "to": "thick-places",
+        "kind": "supports",
+        "because": "thick-places",
+        "why": "At thick places the kernel argument stays close to x, which controls the approximation error."
+      },
+      {
+        "from": "thick-places",
+        "to": "node-weight-ranges",
+        "kind": "supports",
+        "because": "thick-places",
+        "why": "The bounds on the nodes keep the argument within 2/x of x."
+      },
+      {
+        "from": "one-shift",
+        "to": "replace-count-ratios",
+        "kind": "supports",
+        "because": "replace-count-ratios",
+        "why": "The translate counts are close enough to their expected scale to replace their normalized values by one."
+      },
+      {
+        "from": "replace-count-ratios",
+        "to": "kernel-variation",
+        "kind": "supports",
+        "because": "replace-count-ratios",
+        "why": "The total kernel bound controls the cost of replacing the ratios."
+      },
+      {
+        "from": "replace-count-ratios",
+        "to": "count-condition",
+        "kind": "supports",
+        "because": "replace-count-ratios",
+        "why": "Equation (5.1) bounds each count ratio's deviation from one."
+      },
+      {
+        "from": "sparse-sampling",
+        "to": "uniform-mesh-propagation",
+        "kind": "supports",
+        "because": "uniform-mesh-propagation",
+        "why": "A bound at each sample extends to a bound on the full window with one additional error term."
+      },
+      {
+        "from": "uniform-mesh-propagation",
+        "to": "sampling-identity",
+        "kind": "supports",
+        "because": "propagation-inputs",
+        "why": "Equation (2.20) expresses the value at y in terms of the preceding sample and a prime-count integral."
+      },
+      {
+        "from": "uniform-mesh-propagation",
+        "to": "half-integer-formula",
+        "kind": "supports",
+        "because": "propagation-inputs",
+        "why": "The half-integer explicit formula helps give the prime-count error bound in Equation (2.19)."
+      },
+      {
+        "from": "uniform-mesh-propagation",
+        "to": "unit-interval-count",
+        "kind": "supports",
+        "because": "unit-interval-count",
+        "why": "Counting zeros in unit height intervals bounds their reciprocal magnitudes in the explicit formula."
+      },
+      {
+        "from": "sparse-sampling",
+        "to": "window-criterion",
+        "kind": "supports",
+        "because": "apply-window-criterion",
+        "why": "Theorem 2.4 excludes zeros to the right of the intermediate exponent, contradicting the supremum."
+      },
+      {
+        "from": "window-criterion",
+        "to": "exponential-tails",
+        "kind": "supports",
+        "because": "window-tail-estimate",
+        "why": "Both tail estimates bound the integral beyond the window."
+      },
+      {
+        "from": "window-criterion",
+        "to": "cosine-blocks",
+        "kind": "supports",
+        "because": "window-oscillation",
+        "why": "A long enough block contains an index for which the pole pair gives a large positive coefficient."
+      },
+      {
+        "from": "window-criterion",
+        "to": "nearest-poles",
+        "kind": "supports",
+        "because": "zeta-centre",
+        "why": "The manuscript chooses a centre with a nearest conjugate pole pair by Lemma 2.3."
+      },
+      {
+        "from": "power-sampling",
+        "to": "uniform-mesh-propagation",
+        "kind": "supports",
+        "because": "power-gaps",
+        "why": "The gap between successive perfect powers permits the same interpolation estimate on an inner window."
+      },
+      {
+        "from": "power-sampling",
+        "to": "window-criterion",
+        "kind": "supports",
+        "because": "power-window-exclusion",
+        "why": "The manuscript applies Theorem 2.4 to the inner windows."
+      },
+      {
+        "from": "power-route-remains-open",
+        "to": "power-sampling",
+        "kind": "cites",
+        "because": "power-route-remains-open",
+        "why": "Corollary 2.8 gives the analytic criterion for this alternative sampling choice."
+      },
+      {
+        "from": "power-route-remains-open",
+        "to": "arithmetic-input",
+        "kind": "cites",
+        "because": "power-route-remains-open",
+        "why": "The required arithmetic choices still have to exist at the perfect powers."
+      }
+    ]
+  },
+  "numbered_index": {
+    "equation.1.1": {
+      "title": "The smoothed prime sum",
+      "lean_link": {
+        "passage": "prime-sum-equation",
+        "relation": "direct"
+      }
+    },
+    "equation.2.1": {
+      "title": "Linear bound for the smoothed sum"
+    },
+    "equation.2.2": {
+      "title": "Mellin transform of the smoothed sum"
+    },
+    "equation.2.3": {
+      "title": "Residue at a zeta zero"
+    },
+    "equation.2.4": {
+      "title": "Smoothed prime sum over zeta zeros"
+    },
+    "equation.2.5": {
+      "title": "Total absolute weight of the zeros"
+    },
+    "equation.2.6": {
+      "title": "Cosine from a conjugate pair"
+    },
+    "equation.2.7": {
+      "title": "Bound for the smoothed sum under RH"
+    },
+    "equation.2.8": {
+      "title": "Prime sum on a logarithmic scale"
+    },
+    "equation.2.9": {
+      "title": "Normalized spectrum"
+    },
+    "equation.2.10": {
+      "title": "Distances to the nearest poles",
+      "lean_link": {
+        "passage": "nearest-poles",
+        "relation": "direct"
+      }
+    },
+    "equation.2.11": {
+      "title": "Upper bound on a full window",
+      "lean_link": {
+        "passage": "window-criterion",
+        "relation": "direct"
+      }
+    },
+    "equation.2.12": {
+      "title": "Taylor coefficient as an integral"
+    },
+    "equation.2.13": {
+      "title": "Coefficient from the nearest poles",
+      "lean_link": {
+        "passage": "window-oscillation",
+        "relation": "related"
+      }
+    },
+    "equation.2.14": {
+      "title": "Lower bound for selected coefficients",
+      "lean_link": {
+        "passage": "window-oscillation",
+        "relation": "direct"
+      }
+    },
+    "equation.2.15": {
+      "title": "Range of coefficient indices",
+      "lean_link": {
+        "passage": "window-oscillation",
+        "relation": "direct"
+      }
+    },
+    "equation.2.16": {
+      "title": "Integral tails outside the window",
+      "lean_link": {
+        "passage": "window-tail-estimate",
+        "relation": "related"
+      }
+    },
+    "equation.2.17": {
+      "title": "Upper bound on the Taylor coefficient",
+      "lean_link": {
+        "passage": "coefficient-window-bound",
+        "relation": "direct"
+      }
+    },
+    "equation.2.18": {
+      "title": "Window bound sufficient for RH",
+      "lean_link": {
+        "passage": "rh-criterion",
+        "relation": "direct"
+      }
+    },
+    "equation.2.19": {
+      "title": "Prime-count error bound",
+      "lean_link": {
+        "passage": "both-supremum-cases",
+        "relation": "direct"
+      }
+    },
+    "equation.2.20": {
+      "title": "Recovering the sum between samples",
+      "lean_link": {
+        "passage": "sampling-identity",
+        "relation": "direct"
+      }
+    },
+    "equation.2.21": {
+      "title": "Extending the bound across the window",
+      "lean_link": {
+        "passage": "uniform-mesh-propagation",
+        "relation": "direct"
+      }
+    },
+    "equation.3.1": {
+      "title": "Identity for the weighted prime sum"
+    },
+    "equation.3.2": {
+      "title": "Logarithmic main term",
+      "lean_link": {
+        "passage": "accounting-main-term",
+        "relation": "direct"
+      }
+    },
+    "equation.3.3": {
+      "title": "Bound on the gain",
+      "lean_link": {
+        "passage": "accounting-gain",
+        "relation": "direct"
+      }
+    },
+    "equation.3.4": {
+      "title": "Inequality for the source lattice",
+      "lean_link": {
+        "passage": "accounting-source",
+        "relation": "direct"
+      }
+    },
+    "equation.3.5": {
+      "title": "Bound on the weighted mean",
+      "lean_link": {
+        "passage": "accounting-mean",
+        "relation": "direct"
+      }
+    },
+    "equation.3.6": {
+      "title": "Height inequality",
+      "lean_link": {
+        "passage": "accounting-height",
+        "relation": "direct"
+      }
+    },
+    "equation.3.7": {
+      "title": "Bound on the local error",
+      "lean_link": {
+        "passage": "accounting-local-error",
+        "relation": "direct"
+      }
+    },
+    "equation.3.8": {
+      "title": "Lower bound on the prime term",
+      "lean_link": {
+        "passage": "accounting-prime",
+        "relation": "direct"
+      }
+    },
+    "equation.3.9": {
+      "title": "Lower bound for the base lattice",
+      "lean_link": {
+        "passage": "accounting-base",
+        "relation": "direct"
+      }
+    },
+    "equation.3.10": {
+      "title": "Accounting bound on the excess",
+      "lean_link": {
+        "passage": "accounting-conclusion",
+        "relation": "direct"
+      }
+    },
+    "equation.4.1": {
+      "title": "Which embeddings form the CM type",
+      "lean_link": {
+        "passage": "cm-type-equation",
+        "relation": "direct"
+      }
+    },
+    "equation.4.2": {
+      "title": "The shift of an embedding",
+      "lean_link": {
+        "passage": "embedding-shift-equation",
+        "relation": "direct"
+      }
+    },
+    "equation.4.3": {
+      "title": "Frobenius mass by character summation"
+    },
+    "equation.4.4": {
+      "title": "Four-character projection",
+      "lean_link": {
+        "passage": "four-character-projection",
+        "relation": "direct"
+      }
+    },
+    "equation.4.5": {
+      "title": "Three character bounds on the window",
+      "lean_link": {
+        "passage": "window-character-estimates",
+        "relation": "direct"
+      }
+    },
+    "equation.4.6": {
+      "title": "Decay at large arguments",
+      "lean_link": {
+        "passage": "window-large-argument-estimate",
+        "relation": "direct"
+      }
+    },
+    "equation.5.1": {
+      "title": "Size and translate counts for weights",
+      "lean_link": {
+        "passage": "count-condition",
+        "relation": "direct"
+      }
+    },
+    "equation.5.2": {
+      "title": "Allowed weights and nodes",
+      "lean_link": {
+        "passage": "node-weight-ranges",
+        "relation": "direct"
+      }
+    },
+    "equation.5.3": {
+      "title": "The normalized excess at one shift",
+      "lean_link": {
+        "passage": "one-shift",
+        "relation": "direct"
+      }
+    },
+    "equation.5.4": {
+      "title": "Bound on the change of the kernel",
+      "lean_link": {
+        "passage": "thick-places",
+        "relation": "related"
+      }
+    },
+    "equation.5.5": {
+      "title": "Bound on the total size of the kernel",
+      "lean_link": {
+        "passage": "kernel-variation",
+        "relation": "direct"
+      }
+    },
+    "equation.5.6": {
+      "title": "Excess as a sum over places",
+      "lean_link": {
+        "passage": "excess-identity",
+        "relation": "direct"
+      }
+    },
+    "equation.6.1": {
+      "title": "Rank bounds at a mesh point",
+      "lean_link": {
+        "passage": "rank-inequalities",
+        "relation": "direct"
+      }
+    },
+    "equation.6.2": {
+      "title": "Required bound on the excess",
+      "lean_link": {
+        "passage": "excess-inequality",
+        "relation": "direct"
+      }
+    },
+    "figure.1": {
+      "title": "Smoothed prime sum and its RH bound",
+      "lean_link": {
+        "passage": "prime-sum",
+        "relation": "related"
+      }
+    },
+    "figure.2": {
+      "title": "Prime data compared with 3,000 zeta zeros"
+    },
+    "figure.3": {
+      "title": "Spectrum peaks at zeta zeros"
+    },
+    "figure.4": {
+      "title": "Cosine phases on the unit circle",
+      "lean_link": {
+        "passage": "cosine-blocks",
+        "relation": "related"
+      }
+    },
+    "figure.5": {
+      "title": "Nearest poles to a real point",
+      "lean_link": {
+        "passage": "nearest-poles",
+        "relation": "related"
+      }
+    },
+    "figure.6": {
+      "title": "Integral kernels on the proof window",
+      "lean_link": {
+        "passage": "window-tail-estimate",
+        "relation": "related"
+      }
+    },
+    "figure.7": {
+      "title": "Estimating the sum between perfect squares",
+      "lean_link": {
+        "passage": "figure-sampling",
+        "relation": "related"
+      }
+    },
+    "figure.8": {
+      "title": "Inert and ramified prime contributions"
+    },
+    "figure.9": {
+      "title": "Four rings of the Galois group",
+      "lean_link": {
+        "passage": "figure-galois",
+        "relation": "related"
+      }
+    },
+    "figure.10": {
+      "title": "The four character sums",
+      "lean_link": {
+        "passage": "figure-four-sums",
+        "relation": "related"
+      }
+    },
+    "figure.11": {
+      "title": "The Lean certificate as a dominator tree",
+      "lean_link": {
+        "passage": "figure-portal",
+        "relation": "related"
+      }
+    },
+    "section.1": {
+      "title": "Introduction"
+    },
+    "section.2": {
+      "title": "An analytic criterion for the Riemann hypothesis"
+    },
+    "section.3": {
+      "title": "The accounting inequality"
+    },
+    "section.4": {
+      "title": "The auxiliary field"
+    },
+    "section.5": {
+      "title": "Choosing the weights for one shift"
+    },
+    "section.6": {
+      "title": "The arithmetic bound and the Riemann hypothesis"
+    },
+    "subsection.2.1": {
+      "title": "The smoothed prime sum"
+    },
+    "subsection.2.2": {
+      "title": "Integral tails, cosine phases and nearest poles"
+    },
+    "subsection.2.3": {
+      "title": "The window criterion"
+    },
+    "subsection.2.4": {
+      "title": "The estimate sufficient for the Riemann hypothesis"
+    },
+    "subsection.2.5": {
+      "title": "Sampling on sparse meshes"
+    },
+    "subsection.4.1": {
+      "title": "The field and its primes"
+    },
+    "subsection.4.2": {
+      "title": "The four characters"
+    },
+    "subsection.4.3": {
+      "title": "Choice on a power window"
+    },
+    "subsection.5.1": {
+      "title": "Counts on translates"
+    },
+    "subsection.5.2": {
+      "title": "The excess at one shift"
+    },
+    "theorem.2.1": {
+      "title": "Lower exponential-integral tail",
+      "lean_link": {
+        "passage": "exponential-tails",
+        "relation": "direct"
+      }
+    },
+    "theorem.2.2": {
+      "title": "Cosine reaches ½ in each integer block",
+      "lean_link": {
+        "passage": "cosine-blocks",
+        "relation": "direct"
+      }
+    },
+    "theorem.2.3": {
+      "title": "Isolate the nearest conjugate poles",
+      "lean_link": {
+        "passage": "nearest-poles",
+        "relation": "direct"
+      }
+    },
+    "theorem.2.4": {
+      "title": "Window bounds exclude zeros",
+      "lean_link": {
+        "passage": "window-criterion",
+        "relation": "direct"
+      }
+    },
+    "theorem.2.5": {
+      "title": "RH from bounds on whole windows",
+      "lean_link": {
+        "passage": "rh-criterion",
+        "relation": "direct"
+      }
+    },
+    "theorem.2.6": {
+      "title": "Comparison with the original archive"
+    },
+    "theorem.2.7": {
+      "title": "Sparse samples suffice to exclude zeros",
+      "lean_link": {
+        "passage": "sparse-sampling",
+        "relation": "direct"
+      }
+    },
+    "theorem.2.8": {
+      "title": "Perfect-power samples exclude zeros",
+      "lean_link": {
+        "passage": "power-sampling",
+        "relation": "direct"
+      }
+    },
+    "theorem.3.1": {
+      "title": "Seven inequalities bound the excess",
+      "lean_link": {
+        "passage": "accounting",
+        "relation": "direct"
+      }
+    },
+    "theorem.4.1": {
+      "title": "Galois group of the auxiliary field",
+      "lean_link": {
+        "passage": "auxiliary-field",
+        "relation": "direct"
+      }
+    },
+    "theorem.4.2": {
+      "title": "One prime pair for both estimates",
+      "lean_link": {
+        "passage": "same-pair",
+        "relation": "direct"
+      }
+    },
+    "theorem.5.1": {
+      "title": "Choose weights with near-even coverage",
+      "lean_link": {
+        "passage": "weight-count",
+        "relation": "direct"
+      }
+    },
+    "theorem.5.2": {
+      "title": "Normalized excess and four prime sums",
+      "lean_link": {
+        "passage": "one-shift",
+        "relation": "direct"
+      }
+    },
+    "theorem.6.1": {
+      "title": "One-shift arithmetic",
+      "lean_link": {
+        "passage": "arithmetic-input",
+        "relation": "direct"
+      }
+    },
+    "theorem.6.2": {
+      "title": "A condition for the Riemann hypothesis",
+      "lean_link": {
+        "passage": "arithmetic-rh",
+        "relation": "direct"
+      }
+    }
+  },
+  "bibliography": {
+    "cite.adriazola-grh": {
+      "title": "The Alpöge Proof of the Riemann Hypothesis",
+      "text": "[1] Jimmie Adriazola. The Alpöge Proof of the Riemann Hypothesis. 297-page manuscript, 2026."
+    },
+    "cite.adriazola-justrh": {
+      "title": "On Alpöge’s proof of the Riemann hypothesis",
+      "text": "[2] Jimmie Adriazola. On Alpöge’s proof of the Riemann hypothesis. RH-Alpoge-Reconstruction, 2026. Working manuscript, November 28 release. DOI 10.5281/zenodo.24642418."
+    },
+    "cite.adriazola-mesh": {
+      "title": "On the Riemann hypothesis",
+      "text": "[3] Jimmie Adriazola. On the Riemann hypothesis. November 27 manuscript, revision 3dd303f, 2026."
+    },
+    "cite.justrh-lean": {
+      "title": "JustRH-Lean, a Lean 4 formalization of An Arithmetic Criterion for the Riemann Hypothesis",
+      "text": "[4] Jimmie Adriazola. JustRH-Lean, a Lean 4 formalization of An Arithmetic Criterion for the Riemann Hypothesis. jimjamzola/JustRH-Lean, 2026. Paper 1 proof, revision a2961ca2."
+    },
+    "cite.alpoge-archive": {
+      "title": "Lean source for the Riemann hypothesis",
+      "text": "[5] Levent Alpöge and Claude. Lean source for the Riemann hypothesis. Original archive, revision 40e56bab, 2026."
+    },
+    "cite.dlmf-number-theory": {
+      "title": "Euler products and Dirichlet series",
+      "text": "[6] T. M. Apostol. Euler products and Dirichlet series. NIST Digital Library of Mathematical Functions, Section 27.4, 2026. URL https://dlmf.nist.gov/27.4. Release 1.2.8."
+    },
+    "cite.dlmf-zeta": {
+      "title": "Zeta and related functions",
+      "text": "[7] T. M. Apostol. Zeta and related functions. NIST Digital Library of Mathematical Functions, Chapter 25, 2026. URL https://dlmf.nist.gov/25. Release 1.2.8."
+    },
+    "cite.rubinstein-zeta": {
+      "title": "The Alpöge–Claude proof of the Riemann hypothesis explained for the Riemann zeta function",
+      "text": "[8] Claude Fable 5.2, Codex Astra 6.2, and Gemini Carbon. The Alpöge–Claude proof of the Riemann hypothesis explained for the Riemann zeta function, 2026. Prepared at the behest of Michael O. Rubinstein. November 21 draft and November 22 revision cited here."
+    },
+    "cite.davenport": {
+      "title": "Multiplicative Number Theory",
+      "text": "[9] Harold Davenport. Multiplicative Number Theory, volume 74 of Graduate Texts in Mathematics. Springer-Verlag, New York, third edition, 2000. Revised and with a preface by Hugh L. Montgomery."
+    },
+    "cite.lean4": {
+      "title": "The Lean 4 theorem prover and programming language",
+      "text": "[10] Leonardo de Moura and Sebastian Ullrich. The Lean 4 theorem prover and programming language. In Automated Deduction – CADE 28, volume 12699 of Lecture Notes in Computer Science, pages 625–635. Springer, 2021. doi: 10.1007/978-3-030-79876-5_37."
+    },
+    "cite.kaczorowski-pintz": {
+      "title": "Oscillatory properties of arithmetical functions. II",
+      "text": "[11] Jerzy Kaczorowski and János Pintz. Oscillatory properties of arithmetical functions. II. Acta Mathematica Hungarica, 49(3–4):441–453, 1987. Article."
+    },
+    "cite.kedlaya-von-mangoldt": {
+      "title": "von Mangoldt’s formula",
+      "text": "[12] Kiran S. Kedlaya. von Mangoldt’s formula. MIT 18.785: Analytic Number Theory lecture notes, 2007. URL https://kskedlaya.org/18.785/von-mangoldt.pdf. Theorem 1 and Lemma 4."
+    },
+    "cite.sernau-grh": {
+      "title": "GRH for Dirichlet L-functions, in Lean 4",
+      "text": "[13] Luke Sernau. GRH for Dirichlet L-functions, in Lean 4. lsernau/grh-lean, commit 72fead1, 2026. Readable edition, 25 November 2026."
+    },
+    "cite.mathlib": {
+      "title": "The Lean mathematical library",
+      "text": "[14] The mathlib Community. The Lean mathematical library. In Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs, pages 367–381. ACM, 2020. doi: 10.1145/3372885.3373824."
+    },
+    "cite.vaughan-mertens": {
+      "title": "Math 568: Analytic number theory I",
+      "text": "[15] Robert C. Vaughan. Math 568: Analytic number theory I. Pennsylvania State University lecture notes, n.d. URL https://personal.science.psu.edu/rcv4/568s20/568chapter00.pdf."
+    }
+  }
+}

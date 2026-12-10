@@ -8,8 +8,9 @@
   build [SLUG]   write web/public/papers/ for the website (all papers by default)
   new SLUG       create an empty paper folder
 
-Standard library only. Needs Poppler for PDF sources, elan for `extract`, and
-Node with the packages in web/ for a reading copy or a Markdown source.
+Needs Poppler for PDF sources, pypdf for PDF reference indexes, elan for
+`extract`, and Node with the packages in web/ for a reading copy or a
+Markdown source.
 """
 from __future__ import annotations
 
@@ -28,10 +29,12 @@ import tomllib
 import unicodedata
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reading as reading_copy  # noqa: E402
 import physlib_map  # noqa: E402
+from transcribe import pdf_link_boxes  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PAPERS = ROOT / "papers"
@@ -248,6 +251,38 @@ def read_lean_report(folder: Path) -> dict:
     raise PaperError(f"{plain} is missing: run python3 tools/paper.py extract {folder.name}")
 
 
+def checked_references(row: dict, source: list[str], dependencies: dict) -> list[dict]:
+    """Validate written dependency locations against the same text the reader receives."""
+    refs = row["references"]
+    context = f"Lean references for {row['name']}"
+    if not isinstance(refs, list):
+        raise PaperError(f"{context}: expected a list")
+    for ref in refs:
+        if not isinstance(ref, dict):
+            raise PaperError(f"{context}: expected a reference object")
+        name, line, start, end = (ref.get(k) for k in ("name", "line", "start", "end"))
+        if not isinstance(name, str) or name not in dependencies:
+            raise PaperError(f"{context}: {name!r} is not a recorded dependency")
+        if (any(type(value) is not int for value in (line, start, end))
+                or not row["line"] <= line <= row["end_line"]
+                or not 1 <= line <= len(source) or not 0 <= start < end):
+            raise PaperError(f"{context}: invalid range {line}:{start}-{end}")
+        if ref.get("part") not in ("statement", "proof") or ref.get("basis") not in ("source-index", "reviewed-source"):
+            raise PaperError(f"{context}: missing source part or reference basis at line {line}")
+        utf16 = source[line - 1].encode("utf-16-le")
+        try:
+            spelling = utf16[start * 2:end * 2].decode("utf-16-le")
+        except UnicodeDecodeError:
+            raise PaperError(f"{context}: range splits a UTF-16 character at line {line}") from None
+        if end * 2 > len(utf16) or spelling != ref.get("text"):
+            raise PaperError(f"{context}: the written token {ref.get('text')!r} moved at line {line}")
+    ordered = sorted(refs, key=lambda ref: (ref["line"], ref["start"], ref["end"]))
+    for previous, current in zip(ordered, ordered[1:]):
+        if previous["line"] == current["line"] and previous["end"] > current["start"]:
+            raise PaperError(f"{context}: overlapping ranges at line {current['line']}")
+    return ordered
+
+
 def shards(folder: Path, config: dict) -> tuple[dict, dict]:
     """The declarations people wrote, each with the rest folded into it."""
     report = read_lean_report(folder)
@@ -300,8 +335,20 @@ def shards(folder: Path, config: dict) -> tuple[dict, dict]:
     provenance = report.get("provenance") or {"kind": "lean"}
     if provenance["kind"] not in ("lean", "source-read"):
         raise PaperError(f"generated/lean.json: unknown provenance {provenance['kind']!r}")
+    referencing = [row for row in written.values() if "references" in row]
+    hashes = provenance.get("modules_sha256", {}) if referencing else {}
+    if not isinstance(hashes, dict):
+        raise PaperError("Lean references: modules_sha256 must map module names to hashes")
+    for module in sorted({row["module"] for row in referencing} & hashes.keys()):
+        digest = hashlib.sha256(module_file(project, module).read_bytes()).hexdigest()
+        if digest != hashes[module]:
+            raise PaperError(f"Lean references: source hash changed for {module}")
+    references = {
+        row["name"]: checked_references(row, texts[row["module"]].splitlines(), uses[row["name"]])
+        for row in referencing
+    }
     return {"written": written, "uses": uses, "texts": texts, "lean_version": report["lean_version"],
-            "provenance": provenance, "rows": rows, "owner": owner}, rows
+            "provenance": provenance, "rows": rows, "owner": owner, "references": references}, rows
 
 
 # Names Lean makes for itself, never written by the authors (after the Plectis maths
@@ -600,6 +647,256 @@ def markdown_images(folder: Path, rendered: str) -> dict[str, str]:
     return dict(sorted(images.items()))
 
 
+def paper_argument(links: dict, passages: dict[str, dict]) -> dict | None:
+    """Resolve authored uses of paper passages independently of Lean dependencies."""
+    if "paper_argument" not in links:
+        return None
+    argument = links["paper_argument"]
+    if not isinstance(argument, dict) or not isinstance(argument.get("edges"), list) or not argument["edges"]:
+        raise PaperError("paper_argument: expected a nonempty edges list")
+    edges = []
+    endpoints = set()
+    assumptions = set()
+    seen = set()
+    for i, edge in enumerate(argument["edges"], 1):
+        key = f"paper_argument edge {i}"
+        if not isinstance(edge, dict):
+            raise PaperError(f"{key}: expected an object")
+        origin, target, witness = (edge.get(name) for name in ("from", "to", "because"))
+        if any(not isinstance(value, str) or value not in passages for value in (origin, target, witness)):
+            raise PaperError(f"{key}: from, to and because must name resolved passages")
+        kind = edge.get("kind")
+        if kind not in ("supports", "assumes", "cites"):
+            raise PaperError(f"{key}: kind must be supports, assumes or cites")
+        if origin == target or (origin, target, kind) in seen:
+            raise PaperError(f"{key}: repeated or self-referential edge")
+        why = edge.get("why")
+        if not isinstance(why, str) or not why.strip():
+            raise PaperError(f"{key}: why must explain the relation")
+        seen.add((origin, target, kind))
+        endpoints.update((origin, target))
+        if kind == "assumes":
+            assumptions.add(target)
+        edges.append({"from": origin, "to": target, "kind": kind, "because": witness, "why": why})
+    open_passages = argument.get("open", [])
+    if not isinstance(open_passages, list) or any(
+        not isinstance(pid, str) or pid not in assumptions for pid in open_passages
+    ):
+        raise PaperError("paper_argument: open must list passages named by assumes edges")
+    nodes = []
+    for pid, passage in passages.items():
+        if pid not in endpoints:
+            continue
+        lean = passage.get("lean", [])
+        title = passage.get("title") or (links.get("plain", {}).get(lean[0]) if lean else None)
+        if not isinstance(title, str) or not title.strip() or len(title) > PLAIN_LIMIT:
+            raise PaperError(f"paper_argument: passage {pid} needs a title of at most {PLAIN_LIMIT} characters")
+        node = {"id": pid, "title": title}
+        if pid in open_passages:
+            node["status"] = "open"
+        nodes.append(node)
+    roots = list(dict.fromkeys(claim["passage"] for claim in links.get("claims", []) if claim["passage"] in endpoints))
+    return {"roots": roots, "nodes": nodes, "edges": edges}
+
+
+PDF_RESULT_KINDS = ("Theorem", "Lemma", "Proposition", "Corollary", "Hypothesis",
+                    "Remark", "Definition", "Example", "Claim", "Conjecture", "Axiom")
+PDF_NUMBERED_NAMES = re.compile(
+    r"(section|subsection|subsubsection|equation|figure|table|"
+    + "|".join(kind.lower() for kind in PDF_RESULT_KINDS) + r")\.(\d+(?:\.\d+)*)"
+)
+
+
+def printed_pdf_number(family: str, number: str, point: tuple[float, float],
+                       page_words: list[dict]) -> tuple[str, list[float]] | None:
+    """Locate the printed label at a numbered Hyperref destination."""
+    x, top = point
+    near = [word for word in page_words if -2 <= word["box"][1] - top <= 14]
+    if family == "equation":
+        matches = [("equation", w["box"]) for w in near if w["text"] == f"({number})"]
+    elif family in ("section", "subsection", "subsubsection"):
+        matches = [(family, w["box"]) for w in near
+                   if w["text"] == number and abs(w["box"][0] - x) <= 2]
+    else:
+        labels = (family.capitalize(),) if family in ("figure", "table") else PDF_RESULT_KINDS
+        matches = []
+        for first, second in zip(near, near[1:]):
+            a, b = first["box"], second["box"]
+            if first["text"] not in labels or second["text"].rstrip(".:") != number:
+                continue
+            if abs(a[1] - b[1]) > 2 or not -0.5 <= b[0] - a[2] <= 12:
+                continue
+            if family not in ("figure", "table") and abs(a[0] - x) > 2:
+                continue
+            matches.append((first["text"].lower(), [a[0], min(a[1], b[1]), b[2], max(a[3], b[3])]))
+    return matches[0] if len(matches) == 1 else None
+
+
+def numbered_pdf_index(pdf: Path, sizes: list[tuple[float, float]], words: list[dict],
+                       entries: dict, passages: dict[str, dict], argument: dict | None) -> list[dict]:
+    """Build a checked index of numbered items from the authored PDF's own destinations."""
+    if not isinstance(entries, dict):
+        raise PaperError("numbered_index: expected metadata keyed by PDF destination")
+    by_page: dict[int, list[dict]] = {}
+    for word in words:
+        by_page.setdefault(word["page"], []).append(word)
+    open_ids = {node["id"] for node in (argument or {}).get("nodes", []) if node.get("status") == "open"}
+    listing = subprocess.check_output(["pdfinfo", "-dests", str(pdf)], text=True)
+    index = {}
+    for page_text, position, name in re.findall(r'^\s*(\d+)\s+\[([^\n]+?)\]\s+"([^"\n]+)"\s*$',
+                                               listing, re.MULTILINE):
+        numbered = PDF_NUMBERED_NAMES.fullmatch(name)
+        if numbered is None:
+            continue
+        family, number = numbered.groups()
+        page = int(page_text)
+        fields = position.split()
+        try:
+            if len(fields) != 4 or fields[0] != "XYZ" or not 1 <= page <= len(sizes):
+                raise ValueError()
+            x, bottom = map(float, fields[1:3])
+            width, height = sizes[page - 1]
+            if not (0 <= x <= width and 0 <= bottom <= height):
+                raise ValueError()
+        except ValueError:
+            raise PaperError(f"numbered_index: invalid PDF position for {name}") from None
+        point = (x, height - bottom)
+        printed = printed_pdf_number(family, number, point, by_page.get(page, []))
+        if printed is None:
+            raise PaperError(f"numbered_index: cannot locate a unique printed label for {name} on page {page}")
+        if name in index:
+            raise PaperError(f"numbered_index: repeated PDF destination {name}")
+        kind, rect = printed
+        label = f"Equation ({number})" if kind == "equation" else f"{kind.capitalize()} {number}"
+        entry = entries.get(name, {})
+        if not isinstance(entry, dict):
+            raise PaperError(f"numbered_index: {name} needs a metadata object")
+        title = entry.get("title", label)
+        if not isinstance(title, str) or not title.strip():
+            raise PaperError(f"numbered_index: {name} needs a title")
+        result = {"id": name, "kind": kind, "number": number, "label": label,
+                  "title": title, "page": page, "point": [round(v, 1) for v in point],
+                  "label_rect": [round(v, 1) for v in rect]}
+        if "lean_link" in entry:
+            link = entry["lean_link"]
+            if not isinstance(link, dict):
+                raise PaperError(f"numbered_index: {name} needs a Lean link object")
+            pid, relation = link.get("passage"), link.get("relation")
+            if (not isinstance(pid, str) or not passages.get(pid, {}).get("lean")
+                    or relation not in ("direct", "related")):
+                raise PaperError(f"numbered_index: {name} needs a resolved Lean passage and direct or related relation")
+            result["lean_link"] = {"passage": pid, "relation": relation}
+            if relation == "direct" and pid in open_ids:
+                result["status"] = "open"
+        index[name] = result
+    missing = entries.keys() - index.keys()
+    if missing:
+        raise PaperError(f"numbered_index: no numbered PDF destination for {', '.join(sorted(missing))}")
+    if not index:
+        raise PaperError("numbered_index: the PDF has no supported numbered destinations")
+    return sorted(index.values(), key=lambda entry: (entry["page"], entry["point"][1], entry["point"][0]))
+
+
+def pdf_annotation_reader(pdf: Path, sizes: list[tuple[float, float]]):
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        raise PaperError("PDF reference indexes need pypdf; install it with python -m pip install pypdf") from None
+    reader = PdfReader(str(pdf))
+    if len(reader.pages) != len(sizes):
+        raise PaperError("PDF reference page count differs from the text extract")
+    return reader
+
+
+def pdf_reference_positions(reader, sizes: list[tuple[float, float]], destinations: set[str]) -> list[dict]:
+    """Join the original PDF's internal link rectangles to the requested destinations."""
+    references = []
+    for page, links in pdf_link_boxes(reader, destinations=destinations).items():
+        width, height = sizes[page - 1]
+        for link in links:
+            x0, y0, x1, y1 = link["box"]
+            target = link["target"]
+            if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
+                raise PaperError(f"invalid reference rectangle for {target} on PDF page {page}")
+            references.append({"page": page, "rect": [round(v, 1) for v in link["box"]], "target": target})
+    return sorted(references, key=lambda ref: (ref["page"], ref["rect"][1], ref["rect"][0], ref["target"]))
+
+
+def bibliography_links(annotations: list[dict], rects: list[list[float]], words: list[dict]) -> list[dict]:
+    """Collect each web link and join the printed words inside its annotation boxes."""
+    labels: dict[str, set[int]] = {}
+    for annotation in annotations:
+        if not annotation.get("uri"):
+            continue
+        x0, y0, x1, y1 = annotation["box"]
+        x, y = (x0 + x1) / 2, (y0 + y1) / 2
+        if not any(left <= x <= right and top <= y <= bottom for left, top, right, bottom in rects):
+            continue
+        url = annotation["target"]
+        parts = urlsplit(url)
+        if parts.scheme not in ("http", "https") or not parts.netloc:
+            continue
+        positions = labels.setdefault(url, set())
+        for position, word in enumerate(words):
+            left, top, right, bottom = word["box"]
+            if x0 <= (left + right) / 2 <= x1 and y0 <= (top + bottom) / 2 <= y1:
+                positions.add(position)
+    links = []
+    for url, positions in labels.items():
+        pieces = [words[i]["text"] for i in sorted(positions)]
+        label = " ".join(pieces)
+        if "".join(pieces) == url:
+            label = url
+        else:
+            label = re.sub(r"(?<=\w)-\s+(?=\w)", "-", label)
+            label = re.sub(r"\s+([.,;])", r"\1", label).rstrip(".,;")
+        links.append({"url": url, "label": label or url})
+    return links
+
+
+def pdf_bibliography(reader, words: list[dict], entries: dict) -> list[dict]:
+    """Match bibliography text to its named destination and keep the URLs printed there."""
+    if not isinstance(entries, dict) or not entries:
+        raise PaperError("bibliography: expected text and titles keyed by PDF citation destination")
+    destinations = {name: dest for name, dest in reader.named_destinations.items() if name.startswith("cite.")}
+    if set(destinations) != entries.keys():
+        missing = ", ".join(sorted(destinations.keys() - entries.keys()))
+        unknown = ", ".join(sorted(entries.keys() - destinations.keys()))
+        raise PaperError(f"bibliography: missing text for [{missing}]; unknown PDF destinations [{unknown}]")
+    by_page: dict[int, list[dict]] = {}
+    for word in words:
+        by_page.setdefault(word["page"], []).append(word)
+    links = pdf_link_boxes(reader)
+    bibliography = []
+    labels = set()
+    for name, entry in entries.items():
+        text = entry.get("text") if isinstance(entry, dict) else None
+        title = entry.get("title") if isinstance(entry, dict) else None
+        if not isinstance(text, str) or not isinstance(title, str) or not title.strip() or title not in text:
+            raise PaperError(f"bibliography: {name} needs printed text that includes its title")
+        dest = destinations[name]
+        page_number = reader.get_destination_page_number(dest)
+        if not 0 <= page_number < len(reader.pages) or dest.left is None or dest.top is None:
+            raise PaperError(f"bibliography: {name} needs a valid PDF position")
+        page = page_number + 1
+        top = float(reader.pages[page_number].mediabox.height) - float(dest.top)
+        page_words = by_page.get(page, [])
+        hits = find_quote(text, page_words)
+        matches = [start for start in hits if abs(page_words[start]["box"][0] - float(dest.left)) <= 2
+                   and -2 <= page_words[start]["box"][1] - top <= 14]
+        if len(matches) != 1:
+            raise PaperError(f"bibliography: cannot locate the printed text for {name} at its destination on page {page}")
+        start = matches[0]
+        label = page_words[start]["text"]
+        if not re.fullmatch(r"\[\d+\]", label) or label in labels:
+            raise PaperError(f"bibliography: {name} needs a unique printed reference number")
+        labels.add(label)
+        _, rects, _ = span_rects(text, start, page_words)
+        bibliography.append({"id": name, "label": label, "title": title, "text": text, "page": page,
+                             "rects": rects, "links": bibliography_links(links.get(page, []), rects, page_words)})
+    return sorted(bibliography, key=lambda entry: (entry["page"], entry["rects"][0][1], entry["rects"][0][0]))
+
+
 def resolve(slug: str) -> dict:
     """Check every link. Any quote or name that cannot be found stops the build."""
     folder, config = load_paper(slug)
@@ -709,9 +1006,24 @@ def resolve(slug: str) -> dict:
     errors += comparison_problems(links, written, ids, check_names, required)
     if errors:
         raise PaperError("\n".join(errors))
+    argument = paper_argument(links, by_passage)
+    numbered = bibliography = pdf_references = pdf_citations = None
+    if "numbered_index" in links or "bibliography" in links:
+        if source["kind"] != "pdf":
+            raise PaperError("PDF reference indexes need a PDF source")
+        pdf = folder / source["file"]
+        reader = pdf_annotation_reader(pdf, sizes)
+        if "numbered_index" in links:
+            numbered = numbered_pdf_index(pdf, sizes, words, links["numbered_index"], by_passage, argument)
+            pdf_references = pdf_reference_positions(reader, sizes, {item["id"] for item in numbered})
+        if "bibliography" in links:
+            bibliography = pdf_bibliography(reader, words, links["bibliography"])
+            pdf_citations = pdf_reference_positions(reader, sizes, {item["id"] for item in bibliography})
     return {"folder": folder, "config": config, "shards": shard_info, "links": links, "passages": passages,
             "sizes": sizes, "words": words, "checks": checks["checks"], "required": required,
-            "source": source, "markdown_render": markdown_render}
+            "source": source, "markdown_render": markdown_render, "paper_argument": argument,
+            "numbered_index": numbered, "pdf_references": pdf_references,
+            "bibliography": bibliography, "pdf_citations": pdf_citations}
 
 
 def plain_problem(name: str, title: str) -> str | None:
@@ -892,6 +1204,7 @@ def edition(slug: str) -> dict:
         for target in uses[name]:
             if target in keep:
                 used_by[target].append(name)
+    references = {name: refs for name, refs in shard_info["references"].items() if name in keep}
 
     def split(names: list[str], statement: bool, kind_of) -> list[str]:
         return sorted(n for n in names if (kind_of(n) == "statement") == statement)
@@ -986,7 +1299,13 @@ def edition(slug: str) -> dict:
         "credit": config.get("credit", {}),
         "claims": links.get("claims", []),
         "passages": [{k: v for k, v in p.items() if k != "order"} for p in data["passages"]],
+        **({"paper_argument": data["paper_argument"]} if data["paper_argument"] else {}),
+        **({"numbered_index": data["numbered_index"]} if data["numbered_index"] else {}),
+        **({"pdf_references": data["pdf_references"]} if data["pdf_references"] is not None else {}),
+        **({"bibliography": data["bibliography"], "pdf_citations": data["pdf_citations"]}
+           if data["bibliography"] is not None else {}),
         "mentions": find_mentions(data["words"], names),
+        **({"references": references} if references else {}),
         "declarations": declarations,
         "checks": [{**c, "title": check_titles[c["name"]]} if c["name"] in check_titles else c for c in data["checks"]],
         **({"check_source_lines": config["checks"]["source_lines"]} if config.get("checks", {}).get("source_lines") else {}),
@@ -1139,6 +1458,21 @@ def check(slug: str) -> None:
         print(f"  reading copy: {built['reading']['words']} words and {built['reading']['formulas']} formulas, {origin}")
     where = f", on pages {stats['pages_with_links']}" if built["source"]["kind"] == "pdf" else ""
     print(f"  {stats['linked_to_paper']} of {stats['declarations']} declarations tied to the paper{where}")
+    if argument := built.get("paper_argument"):
+        open_count = sum(node.get("status") == "open" for node in argument["nodes"])
+        print(f"  paper argument: {len(argument['edges'])} links on {len(argument['nodes'])} passages, "
+              f"{open_count} marked open")
+    if numbered := built.get("numbered_index"):
+        linked = sum("lean_link" in entry for entry in numbered)
+        print(f"  numbered index: {len(numbered)} verified PDF destinations, {linked} with Lean links")
+        references = built["pdf_references"]
+        print(f"  PDF references: {len(references)} linked occurrences to {len({r['target'] for r in references})} numbered items")
+    if bibliography := built.get("bibliography"):
+        print(f"  bibliography: {len(bibliography)} verified entries and {len(built['pdf_citations'])} PDF citation links")
+    if references := built.get("references"):
+        edges = sum(len({ref["name"] for ref in refs}) for refs in references.values())
+        occurrences = sum(map(len, references.values()))
+        print(f"  Lean references: {occurrences} written occurrences across {edges} named uses")
     evidence = Counter(d["provenance"] for d in built["declarations"])
     if evidence.keys() - {"lean"}:
         labels = {"lean": "from compiled modules", "statement-compiled": "statement only (proof not built)", "source-read": "read from source"}
@@ -1177,8 +1511,11 @@ def build(slugs: list[str]) -> None:
             (out / "reading.html").write_text(page, encoding="utf-8")
             if built["source"]["kind"] == "pdf":
                 crop_figures(folder / built["paper"]["pdf"], built, out, load_paper(slug)[1])
-        # The first screen needs neither: the Lean's text and the names on the PDF come on demand.
+        # Source text and occurrence positions come on demand.
         source = {"files": built["lean"].pop("files"), "mentions": built.pop("mentions")}
+        for field in ("references", "pdf_references", "pdf_citations"):
+            if field in built:
+                source[field] = built.pop(field)
         (out / "source.json").write_text(json.dumps(source, ensure_ascii=False), encoding="utf-8")
         (out / "edition.json").write_text(json.dumps(built, ensure_ascii=False), encoding="utf-8")
         if built["source"]["kind"] == "pdf":

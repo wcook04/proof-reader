@@ -1,0 +1,24 @@
+[paper]
+title = "An Arithmetic Criterion for the Riemann Hypothesis"
+short_title = "An Arithmetic Criterion"
+authors = ["Jimmie Adriazola"]
+venue = "Preprint"
+url = "https://jimjamzola.github.io/me/publications.html"
+pdf = "paper.pdf"
+pdf_source = "https://jimjamzola.github.io/me/papers/Arithmetic-Criterion-RH.pdf?v=20261209d"
+licence = "CC BY 4.0"
+licence_url = "https://creativecommons.org/licenses/by/4.0/"
+
+[credit]
+text = "The PDF and Figure 11 are by Jimmie Adriazola. The links and selected dependency paths are annotations made for this local reader."
+original_url = "https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/e6117e63b2b08c14dfad9c31aa9a39a539aeaa68/Paper_1_Arithmetic_Criterion"
+
+[lean]
+project = "lean"
+source = "https://github.com/jimjamzola/JustRH-Lean/tree/a2961ca27047a5af607afc42a85296b28f3496ce"
+source_name = "JustRH-Lean at a2961ca2"
+source_lines = "https://github.com/jimjamzola/JustRH-Lean/blob/a2961ca27047a5af607afc42a85296b28f3496ce/{path}#L{line}-L{end}"
+scope = "Source-read passage links and named dependencies for a selected set of declarations. Adriazola reports a separate successful audit at this revision. Hypothesis 6.1 remains open."
+
+[shelf]
+example = ["arithmetic-rh", "same-pair", "one-shift"]

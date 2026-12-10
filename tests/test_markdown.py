@@ -281,6 +281,81 @@ class MarkdownEdition(unittest.TestCase):
                          'Here is <code><span class="lk lk--type">Demo</span><span class="lk lk--arrow">.</span>statement</code>.')
         self.assertEqual(edition["shelf"]["example"]["page_label"], "")
         self.assertEqual(json.loads((paper.PUBLIC / "index.json").read_text())["papers"][0]["source_kind"], "markdown")
+        self.assertNotIn("paper_argument", edition)
+        self.assertNotIn("references", json.loads((out / "source.json").read_text()))
+
+    def test_build_exports_and_validates_written_lean_references(self):
+        lean_file = self.folder / "lean" / "Demo.lean"
+        statement = 'def statement : Prop := let x := "😀"; helper ∧ helper'
+        raw = f"def helper : Prop := True\n{statement}\n".encode()
+        lean_file.write_bytes(raw)
+        refs = [
+            {"name": "Demo.helper", "line": 2, "start": start, "end": start + 6,
+             "text": "helper", "part": "statement", "basis": "source-index"}
+            for start in (statement.index("helper") + 1, statement.rindex("helper") + 1)
+        ]
+        report_path = self.folder / "generated" / "lean.json"
+        report = json.loads(report_path.read_text())
+        owner = report["declarations"][0]
+        helper = {**owner, "name": "Demo.helper", "references": []}
+        owner.update(line=2, end_line=2, type_dependencies=["Demo.helper"], references=refs)
+        report["declarations"].append(helper)
+        report["provenance"] = {"kind": "source-read", "modules_sha256": {"Demo": hashlib.sha256(raw).hexdigest()}}
+        report_path.write_text(json.dumps(report))
+        links_path = self.folder / "links.json"
+        links = json.loads(links_path.read_text())
+        links["plain"]["Demo.helper"] = "The helper"
+        links_path.write_text(json.dumps(links))
+
+        paper.build(["example"])
+        out = paper.PUBLIC / "example"
+        source = json.loads((out / "source.json").read_text())
+        built = json.loads((out / "edition.json").read_text())
+        self.assertEqual(source["references"], {"Demo.statement": refs, "Demo.helper": []})
+        self.assertNotIn("references", built)
+        self.assertEqual(next(d for d in built["declarations"] if d["id"] == "Demo.statement")["uses_statement"],
+                         ["Demo.helper"])
+
+        refs[0]["start"] -= 1
+        report_path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(paper.PaperError, "written token 'helper' moved"):
+            paper.check("example")
+        refs[0]["start"] += 1
+        refs[0]["name"] = "Demo.statement"
+        report_path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(paper.PaperError, "not a recorded dependency"):
+            paper.check("example")
+        refs[0]["name"] = "Demo.helper"
+        report_path.write_text(json.dumps(report))
+        lean_file.write_bytes(raw.replace(b":= True", b":= False"))
+        with self.assertRaisesRegex(paper.PaperError, "source hash changed for Demo"):
+            paper.check("example")
+
+    def test_build_exports_a_passage_grounded_argument(self):
+        (self.folder / "guide.md").write_bytes(self.source + b"\nAssume an input.\n")
+        path = self.folder / "links.json"
+        links = json.loads(path.read_text())
+        links["passages"].append({
+            "id": "premise", "section": "1", "role": "mentions", "title": "The open input",
+            "quote": "Assume an input.", "lean": [], "anchor": {"heading": "1. Statement", "block": 2},
+        })
+        edge = {"from": "statement", "to": "premise", "kind": "assumes", "because": "premise",
+                "why": "The statement takes this input."}
+        links["paper_argument"] = {"open": ["premise"], "edges": [edge]}
+        path.write_text(json.dumps(links))
+        paper.build(["example"])
+        built = json.loads((paper.PUBLIC / "example" / "edition.json").read_text())
+        self.assertEqual(built["paper_argument"], {
+            "roots": ["statement"],
+            "nodes": [{"id": "statement", "title": "The statement"},
+                      {"id": "premise", "title": "The open input", "status": "open"}],
+            "edges": [edge],
+        })
+        self.assertEqual(built["declarations"][0]["uses"], [])
+        edge["because"] = "missing"
+        path.write_text(json.dumps(links))
+        with self.assertRaisesRegex(paper.PaperError, "because must name resolved passages"):
+            paper.check("example")
 
     def test_build_copies_local_markdown_image_beside_reading_html(self):
         name = "assets/figure.png"

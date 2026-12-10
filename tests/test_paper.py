@@ -5,6 +5,8 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import paper
@@ -34,6 +36,132 @@ class FindQuote(unittest.TestCase):
 
     def test_a_partial_last_word_still_needs_its_letters(self):
         self.assertEqual(paper.find_quote("the foxes", words("the", "fox")), [])
+
+
+class NumberedPdfIndex(unittest.TestCase):
+    listing = """
+Page  Destination                 Name
+   1 [ XYZ   80  500 null      ] "theorem.6.2"
+   1 [ XYZ   80  620 null      ] "theorem.6.1"
+   1 [ XYZ  280  580 null      ] "equation.6.2"
+   1 [ XYZ   80  720 null      ] "page.1"
+"""
+    words = [
+        {"page": 1, "box": [80, 178, 147, 189], "text": "Hypothesis"},
+        {"page": 1, "box": [150, 178, 165, 189], "text": "6.1"},
+        {"page": 1, "box": [512, 216, 536, 228], "text": "(6.2)"},
+        {"page": 1, "box": [80, 298, 129, 309], "text": "Theorem"},
+        {"page": 1, "box": [132, 298, 150, 309], "text": "6.2."},
+    ]
+
+    def index(self, entries=None, *, words=None):
+        passages = {"hypothesis": {"lean": ["Example.Premise"]}, "outline": {"lean": []}}
+        argument = {"nodes": [{"id": "hypothesis", "status": "open"}]}
+        with patch.object(paper.subprocess, "check_output", return_value=self.listing):
+            return paper.numbered_pdf_index(
+                Path("example.pdf"), [(612, 792)], self.words if words is None else words,
+                entries or {}, passages, argument,
+            )
+
+    def test_orders_destinations_and_distinguishes_colliding_numbers(self):
+        index = self.index({
+            "theorem.6.1": {"title": "The remaining premise",
+                            "lean_link": {"passage": "hypothesis", "relation": "direct"}},
+            "equation.6.2": {"title": "Required bound",
+                             "lean_link": {"passage": "hypothesis", "relation": "related"}},
+        })
+        self.assertEqual([entry["id"] for entry in index], ["theorem.6.1", "equation.6.2", "theorem.6.2"])
+        self.assertEqual([entry["label"] for entry in index], ["Hypothesis 6.1", "Equation (6.2)", "Theorem 6.2"])
+        self.assertEqual(index[1]["point"], [280, 212])
+        self.assertEqual(index[1]["label_rect"], [512, 216, 536, 228])
+        self.assertEqual(index[0]["status"], "open")
+        self.assertNotIn("status", index[1])
+        self.assertNotIn("lean_link", index[2])
+
+    def test_rejects_unconfirmed_headings_and_links(self):
+        with self.assertRaisesRegex(paper.PaperError, "unique printed label for theorem.6.1"):
+            self.index(words=self.words[1:])
+        with self.assertRaisesRegex(paper.PaperError, "no numbered PDF destination for figure.1"):
+            self.index({"figure.1": {"title": "An absent figure"}})
+        with self.assertRaisesRegex(paper.PaperError, "needs a resolved Lean passage"):
+            self.index({"theorem.6.1": {"lean_link": {"passage": "outline", "relation": "direct"}}})
+
+
+class NumberedPdfReferences(unittest.TestCase):
+    def test_keeps_local_links_by_destination_in_source_order(self):
+        import tempfile
+        from pypdf import PdfWriter
+        from pypdf.generic import NameObject, TextStringObject
+
+        writer = PdfWriter()
+        writer.add_blank_page(612, 792)
+        writer.add_blank_page(612, 792)
+        writer.add_annotation(0, {
+            "/Subtype": NameObject("/Link"), "/Rect": [110, 500, 130, 512],
+            "/A": {"/S": NameObject("/GoTo"), "/D": TextStringObject("theorem.6.2")},
+        })
+        direct = writer.add_annotation(0, {"/Subtype": NameObject("/Link"), "/Rect": [40, 600, 60, 612]})
+        direct[NameObject("/Dest")] = NameObject("/equation.6.2")
+        writer.add_annotation(0, {
+            "/Subtype": NameObject("/Link"), "/Rect": [210, 490, 230, 502],
+            "/A": {"/S": NameObject("/GoToR"), "/D": TextStringObject("theorem.6.2")},
+        })
+        writer.add_annotation(1, {
+            "/Subtype": NameObject("/Link"), "/Rect": [40, 600, 60, 612],
+            "/A": {"/S": NameObject("/GoTo"), "/D": TextStringObject("cite.other")},
+        })
+        writer.add_annotation(1, {
+            "/Subtype": NameObject("/Link"), "/Rect": [80, 600, 100, 612],
+            "/A": {"/S": NameObject("/GoTo"), "/D": NameObject("/theorem.6.2")},
+        })
+        with tempfile.TemporaryDirectory() as scratch:
+            pdf = Path(scratch) / "references.pdf"
+            writer.write(pdf)
+            sizes = [(612, 792)] * 2
+            reader = paper.pdf_annotation_reader(pdf, sizes)
+            references = paper.pdf_reference_positions(reader, sizes, {"theorem.6.2", "equation.6.2"})
+            transcription_links, _, _ = transcribe.read_links(pdf)
+
+        self.assertEqual(references, [
+            {"page": 1, "rect": [40, 180, 60, 192], "target": "equation.6.2"},
+            {"page": 1, "rect": [110, 280, 130, 292], "target": "theorem.6.2"},
+            {"page": 2, "rect": [80, 180, 100, 192], "target": "theorem.6.2"},
+        ])
+        self.assertEqual(transcription_links[1][2]["target"], "theorem.6.2")
+        self.assertEqual(transcription_links[2][0]["target"], "cite.other")
+
+
+class PdfBibliography(unittest.TestCase):
+    def test_keeps_the_printed_entry_and_its_wrapped_link_label(self):
+        reader = SimpleNamespace(
+            named_destinations={"cite.archive": SimpleNamespace(left=0, top=695)},
+            pages=[SimpleNamespace(mediabox=SimpleNamespace(height=792))],
+            get_destination_page_number=lambda dest: 0,
+        )
+        entry_words = words("[1]", "An", "example.")
+        entry_words.extend([
+            {"page": 1, "box": [10, 115, 18, 125], "text": "Original"},
+            {"page": 1, "box": [10, 130, 18, 140], "text": "archive."},
+        ])
+        metadata = {"cite.archive": {"title": "An example", "text": "[1] An example. Original archive."}}
+        url = "https://example.org/archive"
+        annotations = [
+            {"uri": True, "target": url, "box": [9, 114, 19, 126]},
+            {"uri": True, "target": url, "box": [9, 129, 19, 141]},
+            {"uri": True, "target": "https://example.org/other", "box": [9, 150, 20, 164]},
+        ]
+        with patch.object(paper, "pdf_link_boxes", return_value={1: annotations}):
+            result = paper.pdf_bibliography(reader, entry_words, metadata)
+            with self.assertRaisesRegex(paper.PaperError, "cannot locate the printed text"):
+                paper.pdf_bibliography(reader, entry_words, {"cite.archive": {
+                    "title": "An example", "text": "[2] An example. Original archive.",
+                }})
+        self.assertEqual(result, [{
+            "id": "cite.archive", "label": "[1]", "page": 1,
+            "title": "An example", "text": "[1] An example. Original archive.",
+            "rects": [[0, 100, 28, 110], [10, 115, 18, 125], [10, 130, 18, 140]],
+            "links": [{"url": url, "label": "Original archive"}],
+        }])
 
 
 class WrittenNames(unittest.TestCase):

@@ -139,14 +139,8 @@ def read_runs(pdf: Path) -> tuple[list[Run], float, float]:
     return runs, width, height
 
 
-def read_links(pdf: Path) -> tuple[dict[int, list[dict]], list[dict], float]:
-    """The PDF's link annotations by page, its named targets in points, and its page height."""
-    try:
-        from pypdf import PdfReader
-    except ImportError:
-        print("pypdf is not installed, so citations will not be linked", file=sys.stderr)
-        return {}, [], 0.0
-    reader = PdfReader(str(pdf))
+def pdf_link_boxes(reader, *, destinations: set[str] | None = None) -> dict[int, list[dict]]:
+    """Read link rectangles from the PDF, optionally keeping only selected local destinations."""
     links: dict[int, list[dict]] = {}
     for number, page in enumerate(reader.pages, 1):
         height = float(page.mediabox.height)
@@ -155,19 +149,48 @@ def read_links(pdf: Path) -> tuple[dict[int, list[dict]], list[dict], float]:
             if item.get("/Subtype") != "/Link":
                 continue
             action = item.get("/A")
-            target = None
+            uri = False
             if action is not None:
                 action = action.get_object()
-                target = action.get("/URI") or action.get("/D")
-            target = target if target is not None else item.get("/Dest")
+                if destinations is None:
+                    target = action.get("/URI") or action.get("/D")
+                    uri = action.get("/S") == "/URI" and bool(action.get("/URI"))
+                    if target is None:
+                        target = item.get("/Dest")
+                else:
+                    if action.get("/S") != "/GoTo":
+                        continue
+                    target = action.get("/D")
+            else:
+                target = item.get("/Dest")
+            if destinations is not None:
+                if not isinstance(target, str):
+                    continue
+                target = target.removeprefix("/")
+                if target not in destinations:
+                    continue
             x0, y0, x1, y1 = (float(v) for v in item["/Rect"])
-            links.setdefault(number, []).append({"box": (x0, height - y1, x1, height - y0), "target": str(target)})
+            link = {"box": (x0, height - y1, x1, height - y0), "target": str(target)}
+            if uri:
+                link["uri"] = True
+            links.setdefault(number, []).append(link)
+    return links
+
+
+def read_links(pdf: Path) -> tuple[dict[int, list[dict]], list[dict], float]:
+    """The PDF's link annotations by page, its named targets in points, and its page height."""
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        print("pypdf is not installed, so citations will not be linked", file=sys.stderr)
+        return {}, [], 0.0
+    reader = PdfReader(str(pdf))
     targets = []
     for name, target in reader.named_destinations.items():
         page = reader.get_destination_page_number(target)
         targets.append({"name": name, "page": page + 1, "left": float(target.left or 0),
                         "top": float(reader.pages[page].mediabox.height) - float(target.top or 0)})
-    return links, targets, float(reader.pages[0].mediabox.height)
+    return pdf_link_boxes(reader), targets, float(reader.pages[0].mediabox.height)
 
 
 def attach_links(runs: list[Run], links: dict[int, list[dict]], scale: float) -> None:
