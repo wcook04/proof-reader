@@ -9,8 +9,12 @@
 // the paper. Only the Graph and Lean buttons change the view (docs/graph-pane.md).
 
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { blankEntry, newEntryId, pushEntry, readEntry, replaceEntry, returning, type Copy, type Entry, type Pin, type Tab } from "../app/history";
-import { declEvidence, hasComparisons, leanOrigin, loadSource, noun, paperFile, passageLocation, type Edition, type Passage } from "../app/edition";
+import { blankEntry, newEntryId, pushEntry, readEntry, replaceEntry, returning, type Copy, type Entry, type PaneView, type Pin, type Tab } from "../app/history";
+import { declEvidence, hasComparisons, leanOrigin, loadSource, noun, paperFile, passageLocation, type Edition, type OutlineEntry, type Passage } from "../app/edition";
+import { PORTAL_FIGURES } from "../app/portals";
+import { writtenRefs } from "../lean/writtenRefs";
+import type { PdfLink } from "./PdfPane";
+import { itemsOf, RefPreview, type RefActions } from "./RefPreview";
 import { LIBRARY_HOME, OwnerLink, PaperSourceCredit, ReaderHome, ReaderMark, ReaderMenu, SisterSites } from "../app/Family";
 import { readRoute, routeHref } from "../app/router";
 import { setScheme, useScheme } from "../app/theme";
@@ -33,6 +37,22 @@ const PdfPane = lazy(() => import("./PdfPane").then((module) => ({ default: modu
 const leanCode = () => import("../proof/LeanPage").then((module) => ({ default: module.LeanPage }));
 const LeanPage = lazy(leanCode);
 const MapPane = lazy(() => import("../proof/MapPane").then((module) => ({ default: module.MapPane })));
+const ArgumentMap = lazy(() => import("./ArgumentMap").then((module) => ({ default: module.ArgumentMap })));
+const PortalGraph = lazy(() => import("../portal/PortalGraph").then((module) => ({ default: module.PortalGraph })));
+
+/** A PDF with no reading copy: its contents, from the numbered sections the PDF itself names. */
+function pdfOutline(edition: Edition): OutlineEntry[] {
+  return (edition.numbered_index ?? [])
+    .filter((n) => n.kind === "section" || n.kind === "subsection")
+    .map((n) => ({
+      id: n.id,
+      number: n.number,
+      title: n.title,
+      level: n.kind === "section" ? 2 : 3,
+      ties: edition.passages.filter((p) => p.section === n.number).length,
+      page: n.page,
+    }));
+}
 
 interface Opened {
   entry: Partial<Entry>;
@@ -100,7 +120,15 @@ export function PaperPage({ edition }: { edition: Edition }) {
   const graph = useMemo(() => editionGraph(edition), [edition]);
   const passages = useMemo(() => new Map(edition.passages.map((p) => [p.id, p])), [edition]);
   const declarations = useMemo(() => new Map(edition.declarations.map((d) => [d.id, d])), [edition]);
-  const outline = useMemo(() => edition.reading?.outline ?? [], [edition]);
+  const outline = useMemo(() => edition.reading?.outline ?? pdfOutline(edition), [edition]);
+  // The contents rail: the reading copy's headings, or the PDF's numbered sections.
+  const hasRail = !!edition.reading || outline.length > 0;
+  const portalItem = useMemo(() => edition.numbered_index?.find((n) => n.id === PORTAL_FIGURES[edition.slug]) ?? null, [edition]);
+  const views = useMemo(() => [
+    ...(edition.paper_argument?.nodes.length ? [{ mode: "argument" as const, label: "Argument" }] : []),
+    ...(portalItem ? [{ mode: "portal" as const, label: portalItem.label }] : []),
+  ], [edition, portalItem]);
+  const { items: numbered, bibliography } = useMemo(() => itemsOf(edition), [edition]);
   const homeCopy: Copy = edition.reading ? "reading" : "pdf";
   // A page whose proof is one statement has no graph worth drawing: its right page is the Lean.
   const plain = edition.paper.graph === false;
@@ -282,7 +310,7 @@ export function PaperPage({ edition }: { edition: Edition }) {
 
   /** Open something: one history entry, with an address and a way back. */
   const open = useCallback(
-    (o: { record?: string; pin?: Pin | null; tab?: Tab; copy?: Copy; target?: Target | null; from?: "paper" | "right"; sheet?: boolean; stay?: boolean; lean?: boolean; wentToLean?: boolean; inspect?: boolean; after?: () => void }) => {
+    (o: { record?: string; pin?: Pin | null; tab?: Tab; copy?: Copy; target?: Target | null; from?: "paper" | "right"; sheet?: boolean; stay?: boolean; lean?: boolean; wentToLean?: boolean; inspect?: boolean; after?: () => void; view?: PaneView | null }) => {
       saveNow();
       o.after?.();
       const cur = entryRef.current;
@@ -299,6 +327,7 @@ export function PaperPage({ edition }: { edition: Edition }) {
         leanTop: 0,
         // Opening something changes the subject, never the view.
         lean: o.lean ?? (plain || cur.lean),
+        view: o.view === undefined ? cur.view : o.view ?? undefined,
         wentToLean: !!o.wentToLean,
         // Graph hops count back to the reading before the first of them.
         inspect: o.inspect ? { steps: (cur.inspect?.steps ?? 0) + 1, origin: cur.inspect?.origin ?? label } : undefined,
@@ -363,6 +392,7 @@ export function PaperPage({ edition }: { edition: Edition }) {
       const next: Entry = {
         ...blankEntry(slug, homeCopy),
         lean: cur.lean,
+        view: cur.view,
         ...meaning.entry,
         copy: meaning.entry.copy ?? cur.copy,
         back: paperLabel(),
@@ -439,10 +469,18 @@ export function PaperPage({ edition }: { edition: Edition }) {
   const setMode = useCallback((mode: PaneMode) => {
     if (plain && mode === "graph") return;
     const cur = entryRef.current;
+    if (mode === "argument" || mode === "portal") {
+      if (cur.view === mode) return;
+      const next = { ...cur, view: mode };
+      entryRef.current = next;
+      setEntry(next);
+      replaceEntry(next);
+      return;
+    }
     const lean = mode === "lean";
     chooseMode(lean);
-    if (cur.lean === lean) return;
-    const next = { ...cur, lean };
+    if (cur.lean === lean && !cur.view) return;
+    const next = { ...cur, lean, view: undefined };
     entryRef.current = next;
     setEntry(next);
     replaceEntry(next);
@@ -568,6 +606,40 @@ export function PaperPage({ edition }: { edition: Edition }) {
     const cur = entryRef.current;
     open({ record: readRoute().record, pin: cur.pin, tab: cur.tab, lean: cur.lean, after: show, stay: true });
   }, [open]);
+
+  /** A control that names the Lean: the passage's Lean, in the Lean view. */
+  const showLean = useCallback((id: string) => {
+    open({ record: `@${id}`, pin: { passage: id, decl: null, at: null }, lean: true, view: null, target: !wide ? { passage: id } : null });
+  }, [open, wide]);
+
+  /** A whole-paper view opened from the paper or the Lean: one history entry, so Back returns. */
+  const openView = useCallback((view: PaneView) => {
+    const cur = entryRef.current;
+    if (cur.view === view && (wide || cur.sheet)) return;
+    open({ record: readRoute().record, pin: cur.pin, tab: cur.tab, view, stay: true, from: "right" });
+  }, [open, wide]);
+
+  /** A place on a PDF page, in PDF points from its top: the reading line comes to it. */
+  const jumpPoint = useCallback((at: { page: number; y: number; passage?: string }) => {
+    if (at.passage) return open({ record: `@${at.passage}`, pin: { passage: at.passage, decl: null, at: null }, target: { passage: at.passage } });
+    const crop = edition.paper.crop;
+    const into = crop ? Math.max(0, Math.min(0.97, ((at.y - crop[1]) / (crop[3] - crop[1])) * 0.97)) : 0;
+    open({ record: `@page-${at.page}`, pin: null, target: { page: at.page, into } });
+  }, [edition, open]);
+
+  // The paper's own cross-references and citations, from the source payload.
+  const pdfLinks = useMemo((): PdfLink[] => [
+    ...(source?.pdf_references ?? []).map((r, i) => ({ key: `r${i}`, kind: "ref" as const, page: r.page, rect: r.rect, target: r.target })),
+    ...(source?.pdf_citations ?? []).map((r, i) => ({ key: `c${i}`, kind: "cite" as const, page: r.page, rect: r.rect, target: r.target })),
+  ], [source]);
+  const refActions = useMemo((): RefActions => ({
+    go: jumpPoint,
+    lean: showLean,
+    figure: (item) => (portalItem && item.id === portalItem.id ? () => openView("portal") : null),
+  }), [jumpPoint, openView, portalItem, showLean]);
+  const pdfActions = useMemo(() => {
+    return portalItem ? [{ page: portalItem.page, above: portalItem.label_rect[1], label: `Open ${portalItem.label} labelled`, run: () => openView("portal") }] : [];
+  }, [openView, portalItem]);
 
   const step = useCallback((by: number, focusedMark?: HTMLElement) => {
     const list = edition.passages;
@@ -804,7 +876,8 @@ export function PaperPage({ edition }: { edition: Edition }) {
     </p>
   );
 
-  const act = useMemo((): LeanActions => ({ walk: (id) => walk(id), name: (id) => setPoint(id ? { kind: "name", id } : null), plain: plainOf }), [plainOf, walk]);
+  const refsAt = useMemo(() => writtenRefs(edition, source?.references), [edition, source]);
+  const act = useMemo((): LeanActions => ({ walk: (id) => walk(id), name: (id) => setPoint(id ? { kind: "name", id } : null), plain: plainOf, refs: refsAt }), [plainOf, refsAt, walk]);
 
   const tiedLine = order >= 0 ? `Statement ${order + 1} of ${edition.coverage.ties}` : line.zone === "after" ? "After the last statement" : line.zone === "before" ? "Before the first statement" : `After statement ${reached}`;
   const copy = entry.copy;
@@ -824,7 +897,9 @@ export function PaperPage({ edition }: { edition: Edition }) {
     </p>
   );
 
-  const showRight = wide ? layout.graph || entry.lean : entry.sheet;
+  const showRight = wide ? layout.graph || entry.lean || !!entry.view : entry.sheet;
+  // A view this edition does not have (an address from another paper's page) falls back to Graph or Lean.
+  const paneView = entry.view && views.some((v) => v.mode === entry.view) ? entry.view : undefined;
   const threadLine = (stepView.exact ?? null)?.[0] ?? declarations.get(stepView.decls[0])?.line ?? null;
 
   const readingControls = (<>
@@ -869,7 +944,7 @@ export function PaperPage({ edition }: { edition: Edition }) {
               setRail(true);
               requestAnimationFrame(() => document.querySelector<HTMLElement>(".rail__search input")?.focus());
             }}>Search the {noun(edition)}</button>}
-            {edition.reading && !wide && <button type="button" onClick={() => setRail(true)}>Contents</button>}
+            {hasRail && !wide && <button type="button" onClick={() => setRail(true)}>Contents</button>}
             {phone && copy === "reading" && <div className="reader-menu__mobile">{readingControls}</div>}
             <a href={routeHref({})}>All editions</a>
             {!!edition.sheets?.length && <a href={routeHref({ paper: slug, record: "@sheet" })}>Statement sheet</a>}
@@ -895,11 +970,11 @@ export function PaperPage({ edition }: { edition: Edition }) {
           }}>Go to the start of the paper</a>
         </p>
       )}
-      <main className={`spread${edition.reading ? " spread--reading" : ""}${showRight ? " has-right" : ""}`} ref={spread}>
-        {edition.reading && (
+      <main className={`spread${hasRail ? " spread--reading" : ""}${showRight ? " has-right" : ""}`} ref={spread}>
+        {hasRail && (
           <Contents
             noun={noun(edition)}
-            outline={edition.reading.outline}
+            outline={outline}
             current={copy === "reading" ? section : outline.find((e) => e.number === passages.get(line.id ?? "")?.section)?.id ?? null}
             open={rail}
             declarations={edition.declarations}
@@ -963,12 +1038,34 @@ export function PaperPage({ edition }: { edition: Edition }) {
                 onPoint={onPoint}
                 onReady={() => setTick((t) => t + 1)}
                 foot={<footer className="foot">{credit}<SisterSites /></footer>}
+                links={pdfLinks}
+                inset={(link, tools) => <RefPreview link={link} tools={tools} items={numbered} bibliography={bibliography} passages={passages} declarations={declarations} act={refActions} />}
+                onOpenInset={openInset}
+                onInsetClosed={saveNow}
+                actions={pdfActions}
               />
             </Suspense>
           )}
         </div>
         {showRight && (
           <ProofPage
+            view={paneView}
+            views={views}
+            whole={paneView === "argument" && edition.paper_argument ? (
+              <Suspense fallback={null}>
+                <ArgumentMap edition={edition} argument={edition.paper_argument} focus={activeId ?? held.passage?.id ?? null}
+                  onPassage={goToPassage} onRelation={(rel) => goToPassage(rel.because)} />
+              </Suspense>
+            ) : paneView === "portal" ? (
+              <Suspense fallback={null}>
+                <PortalGraph slug={slug} theme={scheme === "dark" ? "dark" : "light"} focus={pin?.decl ?? held.passage?.lean[0] ?? undefined}
+                  onOpenDeclaration={(name) => {
+                    if (!declarations.has(name)) return;
+                    open({ record: name, pin: { passage: null, decl: name, at: pane()?.top() ?? 0 }, from: "right", lean: true, view: null });
+                  }}
+                  onOpenPassage={goToPassage} />
+              </Suspense>
+            ) : null}
             leanOpen={entry.lean}
             plain={plain}
             onMode={setMode}
@@ -998,7 +1095,8 @@ export function PaperPage({ edition }: { edition: Edition }) {
             )}
             lean={leanSeen && source && (
               <Suspense fallback={null}>
-                <LeanPage ref={leanPage} edition={withSource} step={stepView} open={leanShown && !!showRight} startTop={entry.leanTop} tab={entry.tab} onTab={onTab} onPassage={goToPassage} act={act} onOpenLean={entry.lean || plain ? undefined : () => setMode("lean")} />
+                <LeanPage ref={leanPage} edition={withSource} step={stepView} open={leanShown && !!showRight && !paneView} startTop={entry.leanTop} tab={entry.tab} onTab={onTab} onPassage={goToPassage} act={act} onOpenLean={entry.lean || plain ? undefined : () => setMode("lean")}
+                  figure={portalItem ? { label: `${portalItem.label} labelled`, open: () => openView("portal") } : undefined} />
               </Suspense>
             )}
           />

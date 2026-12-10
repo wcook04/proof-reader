@@ -1,0 +1,54 @@
+/* The manuscript's argument (ArgumentMap.tsx): a pan and zoom canvas that fills the pane. */
+.argmap { flex: 1; min-height: 0; height: 100%; display: flex; flex-direction: column; font-family: var(--font-sans); }
+.argmap__canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+.argmap__canvas:active { cursor: grabbing; }
+.argmap__world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.argmap__lines { position: absolute; inset: 0; overflow: visible; }
+.argmap__line path { fill: none; stroke: var(--rel-supports); stroke-width: 1.4; stroke-linejoin: round; transition: stroke 140ms, stroke-width 140ms; }
+.argmap__line .argmap__head { fill: var(--rel-supports); stroke: none; }
+.argmap__line--assumes path { stroke: var(--rel-assumes); stroke-dasharray: 6 4; }
+.argmap__line--assumes .argmap__head { fill: var(--rel-assumes); }
+.argmap__line--cites path { stroke: var(--rel-formalizes); stroke-dasharray: 0.1 4.6; stroke-linecap: round; stroke-width: 2; }
+.argmap__line--cites .argmap__head { fill: var(--rel-formalizes); }
+.argmap__line .argmap__head { stroke-dasharray: none; }
+.argmap__line.is-lit path { stroke-width: 2.2; }
+.argmap__line--cites.is-lit path { stroke-width: 2.6; stroke-dasharray: 0.1 5.2; }
+.argmap__line--supports.is-lit path { stroke: var(--rel-supports-lit); }
+.argmap__line--supports.is-lit .argmap__head { fill: var(--rel-supports-lit); }
+.argmap__line--assumes.is-lit path { stroke: var(--rel-assumes-lit); }
+.argmap__line--assumes.is-lit .argmap__head { fill: var(--rel-assumes-lit); }
+.argmap__line--cites.is-lit path { stroke: var(--rel-formalizes-lit); }
+.argmap__line--cites.is-lit .argmap__head { fill: var(--rel-formalizes-lit); }
+.argmap__line .argmap__hit { stroke: transparent; stroke-width: 12; stroke-dasharray: none; cursor: pointer; pointer-events: stroke; }
+.argmap__line .argmap__hit:focus-visible { outline: none; stroke: color-mix(in srgb, var(--lit) 30%, transparent); }
+.argmap__line.is-chosen path:not(.argmap__hit):not(.argmap__head) { stroke: var(--lit); }
+.argmap__line.is-chosen .argmap__head { fill: var(--lit); }
+
+.argmap__card { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px; padding: 9px 11px 9px; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--card); color: var(--ink); text-align: left; cursor: pointer; transition: border-color 140ms, box-shadow 140ms, background-color 140ms; }
+.argmap__card:hover, .argmap__card.is-hover { border-color: var(--lit-line); }
+.argmap__card:focus-visible { outline: 2px solid var(--lit); outline-offset: 2px; }
+/* The passage at the reading line: a thin amber outline and a faint wash. */
+.argmap__card.is-current { border-color: var(--lit); box-shadow: 0 0 0 1px var(--lit); background: color-mix(in oklab, var(--highlight-soft) 45%, var(--card)); }
+/* The open premise: its own outline, the same in both themes. */
+.argmap__card.is-open { border: 1.5px dashed var(--rel-assumes); }
+.argmap__card.is-open.is-current { border-style: dashed; box-shadow: 0 0 0 1px var(--lit); }
+.argmap__kicker { font: 500 12px/15px var(--font-sans); color: var(--ink-2); white-space: nowrap; }
+.argmap__card.is-open .argmap__kicker { color: var(--rel-assumes-lit); font-weight: 600; }
+.argmap__title { font: 600 14px/18px var(--font-sans); text-wrap: pretty; }
+
+.argmap__tip { position: absolute; z-index: 4; max-width: 320px; margin: 0; padding: 7px 10px; border: 1px solid var(--rule-control); border-radius: var(--radius-s); background: var(--raised); box-shadow: var(--card-shadow-lift); font-size: var(--fs-sm); line-height: 1.38; color: var(--ink-2); pointer-events: none; }
+.argmap__tip b { color: var(--ink); font-weight: 600; }
+.argmap__tools { top: auto; bottom: 10px; }
+
+.argmap__foot { flex: none; min-height: 36px; padding: 7px 14px; border-top: 1px solid var(--rule); font-size: var(--fs-sm); line-height: 1.4; color: var(--ink-2); }
+.argmap__foot p { margin: 0; }
+.argmap__foot b { color: var(--ink); font-weight: 600; }
+.argmap__foot button { color: var(--lit); text-decoration: underline; text-underline-offset: 3px; }
+.argmap__key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.argmap__key span { display: inline-flex; align-items: center; gap: 6px; }
+.argmap__swatch { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--rel-supports); }
+.argmap__swatch--assumes { border-top: 2px dashed var(--rel-assumes); }
+.argmap__swatch--cites { border-top: 2.5px dotted var(--rel-formalizes); }
+.argmap__swatch--open { width: 14px; height: 10px; border: 1.5px dashed var(--rel-assumes); border-radius: 3px; }
+
+@media (prefers-reduced-motion: reduce) { .argmap__line path, .argmap__card { transition: none; } }

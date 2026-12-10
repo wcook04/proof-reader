@@ -9,6 +9,7 @@ import { fromLean, leanOrigin, loadSource, noun, passageLocation, type Edition, 
 import { Lockup, PaperSourceCredit } from "../app/Family";
 import { routeHref } from "../app/router";
 import { LeanCode, useFileLines, type LeanActions } from "../lean/code";
+import { writtenRefs } from "../lean/writtenRefs";
 import { sectionLabel } from "../model/fromEdition";
 import { reviewers, verdictWords } from "../proof/Fidelity";
 import "./sheet.css";
@@ -17,9 +18,14 @@ import { DeclNote } from "../proof/Note";
 
 export function StatementSheet({ edition }: { edition: Edition }) {
   const [files, setFiles] = useState<Record<string, string> | null>(null);
+  const [refs, setRefs] = useState<LeanActions["refs"]>();
   useEffect(() => {
     let live = true;
-    loadSource(edition.slug).then((s) => live && setFiles(s.files), () => live && setFiles({}));
+    loadSource(edition.slug).then((s) => {
+      if (!live) return;
+      setFiles(s.files);
+      setRefs(() => writtenRefs(edition, s.references));
+    }, () => live && setFiles({}));
     document.title = `${edition.paper.short_title}: statement sheet · Proof Reader`;
     return () => {
       live = false;
@@ -31,8 +37,9 @@ export function StatementSheet({ edition }: { edition: Edition }) {
     walk: (id) => { window.location.hash = `#/${encodeURIComponent(edition.slug)}/${encodeURIComponent(id)}`; },
     name: () => undefined,
     plain,
+    refs,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [edition]);
+  }), [edition, refs]);
   const sheets = edition.sheets ?? [];
   const word = noun(edition);
   return (
@@ -97,7 +104,7 @@ function Entry({ edition, entry, files, names, act, head = false }: { edition: E
       </header>
       <div className="sheet__body">
         <div className="sheet__lean decl__code">
-          {files ? <LeanCode paper={edition.slug} lines={lines} from={d.line} to={to} names={names} self={d.id} act={act} /> : <p className="status">Opening the Lean…</p>}
+          {files ? <LeanCode paper={edition.slug} lines={lines} from={d.line} to={to} names={names} self={d.id} act={act} file={d.file} /> : <p className="status">Opening the Lean…</p>}
         </div>
         <div className="sheet__reading">
           {passages.length > 0 && (

@@ -4,6 +4,7 @@
 // A caption says what the page is following. Adapted from Lean Exposition's docked record sheet.
 
 import { ModeToggle, type PaneMode } from "./ModeToggle";
+import type { PaneView } from "../app/history";
 import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 // The key changes when the layout does, so a layout saved under the old one does not apply.
@@ -61,15 +62,19 @@ interface Props {
   onLayout(next: Layout): void;
   /** The page can be closed: on demand under 1280px, and in the Graph view above it. */
   onClose?(): void;
+  /** A whole-paper view on show in place of Graph and Lean, and the views this edition has. */
+  view?: PaneView;
+  views?: { mode: PaneView; label: string }[];
+  whole?: ReactNode;
 }
 
-export const ProofPage = memo(function ProofPage({ caption, reading, graph, lean, leanOpen, plain, onMode, layout, onLayout, onClose }: Props) {
+export const ProofPage = memo(function ProofPage({ caption, reading, graph, lean, leanOpen, plain, onMode, layout, onLayout, onClose, view, views, whole }: Props) {
   const panes = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   const [paneHeight, setPaneHeight] = useState(0);
   const [leanHeight, setLeanHeight] = useState<number>();
   const [fitHeight, setFitHeight] = useState(0);
-  const dock = !plain && !leanOpen;
+  const dock = !plain && !leanOpen && !view;
   const availableHeight = layout.dock * paneHeight;
   const graphLimit = Math.max(availableHeight, paneHeight - MIN_LEAN_HEIGHT);
   const share = !layout.dockManual && fitHeight > 0 && paneHeight > 0 && leanHeight !== undefined
@@ -144,14 +149,14 @@ export const ProofPage = memo(function ProofPage({ caption, reading, graph, lean
   };
 
   return (
-    <div className="proof" data-lean={leanOpen || undefined} data-dock={dock || undefined} aria-label="The proof" role="region">
+    <div className="proof" data-lean={(leanOpen && !view) || undefined} data-dock={dock || undefined} data-view={view} aria-label="The proof" role="region">
       <div className="proof__caption">
         <div className="proof__says">{caption}</div>
-        {!plain && <ModeToggle mode={leanOpen ? "lean" : "graph"} onMode={onMode} />}
+        {!plain && <ModeToggle mode={view ?? (leanOpen ? "lean" : "graph")} onMode={onMode} extra={views} />}
         {onClose && <button type="button" className="proof__close" onClick={onClose}>Close</button>}
       </div>
       <div className={`proof__panes${dragging ? " is-dragging" : ""}`} ref={panes}>
-        <div className="proof__lean">{lean}</div>
+        <div className="proof__lean" hidden={!!view}>{lean}</div>
         {dock && <div
           className="proof__handle"
           role="separator"
@@ -167,8 +172,9 @@ export const ProofPage = memo(function ProofPage({ caption, reading, graph, lean
           <span aria-hidden="true" />
         </div>}
         {!plain && <div className="proof__graph" hidden={!dock}>{graph(availableHeight, setFitHeight)}</div>}
+        {view && <div className="proof__whole">{whole}</div>}
       </div>
-      {reading && leanOpen && <div className="proof__reading">{reading}</div>}
+      {reading && leanOpen && !view && <div className="proof__reading">{reading}</div>}
     </div>
   );
 });

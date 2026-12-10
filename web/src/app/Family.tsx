@@ -71,6 +71,22 @@ export function PaperSourceCredit({ edition }: { edition: Edition }) {
   const original = credit?.original_url;
   const textSource = paper.url || (paper.pdf ? paperFile(edition.slug, "paper.pdf") : undefined);
   const additions = hasComparisons(edition) ? "links, plain titles, notes and comparisons" : "links, plain titles and notes";
+  const audit = lean.provenance?.author_audit;
+  if (audit) {
+    // An author who reports an audit of their own Lean: their PDF, repositories and report,
+    // once, with the edition's own words for what its links are.
+    return (
+      <SourceCredit>
+        By {paper.authors.join(", ")}:{" "}
+        <a href={paper.pdf_source ?? textSource}>the paper (PDF)</a>
+        {original && <>{" · "}<a href={original}>its source</a></>}
+        {" · "}<a href={lean.source}>{lean.source_name}</a>
+        {" · "}<a href={audit.log_url}>the author’s audit report</a>
+        {paper.licence_url && <>{" · "}<a href={paper.licence_url}>{paper.licence}</a></>}.
+        {" "}{lean.scope} Proof Reader added the {additions} with AI assistance.
+      </SourceCredit>
+    );
+  }
   return (
     <SourceCredit>
       {original && <><a href={original}>Original paper</a>{" · "}</>}

@@ -103,3 +103,87 @@ Theorem 6.2 to its Lean declaration, open the premise from the written
 `OneShiftArithmetic` token and return to Hypothesis 6.1 in the PDF. Then open
 reference [4] from an in-text citation. This exercises passage anchors,
 the exact Lean token, the open premise and an original citation.
+
+## Labelled Lean graph
+
+`portal.json` is Figure 11 with names: the whole JustRH-Lean proof drawn as
+its dominator tree, built for `web/src/portal/PortalGraph.tsx`. It is written
+by `python3 tools/paper.py build adriazola-arithmetic-criterion` beside
+`edition.json`, from two committed inputs in [`portal/`](portal/):
+
+| File | What it holds |
+| --- | --- |
+| [`portal/graph.json`](portal/graph.json) | Every declaration of the author's 41 modules and of the 294 modules rebuilt from the Alpöge–Claude archive, the Mathlib theorems and lemmas they name, and the uses between them. Written by [`portal/extract.py`](portal/extract.py). |
+| [`portal/labels.json`](portal/labels.json) | Plain names for 16 major branches, 14 module titles and 3 split results, each with the paper passage, module header or archive module its words come from, and the paper's own counts. |
+
+**Root.** [`tools/portal_graph.py`](../../tools/portal_graph.py) joins
+`graph.json` to the edition. The 13 numbered results the paper checks in Lean
+are proved by 15 declarations, the ones `numbered_index` links directly:
+Lemma 2.1 has one declaration for z ≤ 1 and one for z ≥ 1, and the last
+sentence of Lemma 2.3, that r/(σ − 1) tends to 1, has its own. Those 15
+declarations, Theorem 6.2 (`JustRH.arithmetic_rh`) among them, hang from one
+added root that is not a Lean declaration, as in the paper's description of
+Figure 11 ("from the numbered results"). Theorem 6.2 alone reaches fewer
+declarations. Hypothesis 6.1, `JustRH.OneShiftArithmetic`, is the open premise
+and is drawn as the ring. The printed labels carry the split as a suffix, for
+example "Lemma 2.1 (z ≤ 1)"; the build fails if two declarations would carry
+the same printed label, or if a label carries TeX, a Lean identifier or a
+reference to the author's longer manuscript.
+
+`portal_graph.py` computes immediate dominators by the Cooper–Harvey–Kennedy
+iteration, lays out the tree radially and places it so the heaviest branch
+points up and to the right, as in the figure. Every use that is not a tree
+edge is bundled along the tree path between its ends in the browser. The
+labels have levels: numbered results and branch names at the overview, then
+module headers, plain titles from the edition, and finally Lean names.
+
+**Counts.** The extractor runs the author's own declaration indexer and name
+resolver, `index_decls.py` and `build_graph.py` from
+[RH-Alpoge-Reconstruction](https://github.com/jimjamzola/RH-Alpoge-Reconstruction/tree/e6117e63b2b08c14dfad9c31aa9a39a539aeaa68/audit/closure_reports/Final_Internal_Cleanup/scripts)
+at `e6117e63`, unchanged except for the path of their privacy list, over one
+source tree holding the author's modules, the rebuilt modules and Mathlib. It
+keeps the exact edges and leaves out the resolver's dot-notation guesses.
+From the 15 declarations the drawing reaches 517 declarations in the author's
+modules and 1,550 in the rebuilt modules, 2,067 in all, the paper's counts
+exactly, and 1,618 Mathlib theorems and lemmas, where the paper says 1,615.
+The same scripts at the same revisions give 1,618; the three extra names have
+not been traced, and the page's caption says so. The drawing has 16,269 uses
+(2,046 tree edges and 14,223 bundled uses). An earlier extractor built on Lean
+Exposition's source index gave 520, 1,455 and 1,636 and was replaced, because
+counts that disagree with the paper without a reason would mislead its readers.
+
+**Provenance.** The uses are `source-read`. They come from the names written
+in the pinned Lean source. Lean was not run. Names reached through notation,
+tactics such as `simp` or elaboration are absent, and a shadowed name can
+appear as a use. Mathlib's definitions are left out, as in the figure (306
+Mathlib definitions named by the proof). `graph.json.provenance` records the
+pins below, the scripts' SHA-256 hashes and the resolver's own report.
+
+To regenerate `graph.json`, fill `.cache/` (ignored by Git) and run the
+extractor with Python 3.11 or newer and numpy.
+
+```sh
+cd papers/adriazola-arithmetic-criterion
+mkdir -p .cache/justrh/scripts .cache/adriazola-scripts-e6117e63
+for f in prepare_upstream.py upstream.json SmoothWeightGeneral.lean.in; do
+  gh api "repos/jimjamzola/JustRH-Lean/contents/scripts/$f?ref=a2961ca27047a5af607afc42a85296b28f3496ce" \
+    --jq .content | base64 -d > .cache/justrh/scripts/$f
+done
+for f in index_decls.py build_graph.py; do
+  gh api "repos/jimjamzola/RH-Alpoge-Reconstruction/contents/audit/closure_reports/Final_Internal_Cleanup/scripts/$f?ref=e6117e63b2b08c14dfad9c31aa9a39a539aeaa68" \
+    --jq .content | base64 -d > .cache/adriazola-scripts-e6117e63/$f
+done
+python3 .cache/justrh/scripts/prepare_upstream.py   # fetches riemann-hypothesis@40e56bab, checks every hash
+mkdir -p .cache/mathlib-0c200c9b && git -C /path/to/mathlib4 archive \
+  0c200c9b54fe785fbaeea52be8f47c60245788bc Mathlib Mathlib.lean | tar -x -C .cache/mathlib-0c200c9b
+python3 portal/extract.py
+```
+
+The rebuilt modules are checked against `upstream.json` (SHA-256
+`fc4e0a8e…`) and the two scripts against pinned hashes. The Mathlib tree at
+`0c200c9b`, the `lake-manifest.json` revision, has 8,744 files, and its
+content hash is recorded. `tests/test_portal_graph.py` recomputes the counts,
+citations and subtree sizes from `graph.json`, samples the dominator property,
+checks that each colour class matches its module's source, that the project
+counts are the paper's and any other difference is stated in the caption, and
+that every printed label is unique and free of source markup.

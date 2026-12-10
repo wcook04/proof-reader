@@ -124,6 +124,21 @@ export interface PaperArgument {
   }[];
 }
 
+/** A run the authors report of their own audit file. Proof Reader did not repeat it. */
+export interface AuthorAudit {
+  kind: "author-reported";
+  checked_revision: string;
+  exit_code: number;
+  command: string;
+  procedure?: string;
+  log_url: string;
+  log_sha256?: string;
+  checker_url: string;
+  checker_sha256?: string;
+  /** The declarations the audit file names. */
+  declarations: string[];
+}
+
 /** A numbered item in the source PDF, identified by its named destination. */
 export interface NumberedPdfItem {
   id: string;
@@ -250,6 +265,8 @@ export interface Edition {
     doi: string;
     url: string;
     pdf?: string;
+    /** Where the authors publish this PDF, when it differs from the paper's page. */
+    pdf_source?: string;
     markdown?: string;
     licence: string;
     licence_url: string;
@@ -277,7 +294,7 @@ export interface Edition {
     /** Null when the Lean facts were read from the source instead of produced by Lean. */
     version: string | null;
     /** Absent or "lean": names, lines and uses are the output of `paper.py extract`. "source-read": read from the authors' source by hand, pending extraction. */
-    provenance?: { kind: "lean" | "source-read"; text?: string };
+    provenance?: { kind: "lean" | "source-read"; text?: string; revision?: string; author_audit?: AuthorAudit };
     files: Record<string, string>;
   };
   claims: Claim[];

@@ -177,6 +177,24 @@ The lazy `source.json` holds a `references` map keyed by the declaration
 containing the uses. An empty list is an explicit record for that declaration.
 Each location records a written use whose source the reader can inspect.
 
+### What the reader does with these fields
+
+- A printed cross-reference or citation in the PDF (`pdf_references`, `pdf_citations`)
+  opens a small preview under the link, and the page stays where it was. A numbered
+  item shows its title, a crop of the PDF at its destination and its Lean link. A
+  citation shows its bibliography entry and the entry's web links. Back closes the
+  preview and returns to the same place.
+- Each written dependency in `references` is a link in the Lean source. Following one
+  opens that declaration; Back returns.
+- With a `numbered_index` and no reading copy, the numbered sections form the
+  contents rail.
+- `paper_argument` is drawn in the Argument tab. Proof steps (`supports`) are solid
+  lines, premises (`assumes`) dashed and citations (`cites`) dotted. An open premise
+  has a dashed outline. Clicking a line shows its sentence and goes to its evidence
+  passage.
+- `lean.provenance.author_audit` adds a link to the author's audit report to the
+  credit line.
+
 ## Comparator runs
 
 A page can show a [Comparator](https://github.com/leanprover/comparator) run. Name the

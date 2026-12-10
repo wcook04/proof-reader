@@ -48,11 +48,13 @@ interface Props {
   act: LeanActions;
   /** In the combined pane, a button opens the same thing in the Lean view. */
   onOpenLean?(): void;
+  /** The authors' own figure of their Lean, where the edition has one: a way into it from the Lean. */
+  figure?: { label: string; open(): void };
 }
 
 const SHORT_PROOF = 8;
 
-export const LeanPage = memo(function LeanPage({ ref, edition, step, open, startTop, tab, onTab, onPassage, act, onOpenLean }: Props) {
+export const LeanPage = memo(function LeanPage({ ref, edition, step, open, startTop, tab, onTab, onPassage, act, onOpenLean, figure }: Props) {
   const body = useRef<HTMLDivElement>(null);
   const names = useMemo(() => new Set(edition.declarations.map((d) => d.id)), [edition]);
   const typeOf = useMemo(() => {
@@ -168,6 +170,7 @@ export const LeanPage = memo(function LeanPage({ ref, edition, step, open, start
         <button type="button" aria-pressed={visibleTab === "file"} disabled={!hasWholeFile} onClick={() => onTab("file")}>Whole file</button>
         <button type="button" aria-pressed={visibleTab === "index"} onClick={() => onTab("index")}>Index</button>
         {onOpenLean && <button type="button" className="leaf__open" onClick={onOpenLean}>Open its Lean</button>}
+        {figure && <button type="button" className="leaf__figure" onClick={figure.open}>{figure.label}</button>}
       </div>
       <div className={`leaf__body${visibleTab === "step" && supplementary.length > 0 ? " leaf__body--supplementary" : ""}`} ref={body} tabIndex={-1}>
         {visibleTab === "index" ? (
@@ -355,7 +358,7 @@ function WholeFile({ edition, step, act, names, scroller }: { edition: Edition; 
   return (
     <div className="wholefile">
       <p className="wholefile__name">{file}, as the authors published it</p>
-      <LeanCode paper={edition.slug} lines={lines} from={1} to={lines.length} names={names} on={(line) => lit.some((d) => line >= d.line && line <= d.end_line)} exact={step.exact} act={act} />
+      <LeanCode paper={edition.slug} lines={lines} from={1} to={lines.length} names={names} on={(line) => lit.some((d) => line >= d.line && line <= d.end_line)} exact={step.exact} act={act} file={file} />
     </div>
   );
 }

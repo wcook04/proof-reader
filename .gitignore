@@ -6,3 +6,6 @@ __pycache__/
 .DS_Store
 web/public/papers/
 web/public/api-maps/
+
+# Pinned upstream and Mathlib sources read by the portal graph extractor
+papers/*/.cache/
