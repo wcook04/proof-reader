@@ -732,6 +732,73 @@
   border-style: dashed;
 }
 
+/* ---- Proof Reader: topic colours, printed names and chips on a fitted overview -------------
+   From Lean Exposition, site/src/map/tree.css at f0c349a9 (ArgumentTree `fill`, `toneOf`,
+   `kickerOf`). A coloured card keeps the page's card, with a bar of its topic's colour down its
+   left edge; the result's printed name ("Lemma 2.7") sits above its title while every title still
+   reads beside it (data-kickers); too small for words, every card is a chip of its colour. */
+.tree[data-dense] .card[data-toned] .card__compact {
+  padding: calc(4px / var(--k)) calc(var(--pad-x, 6px) / var(--k));
+}
+.card__ckick {
+  display: none;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: calc(10.5px / var(--k));
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-2, var(--ink));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tree[data-dense][data-kickers] .card__ckick {
+  display: block;
+}
+.tree[data-dense] .card.card[data-toned] {
+  --topic-rail: calc(5px / var(--tile-k, 1));
+  background: var(--card);
+  border-color: color-mix(in oklab, var(--card-tone) 30%, var(--card-border));
+  box-shadow: inset var(--topic-rail) 0 0 var(--card-tone);
+  color: var(--ink);
+}
+.tree[data-dense] .card.card[data-toned="inherited"] {
+  border-style: dashed;
+  border-color: var(--card-border);
+  box-shadow: inset var(--topic-rail) 0 0 color-mix(in oklab, var(--card-tone) 55%, var(--card));
+}
+.tree[data-dense] .card[data-toned] .card__ctitle {
+  font-weight: 600;
+  color: var(--ink);
+}
+.tree[data-dense] .card[data-toned="inherited"] .card__ctitle {
+  font-weight: 500;
+  color: var(--ink-2, var(--ink));
+}
+.tree[data-dense] .card[data-toned]:not(.card--root) .card__compact {
+  align-items: flex-start;
+  text-align: left;
+  padding-left: calc((var(--pad-x, 6px) + 5px) / var(--k));
+}
+.tree[data-dense] .card.card.card[data-toned][data-chip] {
+  background: var(--card-tone);
+  border-color: transparent;
+  border-style: solid;
+  box-shadow: none;
+}
+.tree[data-dense] .card.card.card[data-toned="inherited"][data-chip] {
+  background: color-mix(in oklab, var(--card-tone) 62%, var(--ground));
+}
+.tree[data-dense] .card[data-chip] .card__compact {
+  visibility: hidden;
+}
+/* A lit card keeps its topic bar and takes the amber ring outside it; the cards not lit rest. */
+.tree[data-dense] .card.card.card.is-passage[data-toned] {
+  border-color: var(--lit-line);
+  box-shadow: inset var(--topic-rail, 0px) 0 0 var(--card-tone, transparent), 0 0 0 calc(2px / var(--tile-k, 1)) var(--lit-line);
+}
+
 /* ---- Screen-space layer ---------------------------------------------------------------- */
 
 .tree__ui {

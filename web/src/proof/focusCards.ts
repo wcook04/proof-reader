@@ -2,6 +2,7 @@
 // declaration, the edges Lean reports between them, and the chain of uses up to the main
 // result. docs/graph-pane.md says what each part is for.
 
+import { toneVar, topicsOf } from "../app/topics";
 import type { Declaration, Edition } from "../app/edition";
 import type { FGCard, FGEdge, FGRole } from "./FocusGraph";
 
@@ -103,16 +104,21 @@ export function focusData(edition: Edition): FocusData {
     const at = firstPassageOf(d);
     return at === undefined ? undefined : sectionTitle.get(edition.passages[at].section);
   };
+  // An edition with topics colours each card as its phrases are coloured in the paper, and a
+  // crowded side is grouped by those topics.
+  const topics = topicsOf(edition);
   const cards = new Map<string, FGCard>();
   for (const d of edition.declarations) {
+    const topic = topics?.ofDecl(d.id);
     // A long Lean name wraps after a dot, never inside a word.
     cards.set(d.id, {
       id: d.id,
       title: d.plain || d.id,
       name: d.id.replace(/\./g, ".\u200b"),
       role: roleOf(d),
-      kicker: kickerOf(d),
-      topic: files.size > 1 ? topicOfFile.get(d.file) : firstSection(d),
+      kicker: d.printed ?? kickerOf(d),
+      tone: toneVar(topic),
+      topic: topic?.name ?? (files.size > 1 ? topicOfFile.get(d.file) : firstSection(d)),
       section: files.size > 1 ? fileWords(d.file) : firstSection(d),
     });
   }

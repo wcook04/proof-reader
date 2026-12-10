@@ -56,6 +56,10 @@ interface Props {
   /** The box on every page that holds something printed. */
   crop: [number, number, number, number];
   passages: Passage[];
+  /** The passage stating the numbered item a printed link goes to, for a link to one. */
+  passageOfLink?: (target: string) => string | undefined;
+  /** A passage's topic colour number (`--tone-N`), for an edition with topics: its marks and margin bar take that colour. */
+  toneOf?: (p: Passage) => number | undefined;
   /** Every printed occurrence of a Lean name. */
   mentions: Mention[];
   hidden: boolean;
@@ -351,7 +355,8 @@ export const PdfPane = forwardRef<PaperHandle, Props>(function PdfPane(props, re
     at: passageTop(p) / Math.max(1, pagesHeight),
     span: Math.max(0, (p.rects[p.rects.length - 1][3] - p.rects[0][1]) * scale) / Math.max(1, pagesHeight),
     kind: rulerKind(p),
-  })), [passages, passageTop, pagesHeight, scale]);
+    tone: props.toneOf?.(p),
+  })), [passages, passageTop, pagesHeight, scale, props.toneOf]);
 
   useImperativeHandle(ref, (): PaperHandle => ({
     place,
@@ -509,6 +514,7 @@ export const PdfPane = forwardRef<PaperHandle, Props>(function PdfPane(props, re
           <span
             key={m.id}
             className={`ruler__mark ruler__mark--${m.kind}${m.id === pin?.passage || m.id === active ? " is-active" : ""}`}
+            data-tone={m.tone}
             style={{ top: `${m.at * 100}%`, height: `max(3px, ${m.span * 100}%)` }}
           />
         ))}
@@ -539,7 +545,13 @@ export const PdfPane = forwardRef<PaperHandle, Props>(function PdfPane(props, re
             onMouseMove={(e) => {
               const link = linkAt(e, page);
               const linkKey = link?.key ?? null;
-              if (linkKey !== hoverLink) setHoverLink(linkKey);
+              if (linkKey !== hoverLink) {
+                setHoverLink(linkKey);
+                // A printed reference to a numbered result points at the passage that states it, so its
+                // cards light on the map while the pointer rests on the reference.
+                const at = link ? props.passageOfLink?.(link.target) : undefined;
+                if (link || hoverLink) pointSoon(at ? { kind: "passage", id: at } : null);
+              }
               const name = link ? null : nameAt(e, page);
               const key = name ? `${page}:${name.rect[0]}:${name.rect[1]}` : null;
               const id = name || link ? null : hit(e, page);
@@ -584,12 +596,14 @@ export const PdfPane = forwardRef<PaperHandle, Props>(function PdfPane(props, re
                 const state = `${p.id === active || p.id === pin?.passage ? " is-active" : ""}${p.id === hover ? " is-hover" : ""}${lit.has(p.id) ? " is-lit" : ""}`;
                 const first = p.rects[0][1];
                 const last = p.rects[p.rects.length - 1][3];
+                const tone = props.toneOf?.(p);
                 return [
-                  <span key={`${p.id}-tie`} data-passage={p.id} className={`tie${state}`} style={{ left: (right - 6) * scale, top: first * scale, height: (last - first) * scale }} />,
+                  <span key={`${p.id}-tie`} data-passage={p.id} data-tone={tone} className={`tie${state}`} style={{ left: (right - 6) * scale, top: first * scale, height: (last - first) * scale }} />,
                   ...p.rects.map(([x0, y0, x1, y1], i) => (
                     <span
                       key={`${p.id}${i}`}
                       data-passage={p.id}
+                      data-tone={tone}
                       className={`mark${state}`}
                       style={{ left: (x0 - 1.5) * scale, top: (y0 - 0.5) * scale, width: (x1 - x0 + 3) * scale, height: (y1 - y0 + 1) * scale }}
                     />

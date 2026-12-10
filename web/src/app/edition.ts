@@ -16,6 +16,8 @@ export interface Passage {
   /** Supplementary proofs compiled against the authors' Lean. */
   checks?: string[];
   title?: string;
+  /** The paper topic this passage belongs to (Edition.topics), from its section. */
+  topic?: string;
   /** Null for Markdown; source_lines give its location. */
   page: number | null;
   last_page: number | null;
@@ -111,7 +113,7 @@ export interface Claim {
 /** Editorial links grounded in the paper. All IDs refer to the edition's passages. */
 export interface PaperArgument {
   roots: string[];
-  nodes: { id: string; title: string; status?: "open" }[];
+  nodes: { id: string; title: string; short?: string; status?: "open" }[];
   edges: {
     /** The passage that uses or assumes the ingredient. */
     from: string;
@@ -167,6 +169,15 @@ export interface PdfBibliographyEntry {
   links: { url: string; label: string }[];
 }
 
+/** A paper's topics: each family one hue, each topic one shade of it, computed once at build time. */
+export interface EditionTopics {
+  families: { id: string; name: string; hue: number; topics: string[] }[];
+  topics: { id: string; name: string; family: string; sections: string[]; index: number; light: string; dark: string }[];
+  /** The least CIEDE2000 between families and between shades of one family, and the least contrast against the page. */
+  floors: { family: number; shade: number | null; contrast: number };
+  provenance: string;
+}
+
 export interface Declaration {
   id: string;
   /** What a person calls it. The raw name stays small beside this, and in the code. */
@@ -195,6 +206,12 @@ export interface Declaration {
   /** The declaration's doc comment, as Lean records it. */
   doc?: string | null;
   passages: string[];
+  /** The topic of the first passage that ties it (Edition.topics). */
+  topic?: string;
+  /** Its short title on the whole proof map, under the printed name ("Sparse samples suffice"). */
+  short?: string;
+  /** The printed name of the numbered result that states it: "Lemma 2.7", "Equation (6.2)". */
+  printed?: string;
   /** Our note: on the passages in `because`, or on the Lean itself (`on: "lean"`); `html` is its typeset form. */
   note: { text: string; because: string[]; on?: "lean"; summary?: string; html?: string } | null;
   /** How the paper's statement stands to this Lean, compared with AI; absent before it was run. */
@@ -298,6 +315,8 @@ export interface Edition {
     files: Record<string, string>;
   };
   claims: Claim[];
+  /** The paper's topics in families, coloured by tools/topic_colours.ts at build time. */
+  topics?: EditionTopics;
   paper_argument?: PaperArgument;
   numbered_index?: NumberedPdfItem[];
   bibliography?: PdfBibliographyEntry[];

@@ -11,6 +11,8 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { blankEntry, newEntryId, pushEntry, readEntry, replaceEntry, returning, type Copy, type Entry, type PaneView, type Pin, type Tab } from "../app/history";
 import { declEvidence, hasComparisons, leanOrigin, loadSource, noun, paperFile, passageLocation, type Edition, type OutlineEntry, type Passage } from "../app/edition";
+import { topicsOf, useTopicColours } from "../app/topics";
+import { TopicKey } from "./TopicKey";
 import { PORTAL_FIGURES } from "../app/portals";
 import { writtenRefs } from "../lean/writtenRefs";
 import type { PdfLink } from "./PdfPane";
@@ -112,6 +114,15 @@ function resolve(edition: Edition, record: string | undefined, extra: string | u
 }
 
 export function PaperPage({ edition }: { edition: Edition }) {
+  useTopicColours(edition.topics);
+  const topicLookup = useMemo(() => topicsOf(edition), [edition]);
+  const passageOfLink = useMemo(() => {
+    const at = new Map((edition.numbered_index ?? []).filter((n) => n.lean_link?.relation === "direct").map((n) => [n.id, n.lean_link!.passage]));
+    return (target: string) => at.get(target);
+  }, [edition]);
+  const sectionTone = useMemo(() => (topicLookup ? (n: string) => topicLookup.ofSection(n)?.index : undefined), [topicLookup]);
+  const topicKey = useMemo(() => (edition.topics ? <TopicKey topics={edition.topics} /> : null), [edition.topics]);
+  const passageTone = useMemo(() => (topicLookup ? (p: Passage) => topicLookup.ofPassage(p.id)?.index : undefined), [topicLookup]);
   const slug = edition.slug;
   const { paper, lean } = edition;
   const sourceUrl = paper.url || paperFile(slug, "source.md");
@@ -989,6 +1000,8 @@ export function PaperPage({ edition }: { edition: Edition }) {
             onIndex={() => onTab("index", true)}
             onClose={() => setRail(false)}
             onSearch={askSource}
+            toneOf={sectionTone}
+            topicKey={topicKey}
           />
         )}
         <div className="left" id="the-paper">
@@ -1026,6 +1039,8 @@ export function PaperPage({ edition }: { edition: Edition }) {
                 sizes={paper.sizes}
                 crop={paper.crop}
                 passages={edition.passages}
+                toneOf={passageTone}
+              passageOfLink={passageOfLink}
                 mentions={withSource.mentions}
                 hidden={copy !== "pdf"}
                 zoomSlot={pdfZoomSlot}

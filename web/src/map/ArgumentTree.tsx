@@ -36,7 +36,8 @@ import { arrowHead, polygonPath, roundedPath, route, type Plan, type Pt, type Ro
 import { ensureVisible, fitBounds, frameBox, revealBox, travelMs, zoomPath, type Bounds, type View, type Viewport } from "./engine/camera";
 import { CAMERA_MS, MOVE_MS, easeMove, lerp } from "./engine/motion";
 import { METRICS, METRICS_COMPACT, METRICS_DENSE, type EngineEdge, type Layout, type Rect, type Size } from "./engine/types";
-import { COMPACT_FLOOR, DENSE_H, DENSE_H_SECTION, DENSE_MIN_K, DENSE_ROOT_H, DENSE_ROOT_W, DENSE_TILE, DENSE_W, LEAN_BREAK, MAX_K, REF_PX, STEPS_FLOOR, STEPS_K, TILE, fitPlate, fitTitle, floorK, repFor, titlePieces, type MapMode, type MeasuredTitle, type Rep, type TitleKind } from "./canvas/representation";
+import { CHIP_H, CHIP_W, COMPACT_FLOOR, DENSE_H, DENSE_H_SECTION, DENSE_MIN_K, DENSE_RAIL, DENSE_ROOT_H, DENSE_ROOT_W, DENSE_TILE, DENSE_TITLE_SIZES, DENSE_W, KICKER_LINE, KICKER_MIN_TITLE, LEAN_BREAK, MAX_K, REF_PX, STEPS_FLOOR, STEPS_K, TILE, fitPlate, fitTitle, floorK, repFor, titlePieces, wrapLines, type MapMode, type MeasuredTitle, type Rep, type TitleKind } from "./canvas/representation";
+import { planOverview, type OverviewPlan } from "./canvas/overviewFill";
 import type { MapScene } from "./canvas/scene";
 import { useReducedMotion } from "./canvas/useReducedMotion";
 import { SIDES, beyond, chipAt, chipText, freeSpot, panToward, sameBeyond, screenRects, type Beyond, type Side } from "./canvas/chips";
@@ -51,6 +52,8 @@ export type { MapMode } from "./canvas/representation";
 // Proof Reader: every record here is a Lean declaration or the paper's claim, so
 // a tile's title is its label and only a declaration has Lean.
 const tileTitle = (_id: string, label: string) => label;
+/** Proof Reader, from Lean Exposition: the smallest size a title that does not fit the map's shared size may take before it is cut. */
+const OVERFLOW_MIN = 9;
 const hasLean = (_id: string, node?: ArgNode) => node?.kind === "declaration" || node?.kind === "assumption";
 const OVERVIEW_MIN_K = 0.01;
 const OVERVIEW_FIT_MAX = 1.15;
@@ -151,6 +154,40 @@ export interface TreeProps {
   rootLabel?: string;
   /** Draw a shared record once, with every use, instead of once under each use. */
   oneCardEach?: boolean;
+  /**
+   * Proof Reader: let the fitted overview wrap a rank too wide for the pane into bands below it
+   * (layout.ts wrapRanks), trying a few band widths and keeping the one that shows most titles whole.
+   */
+  wrapRows?: boolean;
+  /**
+   * Proof Reader, Will's rule for graph panes: zoom out as far as needed but not below readable card
+   * text. When fitting the whole drawing would set titles below this many pixels, the drawing opens
+   * at the scale where every title reads at it, anchored on the goal, and pans for the rest.
+   */
+  readFloorPx?: number;
+  /** Proof Reader: told whether the opening view is the whole drawing (false) or held at the reading floor (true). */
+  onFloor?(held: boolean): void;
+  /** Proof Reader: each card's rank (the goal at 0), in place of the longest path from the goal. */
+  ranks?: ReadonlyMap<string, number>;
+  /**
+   * Proof Reader, from Lean Exposition's ArgumentTree (site/src/map at f0c349a9): the overview's
+   * tiles sized to the canvas (canvas/overviewFill.ts), so the whole map opens fitted with every
+   * title whole at one shared size, words at a constant size on screen, and colour chips for
+   * every tile at once when the map is zoomed out past reading.
+   */
+  fill?: boolean;
+  /** Proof Reader, from Lean Exposition: a record's topic colour (any CSS colour), drawn as a bar down a tile's left edge. */
+  toneOf?(id: string): string | undefined;
+  /** The name of that topic, for the tile's hover title. */
+  topicOf?(id: string): string | undefined;
+  /** Proof Reader: the printed name a tile shows above its title ("Lemma 2.7"). */
+  kickerOf?(id: string): string | undefined;
+  /** Proof Reader: a word for the card's own styling (data-mark), such as "open" for an open premise. */
+  markOf?(id: string): string | undefined;
+  /** Proof Reader: a longer plain title for the tile's hover title. */
+  detailOf?(id: string): string | undefined;
+  /** Proof Reader: leave raw Lean names off the tiles; they stay in each tile's hover title and the dock. */
+  plainTiles?: boolean;
   /** Remember unfolded branches for the session (default). Off for a map that follows something else. */
   persist?: boolean;
   /** The reader moved the map themselves: a pan, a zoom, an unfold or an edge chip. */
@@ -245,6 +282,10 @@ interface Built {
   implied: Set<string>;
   provisional: boolean;
   pin: string | null;
+  /** Proof Reader, from Lean Exposition: the fitted overview's plan (props.fill). */
+  overview?: OverviewPlan | null;
+  /** Proof Reader: each drawn card's size in the world, with its measured title, for the reading floor. */
+  readTiles?: { w: number; h: number; title: MeasuredTitle; kick: boolean }[];
 }
 
 export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function ArgumentTree(props, ref) {
@@ -271,6 +312,22 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
   // The plate narrows on a small screen so it reads whole at k = 1.
   const [paneW, setPaneW] = useState(0);
   const [paneH, setPaneH] = useState(0);
+  /** Proof Reader, from Lean Exposition: bumped when the web fonts arrive, so a fitted overview is sized with their widths. */
+  const [fontEpoch, setFontEpoch] = useState(0);
+  useEffect(() => {
+    if (!props.fill) return;
+    const fonts = typeof document !== "undefined" ? (document as Document & { fonts?: FontFaceSet }).fonts : undefined;
+    if (!fonts?.ready) return;
+    let alive = true;
+    void fonts.ready.then(() => {
+      if (!alive) return;
+      labelWidths.clear();
+      setFontEpoch((n) => n + 1);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [props.fill]);
   const rootW = paneW > 0 && paneW < 760 ? Math.max(300, Math.min(720, Math.floor(paneW - 32))) : 720;
   const [hover, setHover] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -298,6 +355,10 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
   /** Overview: the whole argument as tiles, at every scale. */
   const dense = !compact && mode === "overview";
   const denseRef = useRef(dense);
+  /** Proof Reader: a fitted overview (props.fill); its words keep one size on screen at every scale. */
+  const fillOn = dense && !!props.fill;
+  const fillRef = useRef(fillOn);
+  fillRef.current = fillOn;
   denseRef.current = dense;
   const metrics = compact ? METRICS_COMPACT : dense ? METRICS_DENSE : METRICS;
   const onModeChangeRef = useRef(props.onModeChange);
@@ -427,10 +488,17 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
     const scope = layoutScope(goal, visible, skel.edges, (id) => graph.nodes.get(id)?.kind === "assumption");
     // Proof Reader: Lean readers expect one node for each declaration, as in a blueprint.
     const split = props.oneCardEach ? { nodes: [...scope.nodes], edges: [...scope.edges], shared: new Map<string, number>() } : splitSharedLeaves(goal, scope.nodes, scope.edges);
+    // Proof Reader, from Lean Exposition: a fitted overview's tile size for each rank, and each tile's rank.
+    let tile: Size = { w: props.tileWidth ?? DENSE_W, h: props.tileHeight ?? (lens ? DENSE_H_SECTION : DENSE_H) };
+    let plate: Size | null = null;
+    let rankSize: Map<number, Size> | null = null;
+    let rankOf: ReadonlyMap<string, number> | null = null;
     const size = (lid: string): Size => {
       const id = recordOf(lid);
       const node = graph.nodes.get(id) ?? fullGraph.nodes.get(id)!;
       const isRoot = lid === goal;
+      if (dense && rankSize) return isRoot ? plate ?? { w: DENSE_ROOT_W, h: DENSE_ROOT_H } : rankSize.get(rankOf?.get(lid) ?? -1) ?? tile;
+      if (dense && fillOn) return isRoot ? plate ?? { w: DENSE_ROOT_W, h: DENSE_ROOT_H } : tile;
       if (dense) return isRoot ? { w: DENSE_ROOT_W, h: DENSE_ROOT_H } : { w: props.tileWidth ?? DENSE_W, h: props.tileHeightOf?.(id) ?? props.tileHeight ?? (lens ? DENSE_H_SECTION : DENSE_H) };
       const h = heights.get(lid);
       if (h === undefined) provisional = true;
@@ -451,11 +519,149 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
         pin = r;
       } else pin = null;
     }
-    const { layout, plan } = layoutTree({ root: goal, nodes: split.nodes, edges: split.edges, size, metrics, prev: prevLayout, pin, keepOrder: hold });
-    return { layout, plan, skeleton: split.edges, shared: split.shared, implied: skel.implied, provisional, pin };
+    let fixedRanks: ReadonlyMap<string, number> | undefined = props.ranks;
+    // Proof Reader: with wrapped ranks, every later layout keeps its rows inside a band this many tiles wide.
+    let wrapPer = 0;
+    const bandOf = (m: typeof metrics) => (wrapPer && rankSize ? wrapPer * (Math.max(...[...rankSize.values()].map((t) => t.w)) + m.sepCard) + 4 * m.sepDummy : undefined);
+    const run = (sz: (lid: string) => Size, m: typeof metrics, wrapWidth?: number) =>
+      layoutTree({ root: goal, nodes: split.nodes, edges: split.edges, size: sz, metrics: m, prev: prevLayout, pin, keepOrder: hold, ranks: fixedRanks, wrapWidth: wrapWidth ?? bandOf(m) });
+    let { layout, plan } = run(size, metrics);
+    let overview: OverviewPlan | null = null;
+    let readTiles: Built["readTiles"];
+    // Proof Reader: the fitted overview below is Lean Exposition's (ArgumentTree.tsx at f0c349a9),
+    // with the record's printed name and plain title read from the props.
+    const canvas = fillOn ? { width: paneW - insets.left - insets.right, height: paneH - insets.top - insets.bottom } : null;
+    const cards = [...layout.boxes.keys()].filter((lid) => lid !== goal);
+    if (canvas && canvas.width >= 200 && canvas.height >= (props.readFloorPx ? 100 : 150) && typeof document !== "undefined" && cards.length) {
+      // Tiles sized to the canvas: two trial layouts say how the drawing's width follows the tiles'
+      // width, the titles say how tall each rank's tiles must be, and what height is left opens the gaps.
+      const pad = 8;
+      type Fit = { o: OverviewPlan; sizes: Map<number, Size>; plate: Size; result: { layout: Layout; plan: typeof plan }; whole: number; shared: number; widthFit: number; tiles: NonNullable<Built["readTiles"]> };
+      const fitFrom = (layout0: Layout): Fit => {
+        const span = (l: Layout) => {
+          const b = layoutBounds(l);
+          return { W: b.x1 - b.x0 + 2 * pad, H: b.y1 - b.y0 + 2 * pad };
+        };
+        const w0 = tile.w;
+        const h0 = tile.h;
+        const rootH0 = size(goal).h;
+        const first = span(layout0);
+        const ranksOf = layout0.rank;
+        tile = { w: Math.round(w0 * 1.5), h: h0 };
+        const wider = span(run(size, metrics).layout);
+        tile = { w: w0, h: h0 };
+        const byRank = new Map<number, string[]>();
+        for (const lid of cards) {
+          const r = ranksOf.get(lid) ?? 1;
+          byRank.set(r, [...(byRank.get(r) ?? []), lid]);
+        }
+        const order = [...byRank.keys()].sort((a, b) => a - b);
+        const ranks = order.map((r) => {
+          const ids = byRank.get(r)!.map(recordOf);
+          const titles = ids.map((id) => measureLabel(tileTitle(id, (graph.nodes.get(id) ?? fullGraph.nodes.get(id)!).label), "card"));
+          return { tiles: ids.length, titles, kicker: ids.some((id) => !!props.kickerOf?.(id)) };
+        });
+        const spanIn = { w0, h0, rootH0, W0: first.W, H0: first.H, slopeW: (wider.W - first.W) / Math.max(1, Math.round(w0 * 1.5) - w0), sepX: metrics.sepCard, ranks };
+        const titlesOf = new Map(order.map((r, i) => [r, ranks[i]]));
+        // Lay out one widening of the sparse ranks, and count the titles it shows whole at the scale it
+        // will actually open at (the camera fits the aligned drawing, which may be wider than planned).
+        const attempt = (stretch: number, widthScale = 1) => {
+          const o = planOverview(spanIn, canvas, DENSE_TILE, DENSE_RAIL, widthScale, stretch);
+          const sizes = new Map(order.map((r, i) => [r, { w: Math.round(o.widths[i]), h: Math.round(o.heights[i]) }]));
+          rankOf = ranksOf;
+          rankSize = sizes;
+          plate = { w: Math.round(o.rootW), h: Math.round(o.rootH) };
+          const result = run(size, { ...metrics, gapMin: metrics.gapMin + o.gap });
+          const b = span(result.layout);
+          const k = Math.min(1.15, canvas.width / b.W, canvas.height / b.H);
+          const table = DENSE_TITLE_SIZES.card;
+          let whole = 0;
+          let shared = 0;
+          for (const [r, t] of sizes) {
+            const rank = titlesOf.get(r)!;
+            const line = t.w * k - 2 * DENSE_TILE.border - 2 * DENSE_TILE.padX - DENSE_RAIL;
+            const room = t.h * k - 2 * DENSE_TILE.border - DENSE_TILE.padTop - DENSE_TILE.padBottom - (o.kickers && rank.kicker ? KICKER_LINE : 0);
+            for (const title of rank.titles) {
+              const fits = (px: number) => wrapLines(title, px, line) * px * table.lineH <= room + 0.5;
+              if (fits(o.size)) shared++;
+              if (fits(o.size) || fits(OVERFLOW_MIN)) whole++;
+            }
+          }
+          const tiles = [...sizes].flatMap(([r, t]) => titlesOf.get(r)!.titles.map((title) => ({ w: t.w, h: t.h, title, kick: titlesOf.get(r)!.kicker })));
+          return { o, sizes, plate: plate!, result, whole, shared, widthFit: canvas.width / b.W, tiles };
+        };
+        const tries = cards.length > 120 ? [1] : [2.4, 1.6, 1.2, 1];
+        let pick: Fit | null = null;
+        for (const stretch of tries) {
+          const a = attempt(stretch);
+          if (!pick || a.whole > pick.whole || (a.whole === pick.whole && a.shared > pick.shared)) pick = a;
+          if (a.whole === cards.length && a.shared === cards.length) break;
+        }
+        // Alignment can make a narrow pane fit at a lower scale than planned. Give the widest
+        // rank less width so fitting the drawing can preserve the height set aside for its words.
+        if (pick && cards.length <= 120 && pick.whole < cards.length && pick.widthFit < pick.o.k) {
+          const narrower = attempt(1, pick.widthFit / pick.o.k);
+          if (narrower.whole > pick.whole || (narrower.whole === pick.whole && narrower.shared > pick.shared)) pick = narrower;
+        }
+  return pick!;
+      };
+      // Proof Reader: with wrapRows, also try the ranks wrapped to bands of a few tiles each, and keep
+      // whichever shows the most titles whole, then the most at the shared size, then the unwrapped.
+      let best = fitFrom(layout);
+      if (props.wrapRows && cards.length <= 120) {
+        const most = Math.max(...[...new Set(layout.rank.values())].map((r) => cards.filter((lid) => layout.rank.get(lid) === r).length));
+        for (let per = Math.max(3, Math.floor(canvas.width / 220)); per < most && per <= Math.floor(canvas.width / 100); per++) {
+          if (per < 3 || per >= most) continue;
+          rankSize = null;
+          plate = null;
+          fixedRanks = props.ranks;
+          wrapPer = 0;
+          const wrapped = run(size, metrics, per * (tile.w + metrics.sepCard)).layout;
+          fixedRanks = wrapped.rank;
+          wrapPer = per;
+          const f = fitFrom(wrapped);
+          if (f.whole > best.whole || (f.whole === best.whole && f.shared > best.shared)) best = f;
+          if (best === f && f.whole === cards.length) break;
+          fixedRanks = props.ranks;
+          wrapPer = 0;
+        }
+      }
+      const pick = best;
+      overview = pick.o;
+      readTiles = pick.tiles;
+      rankSize = pick.sizes;
+      plate = pick.plate;
+      ({ layout, plan } = pick.result);
+    }
+    return { layout, plan, skeleton: split.edges, shared: split.shared, implied: skel.implied, provisional, pin, overview, readTiles };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [graph, goal, visible, skel, heights, compact, metrics, rootW, dense, lens]);
+  }, [graph, goal, visible, skel, heights, compact, metrics, rootW, dense, lens, fillOn, fillOn ? paneW : 0, fillOn ? paneH : 0, insets, fontEpoch, props.ranks]);
   const layout = built.layout;
+  /**
+   * Proof Reader, from Lean Exposition (ArgumentTree.tsx at f0c349a9): each drawn card's topic colour,
+   * its own or, for a card with none, the colour of the nearest card above it that has one.
+   */
+  const toneOfCard = useMemo(() => {
+    const out = new Map<string, { tone: string; own: boolean; topic?: string }>();
+    const of = props.toneOf;
+    if (!of) return out;
+    const parents = new Map<string, string[]>();
+    for (const e of built.skeleton) parents.set(e.to, [...(parents.get(e.to) ?? []), e.from]);
+    for (const layer of layout.layers)
+      for (const lid of layer) {
+        if (!layout.boxes.has(lid)) continue;
+        const own = of(recordOf(lid));
+        if (own) {
+          out.set(lid, { tone: own, own: true, topic: props.topicOf?.(recordOf(lid)) });
+          continue;
+        }
+        if (lid === goal) continue;
+        const from = (parents.get(lid) ?? []).map((q) => out.get(q)).find(Boolean);
+        if (from) out.set(lid, { tone: from.tone, own: false, topic: from.topic });
+      }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layout, built.skeleton, props.toneOf, props.topicOf, goal]);
   /** For each assumption, the drawn cards that carry it as a tag. */
   const tagHolders = useMemo(() => {
     const m = new Map<string, string[]>();
@@ -563,7 +769,86 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
   const shortened = useRef(new Set<string>());
   /** The plate's first sentence: its height on screen at STATEMENT_W wide, 0 until measured. */
   const statementH = useRef(0);
+  /**
+   * Proof Reader: a fitted overview's titles, as Lean Exposition fits them (ArgumentTree.tsx applyLines
+   * at f0c349a9). Every tile shares one title size, the largest at which every title fits whole;
+   * printed names sit above the titles while the titles stay at a reading size beside them; too small
+   * to read at all, every tile is a colour chip.
+   */
+  const applyFilledLines = () => {
+    const k = viewRef.current.k;
+    const rep = repRef.current;
+    const layout = builtRef.current.layout;
+    const prev = lastLineInputs.current;
+    if (prev?.layout === layout && prev.k === k && prev.rep === rep && prev.statementH === statementH.current && prev.cards === cardVersion.current) return;
+    lastLineInputs.current = { layout, k, rep, statementH: statementH.current, cards: cardVersion.current };
+    const boxes = layout.boxes;
+    type Tile = { lid: string; el: HTMLElement; rect: Rect; label: string; kind: TitleKind; title: HTMLElement; t: MeasuredTitle; fitBox: typeof DENSE_TILE; kicker: boolean };
+    const tiles: Tile[] = [];
+    for (const [lid, el] of cardEls.current) {
+      const rect = boxes.get(lid) ?? shown.current.get(lid)?.rect;
+      if (!rect) continue;
+      let m = measured.current.get(lid);
+      const title = m?.title ?? el.querySelector<HTMLElement>(".card__ctitle");
+      if (!title) continue;
+      const kind: TitleKind = lid === goalRef.current ? "root" : title.classList.contains("lean") ? "lean" : "card";
+      const label = title.textContent ?? "";
+      if (!m || m.label !== label || m.kind !== kind) {
+        m = { label, kind, title, t: measureTitle(title, label, kind) };
+        measured.current.set(lid, m);
+      }
+      // A narrow tile gives its words the padding: 7px at reading width, down to 3px.
+      const box = { ...DENSE_TILE, padX: Math.max(3, Math.min(DENSE_TILE.padX, Math.round(rect.w * k * 0.05))) };
+      el.style.setProperty("--pad-x", `${box.padX}px`);
+      // A coloured card's words start after its bar, so they have that much less room.
+      const fitBox = el.hasAttribute("data-toned") ? { ...box, padX: box.padX + DENSE_RAIL / 2 } : box;
+      tiles.push({ lid, el, rect, label, kind, title, t: m.t, fitBox, kicker: !!el.querySelector(".card__ckick") });
+    }
+    const table = DENSE_TITLE_SIZES.card;
+    const cards = tiles.filter((t) => t.kind === "card");
+    const roomOf = (t: Tile, reserve: number) => t.rect.h * k - 2 * t.fitBox.border - t.fitBox.padTop - t.fitBox.padBottom - (t.kicker ? reserve : 0);
+    const widthOf = (t: Tile) => t.rect.w * k - 2 * t.fitBox.border - 2 * t.fitBox.padX;
+    const shared = (reserve: number) => {
+      for (const size of table.sizes) {
+        if (cards.every((t) => wrapLines(t.t, size, widthOf(t)) <= Math.max(1, Math.floor((roomOf(t, reserve) + 0.5) / (size * table.lineH))))) return size;
+      }
+      return null;
+    };
+    let kick = false;
+    let size: number | null = null;
+    if (cards.some((t) => t.kicker)) {
+      size = shared(KICKER_LINE);
+      kick = size !== null && size >= KICKER_MIN_TITLE;
+    }
+    if (!kick) size = cards.length ? shared(0) : null;
+    const smallest = table.sizes[table.sizes.length - 1];
+    const unit = cards[0]?.rect;
+    const chips = !!unit && (unit.w * k < CHIP_W || unit.h * k < CHIP_H);
+    wrapRef.current?.toggleAttribute("data-kickers", kick && !chips);
+    for (const { lid, el, rect, label, kind, title, t, fitBox, kicker } of tiles) {
+      const own = (size ?? smallest) > OVERFLOW_MIN ? table.sizes.filter((x) => x < (size ?? smallest)).concat([9.5, 9].filter((x) => x < smallest)) : [];
+      const one = kind === "card" ? { ...DENSE_TITLE_SIZES, card: { sizes: [size ?? smallest, ...own], lineH: table.lineH } } : DENSE_TITLE_SIZES;
+      const reserve = kick && kicker ? KICKER_LINE : 0;
+      let fit = fitTitle(t, rect.w, rect.h, k, kind, fitBox, reserve, one);
+      if (!fit.fits && kind === "card" && own.length) fit = fitTitle(t, rect.w, rect.h, k, kind, fitBox, reserve, { ...DENSE_TITLE_SIZES, card: { sizes: [size ?? smallest], lineH: table.lineH } });
+      if (kind === "root") el.toggleAttribute("data-title-only", rect.h * k < 44);
+      else el.toggleAttribute("data-chip", chips);
+      if (fit.short || label !== el.dataset.full) shortened.current.add(lid);
+      else shortened.current.delete(lid);
+      const key = `${fit.size}|${fit.lines}|false|${fit.short ?? ""}`;
+      if (fitOf.current.get(lid) === key) continue;
+      fitOf.current.set(lid, key);
+      el.style.setProperty("--title", `${fit.size}px`);
+      el.style.setProperty("--lines", String(fit.lines));
+      if (fit.short) title.dataset.short = fit.short;
+      else delete title.dataset.short;
+    }
+  };
   const applyLines = useCallback(() => {
+    if (fillRef.current) {
+      applyFilledLines();
+      return;
+    }
     const k = denseRef.current ? Math.max(DENSE_MIN_K, viewRef.current.k) : viewRef.current.k;
     const rep = repRef.current;
     const layout = builtRef.current.layout;
@@ -656,7 +941,8 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
     const wrap = wrapRef.current;
     if (!wrap || paintedScale.current === k) return;
     wrap.style.setProperty("--k", String(k));
-    wrap.style.setProperty("--tile-k", String(Math.max(DENSE_MIN_K, k)));
+    // Proof Reader: a fitted overview keeps its words one size on screen (Lean Exposition's rule); its tiles turn to chips instead of shrinking the words.
+    wrap.style.setProperty("--tile-k", String(fillRef.current ? k : Math.max(DENSE_MIN_K, k)));
     paintedScale.current = k;
   }
   const refreshChips = useCallback(() => {
@@ -1227,8 +1513,25 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
     [graph, goal, within, compact, echo, boundsOf, floor],
   );
 
+  /** Proof Reader: the reader asked for the whole drawing (Fit), so the reading floor no longer holds the camera. */
+  const wholeRef = useRef(false);
+  /** Proof Reader: the least scale from `from` up at which every card's title reads at props.readFloorPx, with room for its printed name. */
+  const readingFloorK = (from: number): number => {
+    const floorPx = props.readFloorPx;
+    const tiles = builtRef.current.readTiles;
+    if (!floorPx || !tiles?.length) return from;
+    const lineH = DENSE_TITLE_SIZES.card.lineH;
+    const reads = (k: number) => tiles.every((t) => {
+      const line = t.w * k - 2 * DENSE_TILE.border - 2 * DENSE_TILE.padX - DENSE_RAIL;
+      const room = t.h * k - 2 * DENSE_TILE.border - DENSE_TILE.padTop - DENSE_TILE.padBottom - (t.kick ? KICKER_LINE : 0);
+      return line > 0 && wrapLines(t.title, floorPx, line) * floorPx * lineH <= room + 0.5;
+    });
+    let k = from;
+    while (!reads(k) && k < MAX_K) k *= 1.04;
+    return k;
+  };
   const overviewView = useCallback(
-    (l: Layout): View => {
+    (l: Layout, all = wholeRef.current): View => {
       const b = layoutBounds(l);
       const box = { x0: b.x0 - 16, y0: b.y0 - 16, x1: b.x1 + 16, y1: b.y1 + 16 };
       const vp = viewport();
@@ -1237,7 +1540,32 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
         const scale = Math.min(OVERVIEW_FIT_MAX, availableWidth / Math.max(1, box.x1 - box.x0));
         fitHeightRef.current?.(Math.ceil((box.y1 - box.y0) * scale + vp.insets.top + vp.insets.bottom));
       }
-      return fitBounds(box, vp, { min: denseRef.current ? 0 : floorK(false, compact), max: denseRef.current ? OVERVIEW_FIT_MAX : 1 });
+      const whole = fitBounds(box, vp, { min: denseRef.current ? 0 : floorK(false, compact), max: denseRef.current ? OVERVIEW_FIT_MAX : 1 });
+      if (!props.readFloorPx || !builtRef.current.readTiles?.length || !fillRef.current || all) {
+        if (props.readFloorPx) props.onFloor?.(false);
+        return whole;
+      }
+      const k = readingFloorK(whole.k);
+      const held = k > whole.k * 1.001;
+      props.onFloor?.(held);
+      if (!held) return whole;
+      // Centred on the goal and two ranks under it, so the opening shows the paper, its main results and what they rest on.
+      // A rank joins the anchor only while the anchor still fits the canvas at this scale.
+      const below = (ids: string[]) => builtRef.current.skeleton.filter((e) => ids.includes(e.from)).map((e) => e.to);
+      const availW = vp.width - vp.insets.left - vp.insets.right;
+      const availH = vp.height - vp.insets.top - vp.insets.bottom;
+      let anchor = boxOf(l, goal, 24);
+      let near = [goal];
+      let rank = [goal];
+      for (let depth = 0; depth < 2; depth++) {
+        rank = below(rank);
+        if (!rank.length) break;
+        const b2 = boundsOf(l, [...near, ...rank], 24);
+        if (!b2 || (b2.x1 - b2.x0) * k > availW || (b2.y1 - b2.y0) * k > availH) break;
+        near = [...near, ...rank];
+        anchor = b2;
+      }
+      return frameBox(box, vp, { min: k, max: k, anchor, top: true });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
@@ -1519,7 +1847,8 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
         const l = builtRef.current.layout;
         if (mode === "overview" || compact) {
           userMoved.current = false;
-          moveCamera(overviewView(l), animate);
+          wholeRef.current = true;
+          moveCamera(overviewView(l, true), animate);
           return;
         }
         // Steps: the drawn branch at reading size, anchored on the selection (else the goal).
@@ -1534,7 +1863,17 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
         const fn = (l: Layout) => {
           const b = boundsOf(l, list, pad ?? (compact ? 24 : 40));
           // Proof Reader: up to the map's own fitting scale, never below reading size.
-          return b ? fitBounds(b, viewport(), { max: OVERVIEW_FIT_MAX, min: compact ? COMPACT_FLOOR : floor }) : null;
+          if (!b) return null;
+          const v = fitBounds(b, viewport(), { max: OVERVIEW_FIT_MAX, min: compact ? COMPACT_FLOOR : floor });
+          // With a reading floor, never so far out that the titles fall below it.
+          const floored = fillRef.current && !!props.readFloorPx;
+          // A framed subject holds the camera: the overview does not pull it back.
+          if (floored) {
+            userMoved.current = true;
+            userMovedSinceAsk.current = true;
+          }
+          const k = floored ? readingFloorK(v.k) : v.k;
+          return k > v.k ? frameBox(b, viewport(), { min: k, max: k }) : v;
         };
         if (list.every((id) => hasRec(builtRef.current.layout, id))) {
           const v = fn(builtRef.current.layout);
@@ -2229,6 +2568,9 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
     else if (selected && !near && tagHolders.has(selected)) parts.push(holdsTag(id) ? "is-near" : "is-quiet");
     if (echoOn) parts.push(echo!.has(id) ? "is-echo" : within ? "" : "is-quiet");
     if (previewOn && preview!.has(id)) parts.push("is-preview");
+    // Proof Reader, as Lean Exposition's fitted map does: while a reference in the text is pointed at,
+    // the cards it names light and the rest recede.
+    else if (previewOn && fillOn && id !== goal && [...preview!].some((p) => graph.nodes.has(p))) parts.push("is-quiet");
     if (litIds?.has(id)) parts.push("is-passage");
     if (props.coverage && id !== goal && !props.coverage.has(id)) parts.push("is-elsewhere");
     if (exitShown.has(lid)) parts.push("is-exiting");
@@ -2442,6 +2784,10 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
           const tileLean = node.kind === "declaration" && !node.rawName;
           const tile = tileLean ? node.label.slice(node.label.lastIndexOf(".") + 1) : tileTitle(id, node.label);
           const usedBy = built.shared.get(id) ?? 0;
+          // Proof Reader, from Lean Exposition: the topic bar and the printed name over the title.
+          const tone = dense ? toneOfCard.get(lid) : undefined;
+          const kicker = dense && !isRoot ? props.kickerOf?.(id) : undefined;
+          const plainTile = !!props.plainTiles;
           return (
             <div
               key={lid}
@@ -2452,15 +2798,17 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
               data-slot={node.origin.slot}
               data-kind={node.kind}
               data-shape={node.shape}
-              data-raw={node.rawName}
+              data-raw={plainTile ? undefined : node.rawName}
+              data-toned={tone ? (tone.own ? "" : "inherited") : undefined}
+              data-mark={props.markOf?.(id)}
               data-lean={node.leanFill}
               data-full={node.label}
               data-section={section ?? undefined}
               className={cardClass(lid, node, leaf)}
-              style={{ width: layout.boxes.get(lid)?.w ?? shown.current.get(lid)?.rect.w ?? 176, height: dense ? layout.boxes.get(lid)?.h : undefined, ["--rank" as string]: layout.rank.get(lid) ?? 0, ["--enter-i" as string]: enterOrder.get(lid) ?? 0 }}
+              style={{ ["--card-tone" as string]: tone?.tone, width: layout.boxes.get(lid)?.w ?? shown.current.get(lid)?.rect.w ?? 176, height: dense ? layout.boxes.get(lid)?.h : undefined, ["--rank" as string]: layout.rank.get(lid) ?? 0, ["--enter-i" as string]: enterOrder.get(lid) ?? 0 }}
               role="group"
               aria-label={`${node.label}${node.rawName ? ` (${node.rawName})` : ""}, ${kindName(node.kind)}${clone ? `, drawn once under each of the ${usedBy} records that use it` : ""}${lean ? ", linked to Lean" : ""}`}
-              title={clone ? node.label : undefined}
+              title={plainTile && dense ? [kicker ? `${kicker}: ${node.label}` : node.label, props.detailOf?.(id) !== node.label ? props.detailOf?.(id) : undefined, node.rawName, tone?.topic && (tone.own ? `Topic: ${tone.topic}` : `Serves: ${tone.topic}`)].filter(Boolean).join("\n") : clone ? node.label : undefined}
               onClick={(event) => {
                 if ((event.target as Element).closest?.(".card__inputs, .card__usedby, .tag, a")) return;
                 walkLid.current = lid;
@@ -2559,9 +2907,10 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
               </div>
               <div className="card__compact" aria-hidden="true">
                 {isRoot && <span className="card__cmain">{props.rootLabel ?? "Main result"}</span>}
+                {kicker && <span className="card__ckick">{kicker}</span>}
                 <span className={`card__ctitle${tileLean ? " lean" : ""}`}>{tileLean ? <LeanName name={tile} camel /> : isRoot ? <WholeWords text={tile} /> : tile}</span>
                 {section && <span className="card__csec">{section}</span>}
-                {node.rawName && <code className="card__craw">{node.rawName}</code>}
+                {node.rawName && !plainTile && <code className="card__craw">{node.rawName}</code>}
                 {isRoot && rootExcerpt && (
                   <div ref={statementRef} className="card__cstatement">
                     {rootExcerpt}
@@ -2747,6 +3096,30 @@ function measureContext(): CanvasRenderingContext2D | null {
 }
 
 /** A tile title's break pieces, measured at REF_PX in the title's own font, with a small allowance for the browser's rounding. */
+/** Proof Reader, from Lean Exposition: title widths measured before a card is drawn, in the overview's bold sans, for sizing tiles. */
+const labelWidths = new Map<string, MeasuredTitle>();
+function measureLabel(label: string, kind: TitleKind): MeasuredTitle {
+  const key = `${kind}|${label}`;
+  const cached = labelWidths.get(key);
+  if (cached) return cached;
+  const ctx = measureContext();
+  const root = typeof document !== "undefined" ? getComputedStyle(document.documentElement) : null;
+  const family = (kind === "lean" ? root?.getPropertyValue("--font-mono") : root?.getPropertyValue("--font-sans"))?.trim() || (kind === "lean" ? "monospace" : "sans-serif");
+  const lean = kind === "lean";
+  const width = (text: string) => {
+    if (!ctx) return text.length * REF_PX * (lean ? 0.6 : 0.56);
+    ctx.font = `normal ${lean ? 400 : 600} ${REF_PX}px ${family}`;
+    return ctx.measureText(text).width * 1.04;
+  };
+  const space = width(" ");
+  const out: MeasuredTitle = {
+    pieces: titlePieces(label, lean).map((p, i) => ({ w: width(p.text), gap: i > 0 && p.space ? space : 0, text: p.text })),
+    ellipsis: width("…"),
+  };
+  labelWidths.set(key, out);
+  return out;
+}
+
 function measureTitle(el: HTMLElement, label: string, kind: TitleKind): MeasuredTitle {
   const ctx = measureContext();
   const cs = getComputedStyle(el);

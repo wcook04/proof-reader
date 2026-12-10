@@ -62,6 +62,8 @@ ROLES = ("states", "defines", "proves", "explains", "uses", "mentions", "mirrors
 # A type is read whole: its constructors or fields are its statement.
 READ_WHOLE = ("inductive", "structure", "class", "axiom")
 PLAIN_LIMIT = 40
+# A short title on the whole proof map, under the printed name.
+SHORT_LIMIT = 24
 VERDICTS = ("same", "stronger", "weaker", "different")
 # A check is a theorem or a def it uses, written by us in papers/<slug>/checks/.
 CHECK_KEYWORDS = ("theorem", "lemma", "def")
@@ -648,6 +650,117 @@ def markdown_images(folder: Path, rendered: str) -> dict[str, str]:
     return dict(sorted(images.items()))
 
 
+def section_topic(section: str, by_section: dict[str, str]) -> str | None:
+    """The topic listing this section, or else its nearest enclosing section ("4.3" falls to "4")."""
+    parts = section.split(".")
+    for end in range(len(parts), 0, -1):
+        topic = by_section.get(".".join(parts[:end]))
+        if topic:
+            return topic
+    return None
+
+
+def paper_topics(links: dict, passages: list[dict], declarations: list[dict]) -> dict | None:
+    """The paper's topics, grouped into families, and their colours.
+
+    `links["topics"]` lists each topic with the paper sections it covers, and `links["families"]`
+    names the families. A passage takes the topic of its section, or the one it names itself; a
+    declaration takes the topic of the first passage, in reading order, that ties it. The colours
+    are computed by tools/topic_colours.ts (Lean Exposition's palette) from the topics and how
+    often their passages share a section or a Lean name, so they are never picked by hand.
+    Sets `topic` on the passages and declarations in place.
+    """
+    topics = links.get("topics")
+    # Topics that name no sections belong to another edition's own scheme (navier-stokes keeps its
+    # phrase topics for the companion site); only section topics are coloured here.
+    if not topics or not any("sections" in topic for topic in topics):
+        return None
+    families = links.get("families", [])
+    family_ids = {f["id"] for f in families}
+    by_section: dict[str, str] = {}
+    ids = set()
+    for topic in topics:
+        if not topic.get("id") or not topic.get("name") or topic.get("family") not in family_ids:
+            raise PaperError(f"topics: {topic.get('id')} needs an id, a name and a family listed under \"families\"")
+        if topic["id"] in ids:
+            raise PaperError(f"topics: repeated id {topic['id']}")
+        ids.add(topic["id"])
+        for section in topic.get("sections", []):
+            if section in by_section:
+                raise PaperError(f"topics: section {section} is listed by {by_section[section]} and {topic['id']}")
+            by_section[section] = topic["id"]
+    for passage in passages:
+        own = passage.get("topic")
+        if own is not None and own not in ids:
+            raise PaperError(f"passage {passage['id']}: unknown topic {own}")
+        topic = own or section_topic(passage["section"], by_section)
+        if topic:
+            passage["topic"] = topic
+        else:
+            passage.pop("topic", None)
+    first = {}
+    for passage in passages:
+        for name in passage.get("lean", []):
+            if passage.get("topic"):
+                first.setdefault(name, passage["topic"])
+    for declaration in declarations:
+        if declaration["id"] in first:
+            declaration["topic"] = first[declaration["id"]]
+    unused = sorted(ids - {p["topic"] for p in passages if p.get("topic")})
+    if unused:
+        raise PaperError(f"topics: no passage falls under {', '.join(unused)}")
+    phrases = [{"topic": p["topic"], "section": p["section"], "lean": p.get("lean", [])} for p in passages if p.get("topic")]
+    request = {"topics": [{"id": t["id"], "name": t["name"], "family": t["family"]} for t in topics],
+               "families": [{"id": f["id"], "name": f["name"]} for f in families], "phrases": phrases}
+    script = Path(__file__).with_name("topic_colours.ts")
+    try:
+        done = subprocess.run(["node", str(script)], input=json.dumps(request), capture_output=True, text=True, check=True)
+    except FileNotFoundError:
+        raise PaperError("topics: computing the topic colours needs Node.js 22.6 or newer on the PATH") from None
+    except subprocess.CalledProcessError as error:
+        raise PaperError(f"topics: the colour computation failed: {error.stderr.strip()}") from None
+    computed = json.loads(done.stdout)
+    colour = {t["id"]: t for t in computed["topics"]}
+    named = {t["id"]: t for t in topics}
+    floors = computed["floors"]
+    normal = [row for row in floors if row["vision"] == "normal"]
+    return {
+        "families": [{"id": f["id"], "name": f["name"], "hue": f["hue"], "topics": f["topics"]} for f in computed["families"]],
+        "topics": sorted(({"id": t, "name": named[t]["name"], "family": colour[t]["family"], "sections": named[t].get("sections", []),
+                           "index": colour[t]["index"], "light": colour[t]["light"], "dark": colour[t]["dark"]} for t in colour),
+                         key=lambda t: t["index"]),
+        # The least CIEDE2000 distance between colours of different families and between shades of
+        # one family, and the least contrast against the page, in either theme with normal vision.
+        "floors": {"family": round(min(r["family"] for r in normal), 1),
+                   "shade": round(min((r["shade"] for r in normal if r["shade"] is not None), default=0), 1) or None,
+                   "contrast": round(min(r["contrast"] for r in normal), 2)},
+        "provenance": "Computed by tools/topic_colours.ts with Lean Exposition's palette: one hue per family, shades of it per topic.",
+    }
+
+
+PRINTED_KINDS = ("theorem", "lemma", "proposition", "corollary", "hypothesis", "definition", "conjecture", "remark", "claim")
+
+
+def printed_names(numbered: list[dict] | None, passages: list[dict]) -> dict[str, str]:
+    """For each declaration a numbered item states directly, the item's printed name ("Lemma 2.7").
+
+    A numbered result wins over an equation that the same passage also states."""
+    if not numbered:
+        return {}
+    lean = {p["id"]: p.get("lean", []) for p in passages}
+    found: dict[str, list[tuple[int, int, str]]] = {}
+    for order, item in enumerate(numbered):
+        link = item.get("lean_link")
+        if not link or link.get("relation") != "direct":
+            continue
+        if item["kind"] not in PRINTED_KINDS and item["kind"] != "equation":
+            continue
+        rank = 0 if item["kind"] in PRINTED_KINDS else 1
+        for name in lean.get(link["passage"], []):
+            found.setdefault(name, []).append((rank, order, item["label"]))
+    return {name: min(labels)[2] for name, labels in found.items()}
+
+
 def paper_argument(links: dict, passages: dict[str, dict]) -> dict | None:
     """Resolve authored uses of paper passages independently of Lean dependencies."""
     if "paper_argument" not in links:
@@ -684,6 +797,10 @@ def paper_argument(links: dict, passages: dict[str, dict]) -> dict | None:
         not isinstance(pid, str) or pid not in assumptions for pid in open_passages
     ):
         raise PaperError("paper_argument: open must list passages named by assumes edges")
+    # Short titles for the drawing's cards, as `short` gives a declaration's.
+    short = argument.get("short", {})
+    if not isinstance(short, dict) or any(pid not in endpoints for pid in short):
+        raise PaperError("paper_argument: short must map passages in the argument to short titles")
     nodes = []
     for pid, passage in passages.items():
         if pid not in endpoints:
@@ -693,6 +810,11 @@ def paper_argument(links: dict, passages: dict[str, dict]) -> dict | None:
         if not isinstance(title, str) or not title.strip() or len(title) > PLAIN_LIMIT:
             raise PaperError(f"paper_argument: passage {pid} needs a title of at most {PLAIN_LIMIT} characters")
         node = {"id": pid, "title": title}
+        brief = short.get(pid)
+        if brief is not None:
+            if not isinstance(brief, str) or not brief[:1].isupper() or len(brief) > SHORT_LIMIT:
+                raise PaperError(f"paper_argument: short title for {pid} must be capitalised and at most {SHORT_LIMIT} characters")
+            node["short"] = brief
         if pid in open_passages:
             node["status"] = "open"
         nodes.append(node)
@@ -1287,6 +1409,21 @@ def edition(slug: str) -> dict:
     # In reading order, so a page can say plainly where the ties begin and stop.
     tied_sections = list(dict.fromkeys(p["section"] for p in data["passages"]))
     check_titles = config.get("checks", {}).get("titles", {})
+    topics = paper_topics(links, data["passages"], declarations)
+    # A numbered result's short title on the whole proof map, beside its printed name ("Lemma 2.7").
+    short = links.get("short", {})
+    for name, title in short.items():
+        if name not in keep:
+            raise PaperError(f"short: {name} is not a declaration of this edition")
+        if not title or len(title) > SHORT_LIMIT or not title[0].isupper():
+            raise PaperError(f"short: the title of {name} must start with a capital and be at most {SHORT_LIMIT} characters")
+    for declaration in declarations:
+        if declaration["id"] in short:
+            declaration["short"] = short[declaration["id"]]
+    for name, label in printed_names(data["numbered_index"], data["passages"]).items():
+        for declaration in declarations:
+            if declaration["id"] == name:
+                declaration["printed"] = label
     return {
         "schema": 1, "slug": slug,
         "source": data["source"],
@@ -1299,6 +1436,7 @@ def edition(slug: str) -> dict:
                  "files": {f"{project_root}/{m.replace('.', '/')}.lean": text for m, text in texts.items()}},
         "credit": config.get("credit", {}),
         "claims": links.get("claims", []),
+        **({"topics": topics} if topics else {}),
         "passages": [{k: v for k, v in p.items() if k != "order"} for p in data["passages"]],
         **({"paper_argument": data["paper_argument"]} if data["paper_argument"] else {}),
         **({"numbered_index": data["numbered_index"]} if data["numbered_index"] else {}),

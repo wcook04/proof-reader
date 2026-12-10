@@ -38,6 +38,92 @@
       ]
     }
   ],
+  "families": [
+    {
+      "id": "analytic",
+      "name": "An analytic criterion"
+    },
+    {
+      "id": "meshes",
+      "name": "Sparse meshes and the arithmetic bound"
+    },
+    {
+      "id": "weights",
+      "name": "Accounting and the weights"
+    },
+    {
+      "id": "field",
+      "name": "The auxiliary field"
+    }
+  ],
+  "topics": [
+    {
+      "id": "prime-sum",
+      "name": "The smoothed prime sum",
+      "family": "analytic",
+      "sections": [
+        "1",
+        "2.1"
+      ]
+    },
+    {
+      "id": "tails-poles",
+      "name": "Integral tails and nearest poles",
+      "family": "analytic",
+      "sections": [
+        "2.2"
+      ]
+    },
+    {
+      "id": "window",
+      "name": "The window criterion",
+      "family": "analytic",
+      "sections": [
+        "2.3",
+        "2.4"
+      ]
+    },
+    {
+      "id": "sampling",
+      "name": "Sampling on sparse meshes",
+      "family": "meshes",
+      "sections": [
+        "2.5"
+      ]
+    },
+    {
+      "id": "arithmetic",
+      "name": "The arithmetic bound",
+      "family": "meshes",
+      "sections": [
+        "6"
+      ]
+    },
+    {
+      "id": "accounting",
+      "name": "The accounting inequality",
+      "family": "weights",
+      "sections": [
+        "3"
+      ]
+    },
+    {
+      "id": "weights",
+      "name": "Weights for one shift and the excess",
+      "family": "weights",
+      "sections": [
+        "5"
+      ]
+    },
+    {
+      "id": "field",
+      "name": "The auxiliary field and its characters",
+      "family": "field",
+      "sections": [
+        "4"
+      ]
+    }
+  ],
   "passages": [
     {
       "id": "exponential-tails",
@@ -1477,6 +1563,40 @@
     "JustRH.sampling_node_bound": "Bound the sum between mesh points",
     "JustRH.thin_eventually": "Large-argument decay for all characters"
   },
+  "short": {
+    "JustRH.arithmetic_rh": "RH from Hypothesis 6.1",
+    "JustRH.OneShiftArithmetic": "Open one-shift bound",
+    "JustRH.field_projection": "Four character sums",
+    "JustRH.one_shift": "Normalized excess",
+    "JustRH.sparse_sampling": "Sparse samples suffice",
+    "JustRH.excess_eq": "Excess as kernel sums",
+    "JustRH.sum_abs_Ker_le": "Total kernel size",
+    "JustRH.exists_samplingPsiBound": "Prime-count error",
+    "JustRH.sampling_mesh_bound": "Mesh bound on windows",
+    "JustRH.sampling_identity": "Integral identity",
+    "JustRH.window_criterion": "Window criterion",
+    "JustRH.window_criterion_of_poleInput": "Pole oscillations",
+    "JustRH.windowCoeff_le": "Taylor coefficient bound",
+    "JustRH.exponential_tail_left": "Lower integral tail",
+    "JustRH.exponential_tail_right": "Upper integral tail",
+    "JustRH.G": "Smoothed prime sum",
+    "JustRH.cosine_blocks_int": "Cosine blocks",
+    "JustRH.nearest_poles": "Nearest poles",
+    "JustRH.nearest_poles_ratio": "Pole distance ratio",
+    "JustRH.rh_criterion": "Whole-window criterion",
+    "JustRH.power_sampling": "Perfect-power samples",
+    "JustRH.mainTerm": "Logarithmic main term",
+    "JustRH.accounting": "Seven inequalities",
+    "JustRH.aux_field": "Galois group",
+    "JustRH.InPhi": "CM type",
+    "JustRH.pT": "Sign flip and shift",
+    "JustRH.field_window": "One prime pair",
+    "JustRH.FieldWindowAt": "Fixed prime pair",
+    "JustRH.weight_count_at": "Near-even weights",
+    "JustRH.WeightCount": "Shifted-set counts",
+    "JustRH.WeightRanges": "Weight and node ranges",
+    "JustRH.MeshPoint": "Mesh-point conditions"
+  },
   "notes": {
     "JustRH.exponential_tail_left": {
       "text": "The printed lemma contains two bounds. Lean separates the integral below the cutoff from the integral above it.",
@@ -2002,6 +2122,42 @@
     "open": [
       "arithmetic-input"
     ],
+    "short": {
+      "exponential-tails": "Lower integral tail",
+      "cosine-blocks": "Cosine blocks",
+      "nearest-poles": "Nearest poles",
+      "window-criterion": "Window criterion",
+      "sparse-sampling": "Sparse samples suffice",
+      "half-integer-formula": "Half-integer formula",
+      "unit-interval-count": "Zeros per unit height",
+      "sampling-identity": "Integral identity",
+      "uniform-mesh-propagation": "Mesh bound on windows",
+      "power-sampling": "Perfect-power samples",
+      "accounting-main-term": "Logarithmic main term",
+      "accounting": "Seven inequalities",
+      "four-character-projection": "Four character sums",
+      "same-pair": "One prime pair",
+      "prime-stage-one": "Choose the prime q",
+      "prime-stage-two": "Then choose d",
+      "large-argument-decay": "Large-argument decay",
+      "count-condition": "Shifted-set counts",
+      "one-shift": "Normalized excess",
+      "node-weight-ranges": "Weight and node ranges",
+      "kernel-variation": "Total kernel size",
+      "excess-identity": "Excess as kernel sums",
+      "thin-places": "Drop thin places",
+      "thick-places": "Keep thick places",
+      "replace-count-ratios": "Count ratios to one",
+      "arithmetic-input": "Open one-shift bound",
+      "matching-window-estimates": "Fixed prime pair",
+      "excess-inequality": "Mesh-point conditions",
+      "arithmetic-rh": "RH from Hypothesis 6.1",
+      "normalize-budget": "Split the error budget",
+      "assemble-node-bound": "Mesh-point bound",
+      "exclude-zeros": "Zeros off the line",
+      "reflect-zeros": "Reflection gives RH",
+      "power-route-remains-open": "Open at perfect powers"
+    },
     "edges": [
       {
         "from": "arithmetic-rh",

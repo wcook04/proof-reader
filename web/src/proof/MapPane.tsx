@@ -9,14 +9,22 @@ import { ArgumentTree, type Insets, type MapViewHandle } from "../map/ArgumentTr
 import type { MapScene } from "../map/canvas/scene";
 import { reach } from "../map/treeModel";
 import type { ArgGraph } from "../model/graph";
+import { paperResultsGraph } from "../model/fromEdition";
+import { toneVar, topicsOf } from "../app/topics";
 import { FocusGraph, type FGCard } from "./FocusGraph";
 import { focusData } from "./focusCards";
 import "./graph-pane.css";
 
+/** The most of the pane the dock above the map of results takes, and the least (ProofPage's MIN_LEAN_HEIGHT). */
+const DOCK_SHARE = 0.27;
+const DOCK_MIN = 144;
 const INSETS: Insets = { top: 42, right: 12, bottom: 44, left: 12 };
 /** Narrow tiles, so that at the 11px floor the proof fits half a laptop's window. */
 const TILE_W = 134;
 const TILE_H = 64;
+/** The trial tile a fitted map of the paper's results starts from (Lean Exposition's PANE_TILE_W and _H). */
+const RESULT_TILE_W = 164;
+const RESULT_TILE_H = 76;
 /** On a screen narrower than this the drawing folds to one line. */
 const FOLD_BELOW = 600;
 
@@ -73,6 +81,21 @@ interface Props {
 
 export const MapPane = memo(function MapPane({ ref, edition, graph, subjects, autoOverview, pointed, held, position, label, onSubject, onHover, availableHeight, onFitHeight }: Props) {
   const data = useMemo(() => focusData(edition), [edition]);
+  // An edition with topics and printed result names draws its whole map as Lean Exposition does:
+  // the paper's numbered results, coloured by topic, each with its printed name over a plain title.
+  const results = useMemo(() => (edition.topics ? paperResultsGraph(edition) : null), [edition]);
+  const topics = useMemo(() => topicsOf(edition), [edition]);
+  const declById = useMemo(() => new Map(edition.declarations.map((d) => [d.id, d])), [edition]);
+  const toneOf = useCallback((id: string) => toneVar(topics?.ofDecl(id)), [topics]);
+  const topicOf = useCallback((id: string) => topics?.ofDecl(id)?.name, [topics]);
+  const kickerOf = useCallback((id: string) => {
+    const d = declById.get(id);
+    const printed = d?.printed;
+    // A title that already begins with its printed name needs no second one.
+    return printed && !(d.short ?? d.plain).toLowerCase().startsWith(printed.toLowerCase()) ? printed : undefined;
+  }, [declById]);
+  /** The plain title, for a card's hover title beside its short one. */
+  const detailOf = useCallback((id: string) => declById.get(id)?.plain, [declById]);
   const [wholeRequested, setWhole] = useState(false);
   const tree = useRef<MapViewHandle>(null);
   const [narrow, setNarrow] = useState(false);
@@ -142,11 +165,58 @@ export const MapPane = memo(function MapPane({ ref, edition, graph, subjects, au
   const folded = narrow && !unfolded;
   const switchHeight = narrow ? 34 : 0;
   const reportFitHeight = useCallback((height: number) => onFitHeight(height + switchHeight), [onFitHeight, switchHeight]);
+  // A fitted map fills whatever room it has, so it asks for all the room the dock above it can
+  // spare (as Lean Exposition's whole proof map fills its pane), not for the height of a drawing
+  // fitted to the width. The dock keeps its least height and scrolls.
+  const fillsRoom = whole && !!results && !folded;
+  // The dock above keeps whole lines: its height ends at the last line of its text that fits under
+  // DOCK_SHARE of the pane (at least the dock's least height), so no sentence is cut by the divider.
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const panes = section.current?.closest<HTMLElement>(".proof__panes");
+    const lean = panes?.querySelector<HTMLElement>(".proof__lean");
+    if (!fillsRoom || !panes || !lean) return;
+    let frame = 0;
+    let last = -1;
+    const measure = () => {
+      frame = 0;
+      const body = lean.querySelector<HTMLElement>(".leaf__body");
+      const divider = panes.querySelector<HTMLElement>(".proof__handle");
+      if (!body) return;
+      const chrome = lean.clientHeight - body.clientHeight + (divider?.offsetHeight ?? 0);
+      const top = body.getBoundingClientRect().top - body.scrollTop;
+      const cap = Math.max(DOCK_MIN, panes.clientHeight * DOCK_SHARE) - chrome;
+      // Every line box of the dock's text, as distances from the top of its content.
+      const range = document.createRange();
+      range.selectNodeContents(body);
+      const bottoms = [...range.getClientRects()].map((r) => r.bottom - top).filter((b) => b > 0).sort((a, b) => a - b);
+      const fits = bottoms.filter((b) => b <= cap);
+      const whole = Math.ceil((fits.length ? fits[fits.length - 1] : Math.min(cap, bottoms[0] ?? cap)) + 6);
+      const graph = panes.clientHeight - chrome - whole;
+      if (graph !== last) {
+        last = graph;
+        reportFitHeight(Math.max(1, graph));
+      }
+    };
+    const soon = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    const sizes = new ResizeObserver(soon);
+    sizes.observe(panes);
+    const content = new MutationObserver(soon);
+    content.observe(lean, { childList: true, subtree: true, characterData: true });
+    measure();
+    return () => {
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      content.disconnect();
+    };
+  }, [fillsRoom, reportFitHeight]);
   const first = shown[0] ? data.card(shown[0]) : undefined;
   const subjectWords = first ? (shown.length > 1 ? `${first.title} and ${shown.length - 1} more stated here` : first.title) : "Nothing is drawn here";
 
   return (
-    <section className="graph" data-folded={folded || undefined} data-narrow={narrow || undefined} data-whole={whole || undefined} aria-label="Graph of the Lean proof">
+    <section ref={section} className="graph" data-folded={folded || undefined} data-narrow={narrow || undefined} data-whole={whole || undefined} aria-label="Graph of the Lean proof">
       {folded ? (
         <p className="graph__strip">
           <span className="graph__strip-subject">{subjectWords}</span>
@@ -154,7 +224,31 @@ export const MapPane = memo(function MapPane({ ref, edition, graph, subjects, au
           <button type="button" onClick={() => setUnfolded(true)}>Show the graph</button>
         </p>
       ) : whole ? (
-        <div className="graph__canvas">
+        <div className="graph__canvas" data-results={results ? "" : undefined}>
+          {results ? (
+            <ArgumentTree
+              ref={tree}
+              graph={results}
+              goal={goal}
+              insets={INSETS}
+              persist={false}
+              mode="overview"
+              fill
+              plainTiles
+              toneOf={toneOf}
+              topicOf={topicOf}
+              kickerOf={kickerOf}
+              detailOf={detailOf}
+              tileWidth={RESULT_TILE_W}
+              tileHeight={RESULT_TILE_H}
+              oneCardEach
+              litIds={fallback ? null : litIds}
+              previewIds={pointed}
+              onSelect={chooseOnMap}
+              onTrace={noTrace}
+              onHover={onHover}
+            />
+          ) : (
           <ArgumentTree
             ref={tree}
             graph={graph}
@@ -174,6 +268,14 @@ export const MapPane = memo(function MapPane({ ref, edition, graph, subjects, au
             onHover={onHover}
             onFitHeight={reportFitHeight}
           />
+          )}
+          {results && (
+            <p className="graph__legend">
+              <span><i className="graph__swatch" aria-hidden="true" />used in a proof</span>
+              <span><i className="graph__swatch graph__swatch--statement" aria-hidden="true" />used in a statement</span>
+              <span>Uses read from the Lean source, directly or through unnumbered lemmas.</span>
+            </p>
+          )}
           <div className="graph__map-tools" role="group" aria-label="Whole proof map controls">
             <button type="button" onClick={() => tree.current?.zoomBy(0.8)} aria-label="Zoom out">−</button>
             <button type="button" onClick={() => tree.current?.zoomBy(1.25)} aria-label="Zoom in">+</button>

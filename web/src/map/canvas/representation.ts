@@ -55,6 +55,9 @@ export const TILE: TileBox = { padTop: 10, padBottom: 7, padX: 8, border: 1 };
 
 /** The dense tile's box: thin at top and foot, with the source square in the left padding. */
 export const DENSE_TILE: TileBox = { padTop: 4, padBottom: 4, padX: 6, border: 1 };
+/** The topic bar down a coloured tile's left edge (tree.css --topic-rail); its words start after it.
+ * Proof Reader: this and the sizes below are from Lean Exposition's copy (site/src/map/canvas/representation.ts at f0c349a9). */
+export const DENSE_RAIL = 5;
 
 
 export type TitleKind = "card" | "lean" | "root";
@@ -81,6 +84,27 @@ function steps(hi: number, lo: number): number[] {
   for (let s = hi; s >= lo - 1e-9; s -= 0.5) out.push(s);
   return out;
 }
+
+/** Title sizes in the overview's dense tiles. Every tile of one map takes the same size: the
+ * largest at which every title fits whole, from 14px down to 10px on screen. */
+export const DENSE_TITLE_SIZES: Record<TitleKind, { sizes: number[]; lineH: number }> = {
+  card: { sizes: steps(14, 10), lineH: 1.2 },
+  lean: { sizes: steps(13, 10), lineH: 1.2 },
+  root: { sizes: steps(22, 12), lineH: 1.2 },
+};
+
+/** The small line above a tile's title that names the result ("Lemma 1.3"), on screen. */
+export const KICKER_PX = 10.5;
+export const KICKER_LINE = KICKER_PX * 1.2 + 1;
+/** Kickers are shown only while titles can stay at least this large beside them. */
+export const KICKER_MIN_TITLE = 11.5;
+
+/**
+ * Below this size on screen no tile of an overview can show words that read, so every tile
+ * becomes a chip of its topic's colour (the whole map at once, never some tiles and not others).
+ */
+export const CHIP_W = 52;
+export const CHIP_H = 20;
 
 /** Room for title lines: the tile's height on screen less its padding, border, any reserved line and (on the plate) the "MAIN RESULT" line. */
 function roomOf(h: number, k: number, kind: TitleKind, box: TileBox = TILE, reserve = 0): number {
@@ -218,8 +242,8 @@ export interface TitleFit {
  * word, so a tile never stands empty. `reserve` is room kept for a line under
  * the title, in screen pixels.
  */
-export function fitTitle(t: MeasuredTitle, w: number, h: number, k: number, kind: TitleKind, box: TileBox = TILE, reserve = 0): TitleFit {
-  const { sizes, lineH } = TITLE_SIZES[kind];
+export function fitTitle(t: MeasuredTitle, w: number, h: number, k: number, kind: TitleKind, box: TileBox = TILE, reserve = 0, table = TITLE_SIZES): TitleFit {
+  const { sizes, lineH } = table[kind];
   const width = widthOf(w, k, kind, box);
   const room = roomOf(h, k, kind, box, reserve);
   if (kind === "root") {
