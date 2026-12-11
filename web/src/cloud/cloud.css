@@ -62,8 +62,8 @@
   opacity: 0; pointer-events: none;
   transition: opacity 160ms var(--ease-out, ease-out);
   cursor: pointer;
-  /* A halo of ground keeps a name legible over points without a box. */
-  text-shadow: 0 0 2px var(--cl-ground), 0 0 3px var(--cl-ground), 0 0 6px var(--cl-ground), 0 0 10px var(--cl-ground);
+  /* A halo of whatever the name sits on keeps it legible over points without a box. */
+  text-shadow: 0 0 1px var(--halo, var(--cl-ground)), 0 0 2px var(--halo, var(--cl-ground)), 0 0 4px var(--halo, var(--cl-ground)), 0 0 7px var(--halo, var(--cl-ground));
   will-change: transform;
 }
 .cl-label.is-on { opacity: 1; pointer-events: auto; }
@@ -71,32 +71,54 @@
 .cl-label:not(.is-on) { transition: none; }
 .cl-label--region { align-items: center; text-align: center; }
 .cl-label__t, .cl-label__s { display: block; }
+.cl-word { white-space: nowrap; }
 .cl-label__s { color: var(--cl-muted); font-family: var(--font-sans, sans-serif); font-weight: 400; }
 .cl-label:hover .cl-label__t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .cl-label.is-on.is-faint { opacity: 0.5; }
 .cl-label.is-on.is-dim { opacity: 0.35; }
 
-.cl-tier-a .cl-label__t { font: 500 25px/29px var(--font-serif, serif); letter-spacing: -0.01em; color: color-mix(in oklab, var(--tone, var(--cl-ink)) 55%, var(--cl-ink)); }
+.cl-label__t { font-size: calc(var(--fs) * var(--s, 1)); line-height: calc(var(--lh) * var(--s, 1)); }
+/* Kept in step with faces() in labels.ts: the title is set at --fs × --s, where --s is the fit. */
+.cl-tier-a { --fs: 26px; --lh: 30px; }
+.cl-tier-a .cl-label__t { font-family: var(--font-serif, serif); font-weight: 500; letter-spacing: -0.01em; color: color-mix(in oklab, var(--tone, var(--cl-ink)) 45%, var(--cl-ink)); }
 .cl-tier-a .cl-label__s { font-size: 13px; line-height: 17px; }
-.cl-tier-b .cl-label__t { font: 500 19px/23px var(--font-serif, serif); color: color-mix(in oklab, var(--tone, var(--cl-ink)) 55%, var(--cl-ink)); }
+.cl-tier-b { --fs: 20px; --lh: 24px; }
+.cl-tier-b .cl-label__t { font-family: var(--font-serif, serif); font-weight: 500; color: color-mix(in oklab, var(--tone, var(--cl-ink)) 45%, var(--cl-ink)); }
 .cl-tier-b .cl-label__s { font-size: 12.5px; line-height: 16px; }
-.cl-tier-c .cl-label__t { font: 600 14px/18px var(--font-sans, sans-serif); color: color-mix(in oklab, var(--tone, var(--cl-ink)) 40%, var(--cl-ink)); }
+.cl-tier-c { --fs: 16px; --lh: 19px; }
+.cl-tier-c .cl-label__t { font-family: var(--font-serif, serif); font-weight: 500; color: color-mix(in oklab, var(--tone, var(--cl-ink)) 35%, var(--cl-ink)); }
 .cl-tier-c .cl-label__s { font-size: 12px; line-height: 15px; }
-.cl-tier-q .cl-label__t { font: italic 400 16px/20px var(--font-serif, serif); color: var(--cl-muted); }
+.cl-tier-q { --fs: 16px; --lh: 20px; }
+.cl-tier-q .cl-label__t { font-family: var(--font-serif, serif); font-style: italic; color: var(--cl-muted); }
 .cl-label.is-on.cl-tier-q { opacity: 0.85; cursor: default; }
 .cl-tier-q:hover .cl-label__t { text-decoration: none; }
+/* A part of a part: small, quiet, in the part's own colour. */
+.cl-tier-g { --fs: 13px; --lh: 16px; }
+.cl-tier-g .cl-label__t { font-family: var(--font-sans, sans-serif); font-weight: 500; letter-spacing: 0.01em; color: color-mix(in oklab, var(--tone, var(--cl-muted)) 40%, var(--cl-muted)); }
+/* A cloud beside the focus: named quietly, in italic. */
+.cl-tier-x { --fs: 15px; --lh: 18px; }
+.cl-tier-x .cl-label__t { font-family: var(--font-serif, serif); font-style: italic; color: var(--cl-faint); }
+.cl-label.is-on.cl-tier-x.is-faint { opacity: 0.4; }
 /* The sub-cloud under the pointer or the arrow keys: its name in full ink, underlined. */
 .cl-label.is-hot .cl-label__t { color: var(--cl-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.cl-tier-r .cl-label__t { font: 500 15px/18px var(--font-serif, serif); }
+.cl-tier-r { --fs: 15px; --lh: 18px; }
+.cl-tier-r .cl-label__t { font-family: var(--font-serif, serif); font-weight: 500; }
 .cl-tier-r .cl-label__s { font-size: 12.5px; line-height: 16px; }
 .cl-tier-r.is-open .cl-label__t, .cl-tier-r.is-open .cl-label__s { color: var(--cl-open); }
-.cl-tier-p .cl-label__t { font: 400 13px/16px var(--font-sans, sans-serif); }
-.cl-tier-m .cl-label__t { font: 400 11.5px/15px var(--font-mono, monospace); color: var(--cl-muted); white-space: nowrap; }
+.cl-tier-p { --fs: 13px; --lh: 16px; }
+.cl-tier-p .cl-label__t { font-family: var(--font-sans, sans-serif); }
+.cl-tier-m { --fs: 12px; --lh: 15px; }
+.cl-tier-m .cl-label__t { font-family: var(--font-mono, monospace); color: color-mix(in oklab, var(--cl-muted) 70%, var(--cl-ink)); white-space: nowrap; }
+/* Uses leading out of view: a small count at the end of a stub. */
+.cl-tier-s { --fs: 12.5px; --lh: 16px; }
+.cl-tier-s .cl-label__t { font-family: var(--font-sans, sans-serif); font-weight: 500; color: var(--cl-muted); }
+.cl-label--stub:hover .cl-label__t { color: var(--cl-ink); }
 @media (max-width: 699px) {
-  .cl-tier-a .cl-label__t { font-size: 22px; line-height: 25px; }
-  .cl-tier-b .cl-label__t { font-size: 16px; line-height: 20px; }
-  .cl-tier-c .cl-label__t { font-size: 12px; line-height: 15px; }
-  .cl-tier-q .cl-label__t { font-size: 14px; line-height: 17px; }
+  .cl-tier-a { --fs: 22px; --lh: 26px; }
+  .cl-tier-b { --fs: 17px; --lh: 21px; }
+  .cl-tier-c { --fs: 14px; --lh: 16px; }
+  .cl-tier-q { --fs: 14px; --lh: 17px; }
+  .cl-tier-x { --fs: 13px; --lh: 15px; }
 }
 
 .cl-tip {
@@ -171,12 +193,15 @@
 
 .cloud__key {
   left: 16px; bottom: 16px; width: max-content; max-width: calc(100% - 260px);
-  padding: 10px 12px; border-radius: 10px;
-  background: color-mix(in oklab, var(--cl-ground) 88%, transparent);
+  padding: 4px 4px 4px 12px; border-radius: 9px;
+  background: color-mix(in oklab, var(--cl-plate) 82%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--cl-plate-rule) 70%, transparent);
   font-size: 13px; line-height: 18px; color: var(--cl-muted);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
+.cloud__key-row { display: flex; align-items: center; gap: 14px; }
 .cloud__marks, .cloud__families { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
-.cloud__families { margin-top: 6px; }
+.cloud__families { margin: 4px 0 10px; }
 .cloud__marks li, .cloud__families li { display: inline-flex; align-items: center; gap: 6px; }
 .cloud__marks b { font-weight: 600; color: var(--cl-ink); font-variant-numeric: tabular-nums; }
 .cloud__families i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
@@ -186,10 +211,12 @@
 .mk--archive { width: 9px; height: 9px; background: none; box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--cl-shared) 85%, var(--cl-ground)); }
 .mk--gem { width: 5px; height: 5px; margin: 0 2px; background: color-mix(in oklab, var(--cl-shared) 34%, var(--cl-ground)); }
 .mk--open { width: 10px; height: 10px; background: none; border: 1.5px dashed var(--cl-open); }
-.cloud__about-toggle { min-height: 28px; margin-top: 8px; padding: 0 9px; font-size: 13px; }
+.cloud__about-toggle { min-height: 28px; padding: 0 10px; font-size: 13px; border-color: transparent; background: none; text-decoration: underline; text-decoration-color: var(--cl-rule); text-underline-offset: 3px; }
 .cloud__about-narrow { display: none; }
 @media (max-width: 699px) { .cloud__about-narrow { display: inline; } }
-.cloud__about { max-width: 62ch; margin-top: 8px; }
+.cloud__key.is-open { padding: 10px 10px 8px 14px; background: var(--cl-plate); box-shadow: 0 0 0 1px var(--cl-plate-rule), var(--cl-shadow); }
+.cloud__key.is-open .cloud__key-row { flex-direction: row; }
+.cloud__about { max-width: 66ch; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--cl-rule); }
 .cloud__about p { margin: 0 0 6px; }
 
 .cloud__zoom { right: 16px; bottom: 16px; display: flex; gap: 6px; }
@@ -250,7 +277,7 @@
   .cloud__search kbd { display: none; }
   .cloud__hits { position: absolute; bottom: 44px; left: 0; right: 0; }
   .cloud__key { left: 10px; bottom: 10px; max-width: calc(100% - 150px); padding: 6px 8px; font-size: 12px; }
-  .cloud__key:not(.is-open) .cloud__marks, .cloud__key:not(.is-open) .cloud__families { display: none; }
+  .cloud__key:not(.is-open) .cloud__marks { display: none; }
   .cloud__key:not(.is-open) { padding: 0; background: none; }
   .cloud__key:not(.is-open) .cloud__about-toggle { margin-top: 0; min-height: 36px; }
   .cloud__about-wide { display: none; }

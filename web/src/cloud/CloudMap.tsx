@@ -73,6 +73,33 @@ function reducedMotion(): boolean {
 
 interface Size { width: number; height: number }
 
+/** Uses of a lit declaration that lead out of view, gathered by the cloud they sit in. */
+interface Stub { region: number; from: number; uses: number; users: number; x: number; y: number; side: "left" | "right" | "above" | "below"; text: string }
+
+/** Signed distance from a screen point into a convex polygon (positive inside). */
+function signedIn(p: Float64Array, x: number, y: number, sign: number): number {
+  const m = p.length / 2;
+  let best = Infinity;
+  for (let a = 0; a < m; a++) {
+    const b = (a + 1) % m;
+    const ax = p[2 * a], ay = p[2 * a + 1], ex = p[2 * b] - ax, ey = p[2 * b + 1] - ay;
+    const len = Math.hypot(ex, ey);
+    if (len < 1e-6) continue;
+    best = Math.min(best, (sign * (ex * (y - ay) - ey * (x - ax))) / len);
+  }
+  return best;
+}
+
+function orient(p: Float64Array): number {
+  let s = 0;
+  const m = p.length / 2;
+  for (let a = 0; a < m; a++) {
+    const b = (a + 1) % m;
+    s += p[2 * a] * p[2 * b + 1] - p[2 * b] * p[2 * a + 1];
+  }
+  return s >= 0 ? 1 : -1;
+}
+
 /** The whole proof as a cloud you can go into. Fills its parent box. */
 export function CloudMap(props: CloudMapProps): JSX.Element {
   const { slug, theme, focus } = props;
@@ -100,6 +127,8 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
   callbacks.current = props;
   const themeRef = useRef(theme);
   themeRef.current = theme;
+  const stubsRef = useRef<Stub[]>([]);
+  const shadeRef = useRef<{ scene: Scene | null; level: number; map: Map<number, number> }>({ scene: null, level: -1, map: new Map() });
   const sceneRef = useRef<Scene | null>(null);
   sceneRef.current = scene;
 
@@ -186,8 +215,11 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       return { x0: b.x0 - 10, y0: b.y0 - 10, x1: b.x1 + 10, y1: b.y1 + 10 };
     }
     const b = sc.data.regions[i].box;
-    const pad = Math.max(2 * sc.spacing, (b[2] - b[0]) * 0.035);
-    const half = 9 * sc.spacing;
+    // A cloud with no parts fills the screen: its declarations are named, so they need the room.
+    const leaf = sc.kids[i].length === 0;
+    const pad = leaf ? 0.9 * sc.spacing : Math.max(2 * sc.spacing, (b[2] - b[0]) * 0.035);
+    // A leaf of a few declarations keeps its neighbours in view, named, so it is not lost in space.
+    const half = (leaf ? (sc.data.regions[i].n <= 8 ? 7 : 4) : 9) * sc.spacing;
     const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
     const hx = Math.max(half, (b[2] - b[0]) / 2 + pad), hy = Math.max(half * 0.7, (b[3] - b[1]) / 2 + pad);
     return { x0: cx - hx, y0: cy - hy, x1: cx + hx, y1: cy + hy };
@@ -395,7 +427,6 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     const x0 = t.invertX(-40), x1 = t.invertX(width + 40), y0 = t.invertY(-40), y1 = t.invertY(height + 40);
     const styles = sc.styles[theme];
     const styleOf = sc.styleOf[theme];
-    const greys = sc.grey[theme];
     ctx.setTransform(dpr * t.k, 0, 0, dpr * t.k, dpr * t.x, dpr * t.y);
     const k = t.k;
 
@@ -415,10 +446,10 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
         ctx.closePath();
       }
     };
-    /** A cloud: its pieces with a round border `pad` pixels wide, and an outline `edgeW` wide round
-     *  the outside of their union (the border in the fill colour covers the inner edges). */
-    const cloud = (r: number, pad: number, fill: string, edge?: string, edgeW = 0, outline = false) => {
-      const pieces = outline ? sc.shapes[r] : sc.hullOf[r];
+    /** A cloud: its convex outline with a round border `pad` pixels wide, flat `fill`, and an edge
+     *  `edgeW` pixels wide round the outside. */
+    const cloud = (r: number, pad: number, fill: string, edge?: string, edgeW = 0) => {
+      const pieces = sc.hullOf[r];
       if (!pieces.length || !visible(r)) return;
       trace(pieces);
       if (edge && edgeW > 0) {
@@ -434,52 +465,68 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     };
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-    // Around the focus, for bearings: greyed, the one under the pointer a shade darker.
+    // Around the focus, for bearings: flat slices of the ground edged by a hairline, the one under
+    // the pointer a shade darker with a heavier edge (the atlas universe map's regions).
     for (const r of contextClouds(sc, L)) {
       const pr = paints[r];
-      cloud(r, padPx("context"), r === hot ? pr.greyHot : pr.grey, r === hot ? pr.greyEdge : undefined, r === hot ? 1 : 0);
+      const on = r === hot;
+      cloud(r, padPx("context"), on ? pr.greyHot : pr.grey, on ? pr.greyEdge : pr.greyLine, on ? 1.4 : 0.75);
     }
-    // The focused cloud, crisp.
-    if (L > 0) cloud(L, padPx("focus"), paints[L].focus, paints[L].edge, 1.25, true);
-    // Its sub-clouds, and theirs a step deeper in tone once they have room.
+    // The focused cloud: one quiet field, its whole convex outline edged crisply.
+    if (L > 0) cloud(L, padPx("focus"), paints[L].focus, paints[L].edge, 1.25);
+    // Its parts: each a flat tint of its topic colour, neighbours in different tints, edged by a
+    // hairline; their own parts drawn as hairlines inside them.
     const kids = sc.kids[L];
+    const shadeOf = shades(sc, L);
+    const partFill = new Map<number, string>();
     for (const c of kids) {
       const pc = paints[c];
       const on = c === hot;
-      cloud(c, padPx("child"), on ? pc.hot : pc.soft, on ? pc.edge : undefined, on ? 1.6 : 0);
+      const fill = on ? pc.hot : pc.shade[shadeOf.get(c) ?? 0];
+      partFill.set(c, fill);
+      cloud(c, padPx("child"), fill, on ? pc.edge : pc.line, on ? 1.8 : 0.9);
+    }
+    for (const c of kids) {
       for (const g of sc.kids[c]) {
         const b = sc.data.regions[g].box;
         if (Math.max(b[2] - b[0], b[3] - b[1]) * k < 46) continue;
-        cloud(g, padPx("inner"), paints[g].inner);
+        cloud(g, padPx("inner"), partFill.get(c)!, paints[g].inner, 0.8);
       }
     }
 
     // ---- declarations
-    const drawMarks = (pass: "dim" | "lit" | "all", outside: boolean) => {
+    // Inside the focus, the points of its parts are a light texture until the camera is close, so
+    // the names lead; the focused cloud's own points (all of them, at a leaf) are drawn whole.
+    const spacingPx = sc.spacing * k;
+    const texture = Math.max(0.2, Math.min(0.5, (spacingPx - 3) / 30));
+    const drawMarks = (pass: "dim" | "lit" | "all", alpha: number) => {
       const ring = radius[ARCHIVE] >= 3.4;
       // Batch by style: one path per colour.
       const buckets = new Map<number, number[]>();
       for (let i = 0; i < sc.n; i++) {
         if (sc.isResult[i]) continue;
-        if (pass !== "lit" && (mask ? !mask[i] !== outside : outside)) continue;
+        if (mask && !mask[i]) continue;
         if (pass === "dim" && lit![i]) continue;
         if (pass === "lit" && !lit![i]) continue;
         if (x[i] < x0 || x[i] > x1 || y[i] < y0 || y[i] > y1) continue;
-        const s = (outside && pass !== "lit" ? 0x3fff : styleOf[i]) * 4 + cls[i];
+        const open = pass === "lit" || sc.leafOf[i] === L ? 1 : 0;
+        const s = (styleOf[i] * 4 + cls[i]) * 2 + open;
         let b = buckets.get(s);
         if (!b) buckets.set(s, (b = []));
         b.push(i);
       }
       for (const [s, list] of buckets) {
-        const c = s & 3;
-        const st = s >> 2 === 0x3fff ? greys[c] : styles[s >> 2];
-        const r = radius[c] / k;
+        const open = s & 1;
+        const c = (s >> 1) & 3;
+        const st = styles[s >> 3];
+        const r = (radius[c] * (open ? 1 : 0.85)) / k;
+        ctx.globalAlpha = alpha * (open ? 1 : texture);
         ctx.beginPath();
         for (const i of list) {
           ctx.moveTo(x[i] + r, y[i]);
           ctx.arc(x[i], y[i], r, 0, Math.PI * 2);
         }
-        if (c === ARCHIVE && ring && st.ring) {
+        if (c === ARCHIVE && ring && st.ring && open) {
           ctx.fillStyle = th.ground;
           ctx.fill();
           ctx.lineWidth = Math.max(1 / k, r * 0.32);
@@ -490,20 +537,13 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
           ctx.fill();
         }
       }
+      ctx.globalAlpha = 1;
     };
-    // Outside the focus: grey and faint.
-    if (mask) {
-      ctx.globalAlpha = theme === "dark" ? 0.5 : 0.55;
-      drawMarks("all", true);
-      ctx.globalAlpha = 1;
-    }
-    if (lit) {
-      ctx.globalAlpha = theme === "dark" ? 0.2 : 0.22;
-      drawMarks("dim", false);
-      ctx.globalAlpha = 1;
-    } else drawMarks("all", false);
+    if (lit) drawMarks("dim", theme === "dark" ? 0.3 : 0.32);
+    else drawMarks("all", 1);
 
-    // Uses and users of the lit declaration, as thin curves.
+    // Uses and users of the lit declaration: thin curves to those in view inside the focused cloud;
+    // the rest are gathered by the cloud they sit in, as a short stub toward it with a count.
     const curve = (a: number, b: number, bend: number) => {
       const mx = (x[a] + x[b]) / 2, my = (y[a] + y[b]) / 2;
       const dx = x[b] - x[a], dy = y[b] - y[a];
@@ -511,6 +551,7 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       ctx.quadraticCurveTo(mx - dy * bend, my + dx * bend, x[b], y[b]);
     };
     ctx.lineCap = "butt";
+    stubsRef.current = [];
     if (chain) {
       ctx.beginPath();
       for (let s = 1; s < chain.length; s++) curve(chain[s - 1], chain[s], 0.12);
@@ -520,27 +561,43 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       ctx.stroke();
       ctx.globalAlpha = 1;
     } else if (focusNode >= 0) {
+      const sx0 = t.invertX(8), sx1 = t.invertX(width - 8), sy0 = t.invertY(8), sy1 = t.invertY(height - 8);
+      const near = (j: number) => (!mask || !!mask[j]) && x[j] >= sx0 && x[j] <= sx1 && y[j] >= sy0 && y[j] <= sy1;
+      const far = new Map<number, { uses: number; users: number; x: number; y: number }>();
+      const away = (j: number, use: boolean) => {
+        const g = awayCloud(sc, L, j);
+        let e = far.get(g);
+        if (!e) far.set(g, (e = { uses: 0, users: 0, x: 0, y: 0 }));
+        if (use) e.uses++;
+        else e.users++;
+        e.x += x[j];
+        e.y += y[j];
+      };
       ctx.lineWidth = 1.1 / k;
+      ctx.globalAlpha = 0.6;
       ctx.beginPath();
-      for (const j of sc.out[focusNode]) curve(focusNode, j, 0.14);
+      for (const j of sc.out[focusNode]) if (near(j)) curve(focusNode, j, 0.14); else away(j, true);
       ctx.strokeStyle = th.uses;
-      ctx.globalAlpha = 0.55;
       ctx.stroke();
       ctx.beginPath();
-      for (const j of sc.inn[focusNode]) curve(j, focusNode, 0.14);
+      for (const j of sc.inn[focusNode]) if (near(j)) curve(j, focusNode, 0.14); else away(j, false);
       ctx.strokeStyle = th.users;
       ctx.stroke();
       ctx.globalAlpha = 1;
+      stubsRef.current = stubsFor(sc, focusNode, far);
+      // Only those in view are lit.
+      for (let j = 0; j < sc.n; j++) if (lit![j] && j !== focusNode && !near(j)) lit![j] = 0;
     }
-    if (lit) drawMarks("lit", false);
+    if (lit) drawMarks("lit", 1);
 
     // Numbered results: larger, with a ring in ink; Theorem 6.2 twice ringed.
     const main = sc.data.main, open = sc.data.open;
     for (const key of Object.keys(sc.data.nodes.result)) {
       const i = +key;
       if (x[i] < x0 || x[i] > x1 || y[i] < y0 || y[i] > y1) continue;
-      const away = !!mask && !mask[i] && !(lit && lit[i]);
-      ctx.globalAlpha = away ? 0.35 : lit && !lit[i] ? 0.3 : 1;
+      // Outside the focused cloud only its slices are drawn, for bearings.
+      if (mask && !mask[i]) continue;
+      ctx.globalAlpha = lit && !lit[i] ? 0.3 : 1;
       const r = (i === main ? resultR * 1.25 : i === open ? resultR * 1.45 : resultR) / k;
       ctx.beginPath();
       ctx.arc(x[i], y[i], r, 0, Math.PI * 2);
@@ -549,7 +606,7 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
         ctx.fill();
         ctx.setLineDash([3 / k, 2.2 / k]);
         ctx.lineWidth = 2.2 / k;
-        ctx.strokeStyle = away ? greys[AUTHOR].fill : th.open;
+        ctx.strokeStyle = th.open;
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.beginPath();
@@ -558,7 +615,7 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
         ctx.stroke();
         continue;
       }
-      ctx.fillStyle = away ? greys[AUTHOR].fill : styles[styleOf[i]].fill;
+      ctx.fillStyle = styles[styleOf[i]].fill;
       ctx.fill();
       ctx.lineWidth = 1.4 / k;
       ctx.strokeStyle = th.ground;
@@ -566,7 +623,7 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       ctx.beginPath();
       ctx.arc(x[i], y[i], r + 1.6 / k, 0, Math.PI * 2);
       ctx.lineWidth = 1.1 / k;
-      ctx.strokeStyle = away ? greys[AUTHOR].fill : th.ink;
+      ctx.strokeStyle = th.ink;
       ctx.stroke();
       if (i === main) {
         ctx.beginPath();
@@ -598,7 +655,44 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       ctx.strokeStyle = th.ink;
       ctx.stroke();
     }
-    updateLabels(sc, lit, mask, radius, resultR);
+    const marks = updateLabels(sc, lit, mask, radius, resultR, partFill);
+    // In screen pixels: the leaders of names set beside their clouds, and the stubs of uses that
+    // lead out of view, each only with its name on the map.
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = "round";
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = th.muted;
+    ctx.globalAlpha = 0.7;
+    ctx.beginPath();
+    for (const [ax, ay, bx, by] of marks.leaders) {
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    for (const s of stubsRef.current) {
+      if (!marks.stubs.has(s.region)) continue;
+      const ax = t.applyX(x[s.from]), ay = t.applyY(y[s.from]);
+      const ux = s.x - ax, uy = s.y - ay, len = Math.hypot(ux, uy) || 1;
+      const bx = ax + (ux / len) * Math.min(len, 16 + radius[cls[s.from]]), by = ay + (uy / len) * Math.min(len, 16 + radius[cls[s.from]]);
+      ctx.strokeStyle = s.uses ? th.uses : th.users;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(s.x, s.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // An arrowhead at the far end, pointing out of view.
+      const hx = ux / len, hy = uy / len, hs = 6;
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath();
+      ctx.moveTo(s.x + hx * 2, s.y + hy * 2);
+      ctx.lineTo(s.x - hx * hs - hy * hs * 0.55, s.y - hy * hs + hx * hs * 0.55);
+      ctx.lineTo(s.x - hx * hs + hy * hs * 0.55, s.y - hy * hs - hx * hs * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
 
   /** Whether a declaration is named and clickable on its own: it belongs to the focused cloud
@@ -608,9 +702,97 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     return sc.leafOf[i] === levelRef.current;
   }
 
-  function updateLabels(sc: Scene, lit: Uint8Array | null, mask: Uint8Array | null, radius: number[], resultR: number) {
+  /** A cloud's outline on screen, as one convex polygon (x, y pairs). */
+  function screenHull(sc: Scene, r: number): Float64Array {
+    const t = viewRef.current;
+    const h = sc.hullOf[r][0];
+    if (!h) return new Float64Array(0);
+    const out = new Float64Array(h.length);
+    for (let q = 0; q < h.length; q += 2) {
+      out[q] = t.applyX(h[q]);
+      out[q + 1] = t.applyY(h[q + 1]);
+    }
+    return out;
+  }
+
+  /** Three tints for the focused cloud's parts, so that no two neighbouring parts share one. */
+  function shades(sc: Scene, L: number): Map<number, number> {
+    const c = shadeRef.current;
+    if (c.scene === sc && c.level === L) return c.map;
+    const kids = sc.kids[L].slice().sort((a, b) => sc.data.regions[b].n - sc.data.regions[a].n);
+    const map = new Map<number, number>();
+    const gap = 4 * sc.spacing;
+    const near = (a: number, b: number) => {
+      const p = sc.data.regions[a].box, q = sc.data.regions[b].box;
+      return p[0] - gap < q[2] && q[0] - gap < p[2] && p[1] - gap < q[3] && q[1] - gap < p[3];
+    };
+    for (const k of kids) {
+      const used = [0, 0, 0];
+      for (const [o, s] of map) if (near(k, o)) used[s]++;
+      let best = 0;
+      for (let s = 1; s < 3; s++) if (used[s] < used[best]) best = s;
+      map.set(k, best);
+    }
+    shadeRef.current = { scene: sc, level: L, map };
+    return map;
+  }
+
+  /** The cloud on the map that holds a declaration outside the view: the sibling, at the level
+   *  where its chain leaves the trail, of the cloud the trail goes on through. */
+  function awayCloud(sc: Scene, L: number, j: number): number {
+    const trail = regionChain(sc.data, L).filter((r) => r === sc.named[r]);
+    const own = sc.chain[j].map((r) => sc.named[r]);
+    for (let q = trail.length - 1; q >= 0; q--) {
+      const at = own.indexOf(trail[q]);
+      if (at < 0) continue;
+      const next = own.slice(at + 1).find((r) => r !== trail[q] && sc.kids[trail[q]].includes(r));
+      return next ?? trail[q];
+    }
+    return 0;
+  }
+
+  /** Stubs for the uses of a declaration that lead out of view: one per cloud they sit in, the
+   *  largest first, from the declaration toward that cloud and out past the focused cloud's edge. */
+  function stubsFor(sc: Scene, from: number, far: Map<number, { uses: number; users: number; x: number; y: number }>): Stub[] {
+    const t = viewRef.current;
+    const { width, height } = sizeRef.current;
+    const ins = insets();
+    const L = levelRef.current;
+    const ax = t.applyX(sc.data.nodes.x[from]), ay = t.applyY(sc.data.nodes.y[from]);
+    const hull = L > 0 ? screenHull(sc, L) : null;
+    const sign = hull && hull.length >= 6 ? orient(hull) : 1;
+    const pad = padPx("focus");
+    const list = [...far.entries()].sort((a, b) => b[1].uses + b[1].users - (a[1].uses + a[1].users)).slice(0, 6);
+    const out: Stub[] = [];
+    for (const [region, e] of list) {
+      const n = e.uses + e.users;
+      const tx = t.applyX(e.x / n), ty = t.applyY(e.y / n);
+      let ux = tx - ax, uy = ty - ay;
+      const len = Math.hypot(ux, uy);
+      if (len < 1) continue;
+      ux /= len;
+      uy /= len;
+      // Out to the focused cloud's border and a little beyond, inside the map's frame.
+      let d = 70;
+      if (hull && hull.length >= 6) {
+        for (d = 20; d < 2000; d += 6) if (signedIn(hull, ax + ux * d, ay + uy * d, sign) < -pad - 4) break;
+        d += 22;
+      }
+      const lim = (lo: number, hi: number, u: number, p: number) => (u > 0 ? (hi - p) / u : u < 0 ? (lo - p) / u : Infinity);
+      d = Math.min(d, len, lim(ins.left + 12, width - ins.right - 12, ux, ax), lim(ins.top + 12, height - ins.bottom - 12, uy, ay));
+      if (d < 36) d = 36;
+      const label = sc.data.regions[region].label;
+      const text = e.uses && e.users ? `Uses ${fmt.format(e.uses)}, used by ${fmt.format(e.users)}, in ${label}` : e.uses ? `Uses ${fmt.format(e.uses)} in ${label}` : `Used by ${fmt.format(e.users)} in ${label}`;
+      const side = Math.abs(ux) >= Math.abs(uy) ? (ux > 0 ? "right" : "left") : uy > 0 ? "below" : "above";
+      out.push({ region, from, uses: e.uses, users: e.users, x: ax + ux * d, y: ay + uy * d, side, text });
+    }
+    return out;
+  }
+
+  function updateLabels(sc: Scene, lit: Uint8Array | null, mask: Uint8Array | null, radius: number[], resultR: number, partFill: Map<number, string>) {
     const layer = layerRef.current;
-    if (!layer) return;
+    const marks = { leaders: [] as [number, number, number, number][], stubs: new Set<number>() };
+    if (!layer) return marks;
     const { width, height } = sizeRef.current;
     const t = viewRef.current;
     const z = relZoom();
@@ -619,43 +801,78 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     const L = levelRef.current;
     const hot = hoverCloudRef.current >= 0 ? hoverCloudRef.current : kbRef.current;
     const chainNow = pathRef.current;
-    // The focused cloud's sub-clouds, each named with its size; nothing else is named as a cloud.
+    const theme = themeRef.current;
+    const paints = sc.paint[theme];
+    const ground = THEMES[theme].ground;
+    const field = L > 0 ? paints[L].focus : ground;
+    // The focused cloud's parts, each named inside itself with its second line when there is room.
     if (!chainNow) {
+      const partHulls = new Map(sc.kids[L].map((c) => [c, screenHull(sc, c)] as const));
       for (const c of sc.kids[L]) {
         const r = regions[c];
         const [bx0, by0, bx1, by1] = r.box;
         const s = Math.max(bx1 - bx0, by1 - by0) * t.k;
-        if (s < 30 && c !== hot) continue;
+        if (s < 18 && c !== hot) continue;
         const sx = t.applyX(r.at[0]), sy = t.applyY(r.at[1]);
-        if (sx < -40 || sx > width + 40 || sy < -20 || sy > height + 20) continue;
-        const tier = L === 0 ? "a" : s > 240 ? "b" : "c";
-        const sub = r.kind === "result" && r.sub ? r.sub : tier === "c" ? undefined : plural(r.n, "declaration", "declarations");
+        if (t.applyX(bx1) < 0 || t.applyX(bx0) > width || t.applyY(by1) < 0 || t.applyY(by0) > height) continue;
+        const tier = L === 0 ? "a" : s > 260 ? "b" : "c";
+        const sub = r.sub ? r.sub : tier === "c" ? undefined : plural(r.n, "declaration", "declarations");
         specs.push({
           id: `r${c}`, kind: "region", tier, text: r.label, sub, x: sx, y: sy, anchor: "centre",
           priority: PRI.region + (c === hot ? 5e6 : 0) + (tier === "a" ? 3e6 : tier === "b" ? 2e6 : 1e6) + r.n,
-          tone: r.tone, region: c, faint: !!lit, hot: c === hot,
+          tone: r.tone, region: c, faint: !!lit, hot: c === hot, halo: partFill.get(c),
+          fit: { poly: partHulls.get(c)!, grow: padPx("child"), min: tier === "a" ? 0.58 : tier === "b" ? 0.62 : 0.75, callout: true, sub: "keep",
+            avoid: sc.kids[L].filter((o) => o !== c).map((o) => partHulls.get(o)!) },
         });
       }
-      // The focused cloud's own name, quietly, along its top edge: the context the parts sit in.
+      // Their own parts, once they are large on screen: a small name inside each, the third level.
+      for (const c of L > 0 ? sc.kids[L] : []) {
+        for (const g of sc.kids[c]) {
+          const r = regions[g];
+          const b = r.box;
+          if (Math.min(b[2] - b[0], b[3] - b[1]) * t.k < 110) continue;
+          if (t.applyX(b[2]) < 0 || t.applyX(b[0]) > width || t.applyY(b[3]) < 0 || t.applyY(b[1]) > height) continue;
+          specs.push({
+            id: `g${g}`, kind: "region", tier: "g", text: r.label, x: t.applyX(r.at[0]), y: t.applyY(r.at[1]), anchor: "centre",
+            priority: 1e3 + r.n, tone: r.tone, region: g, faint: !!lit, hot: g === hot, halo: partFill.get(c),
+            fit: { poly: screenHull(sc, g), grow: padPx("inner"), min: 0.9, callout: false, sub: "drop" },
+          });
+        }
+      }
       if (L > 0) {
+        // The focused cloud's own name, quietly, along its top edge: the context the parts sit in.
         const r = regions[L];
         const sx = t.applyX((r.box[0] + r.box[2]) / 2), sy = t.applyY(r.box[1]) - padPx("focus") - 4;
         if (sy > 0 && sy < height) {
           specs.push({ id: `q${L}`, kind: "region", tier: "q", text: r.label, x: sx, y: sy, anchor: "centre", priority: PRI.region - 1, region: L, faint: true });
+        }
+        // The clouds beside it, named quietly inside what shows of them, in whatever room is left.
+        const trail = regionChain(sc.data, L).filter((q) => q === sc.named[q]);
+        const parent = trail[trail.length - 2] ?? 0;
+        for (const c of sc.kids[parent]) {
+          if (c === L) continue;
+          const b = regions[c].box;
+          if (Math.max(b[2] - b[0], b[3] - b[1]) * t.k + 2 * padPx("context") < 60) continue;
+          if (t.applyX(b[2]) < 0 || t.applyX(b[0]) > width || t.applyY(b[3]) < 0 || t.applyY(b[1]) > height) continue;
+          specs.push({
+            id: `x${c}`, kind: "region", tier: "x", text: regions[c].label, x: t.applyX(regions[c].at[0]), y: t.applyY(regions[c].at[1]), anchor: "centre",
+            priority: 10 + regions[c].n * 1e-3, region: c, faint: !!lit, hot: c === hot, halo: c === hot ? paints[c].greyHot : paints[c].grey,
+            fit: { poly: screenHull(sc, c), grow: padPx("context"), min: 0.86, callout: true, sub: "drop" },
+          });
         }
       }
     }
     // Numbered results: Theorem 6.2 and Hypothesis 6.1 at the whole proof; inside a cloud, those
     // it holds, unless their sub-cloud is already named.
     const { x, y } = sc.data.nodes;
-    const namedHeads = new Set(specs.map((sp) => (sp.region !== undefined && sp.tier !== "q" ? regions[sp.region].head : undefined)).filter((h) => h !== undefined));
+    const namedHeads = new Set(specs.map((sp) => (sp.region !== undefined && sp.tier !== "q" && sp.tier !== "x" ? regions[sp.region].head : undefined)).filter((h) => h !== undefined));
     for (const key of Object.keys(sc.data.nodes.result)) {
       const i = +key;
       const isSel = i === selectedRef.current;
       const anchor = i === sc.data.main || i === sc.data.open;
       const inside = !mask || !!mask[i];
       if (!isSel && namedHeads.has(i) && !(anchor && L === 0)) continue;
-      if (!isSel && !inside) continue;
+      if (!inside) continue;
       if (!isSel && L === 0 && !anchor && z < 1.7) continue;
       const sx = t.applyX(x[i]), sy = t.applyY(y[i]);
       if (sx < -10 || sx > width + 10 || sy < -10 || sy > height + 10) continue;
@@ -664,12 +881,19 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       specs.push({
         id: `n${i}`, kind: "result", tier: "r", text: res.label, sub: words, x: sx + resultR + 7, y: sy, anchor: "left", r: resultR + 3,
         priority: (isSel ? PRI.focus : i === sc.data.main ? PRI.main + 1 : anchor ? PRI.main : PRI.result) + (sc.data.nodes.cites[i] ?? 0),
-        node: i, open: i === sc.data.open,
+        node: i, open: i === sc.data.open, halo: L === 0 ? partFill.get(sc.kids[0].find((c) => sc.chain[i].includes(c)) ?? -1) ?? ground : field,
         dim: !!lit && !lit[i],
       });
     }
+    // Uses that lead out of view: a count at the end of each stub, which goes to that cloud.
+    for (const s of stubsRef.current) {
+      specs.push({
+        id: `s${s.region}`, kind: "stub", tier: "s", text: s.text, x: s.x, y: s.y, anchor: "left", side: s.side,
+        priority: PRI.result - 10 + s.uses + s.users, region: s.region, halo: ground,
+      });
+    }
     // Declarations of the focused cloud itself: plain titles first, Lean names once there is room.
-    // In a chain, or around a selection, every lit step is named, however far out the camera is.
+    // In a chain, or around a selection, every lit step in view is named.
     const spacingPx = sc.spacing * t.k;
     {
       const x0 = t.invertX(0), x1 = t.invertX(width), y0 = t.invertY(0), y1 = t.invertY(height);
@@ -681,10 +905,11 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
         const open = pointOpen(sc, i);
         if (!open && !(lit && lit[i])) continue;
         const inside = !mask || !!mask[i];
+        if (!inside) continue;
         const named = !!sc.data.nodes.title[i] || names;
         if (lit) {
-          if (!lit[i] && !(open && inside && named && !chainNow)) continue;
-        } else if (!open || !inside || !named) continue;
+          if (!lit[i] && !(open && named && !chainNow)) continue;
+        } else if (!open || !named) continue;
         cand.push(i);
       }
       const onChain = new Set(chainNow ?? []);
@@ -695,11 +920,19 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
         const r = radius[sc.data.nodes.cls[i]];
         specs.push({
           id: `n${i}`, kind: "node", tier: lab.plain ? "p" : "m", text: lab.text, x: t.applyX(x[i]) + r + 4, y: t.applyY(y[i]),
-          anchor: "left", r, priority: score(i), node: i, dim: !!lit && !lit[i],
+          anchor: "left", r, priority: score(i), node: i, dim: !!lit && !lit[i], halo: pointOpen(sc, i) ? field : partFill.get(sc.kids[L].find((c) => sc.chain[i].includes(c)) ?? -1) ?? field,
         });
       }
     }
-    const placed = placeLabels(specs, width, height, reserved());
+    // Numbered results' marks are kept clear of names, as the controls are.
+    const keep: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    for (const key of Object.keys(sc.data.nodes.result)) {
+      const i = +key;
+      if (mask && !mask[i]) continue;
+      const sx = t.applyX(x[i]), sy = t.applyY(y[i]), rr = resultR * 1.5 + 3;
+      if (sx > -rr && sx < width + rr && sy > -rr && sy < height + rr) keep.push({ x0: sx - rr, y0: sy - rr, x1: sx + rr, y1: sy + rr });
+    }
+    const placed = placeLabels(specs, width, height, reserved(), t.k, keep);
     // Write the overlay: reuse elements, fade the rest out.
     const seen = new Set<string>();
     for (const p of placed) {
@@ -732,17 +965,29 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
         labelEls.current.set(p.spec.id, el);
       }
       const s = p.spec;
-      const cls = `cl-label cl-label--${s.kind} cl-tier-${s.tier}${s.faint ? " is-faint" : ""}${s.dim ? " is-dim" : ""}${s.open ? " is-open" : ""}${s.hot ? " is-hot" : ""}`;
+      const sub = p.sub ? s.sub : undefined;
+      const cls = `cl-label cl-label--${s.kind} cl-tier-${s.tier}${s.faint ? " is-faint" : ""}${s.dim ? " is-dim" : ""}${s.open ? " is-open" : ""}${s.hot ? " is-hot" : ""}${p.leader ? " is-callout" : ""}`;
       if (el.className !== cls + " is-on") el.className = cls + " is-on";
-      const html = s.sub ? `<span class="cl-label__t"></span><span class="cl-label__s"></span>` : `<span class="cl-label__t"></span>`;
-      if (el.dataset.text !== s.text + "|" + (s.sub ?? "")) {
-        el.innerHTML = html;
-        (el.firstChild as HTMLElement).textContent = s.text;
-        if (s.sub) (el.lastChild as HTMLElement).textContent = s.sub;
-        el.dataset.text = s.text + "|" + (s.sub ?? "");
+      if (el.dataset.text !== s.text + "|" + (sub ?? "")) {
+        el.innerHTML = sub ? `<span class="cl-label__t"></span><span class="cl-label__s"></span>` : `<span class="cl-label__t"></span>`;
+        // A name breaks only between words, never after a hyphen or dash, as it was measured.
+        const t0 = el.firstChild as HTMLElement;
+        if (/[-–—]/.test(s.text)) {
+          s.text.split(" ").forEach((word, q) => {
+            if (q) t0.appendChild(document.createTextNode(" "));
+            const w = document.createElement("span");
+            w.className = "cl-word";
+            w.textContent = word;
+            t0.appendChild(w);
+          });
+        } else t0.textContent = s.text;
+        if (sub) (el.lastChild as HTMLElement).textContent = sub;
+        el.dataset.text = s.text + "|" + (sub ?? "");
       }
-      if (s.tone !== undefined && s.tone >= 0) el.style.setProperty("--tone", sc.toneCss[themeRef.current][s.tone]);
+      if (s.tone !== undefined && s.tone >= 0) el.style.setProperty("--tone", sc.toneCss[theme][s.tone]);
       else el.style.removeProperty("--tone");
+      el.style.setProperty("--halo", p.leader ? ground : s.halo ?? ground);
+      el.style.setProperty("--s", String(+p.scale.toFixed(3)));
       el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
       el.style.maxWidth = `${p.maxW}px`;
     }
@@ -761,7 +1006,11 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       if (hit) {
         el.classList.remove("is-on");
         seen.delete(p.spec.id);
-      } else kept.push(b);
+      } else {
+        kept.push(b);
+        if (p.leader) marks.leaders.push(p.leader);
+        if (p.spec.kind === "stub" && p.spec.region !== undefined) marks.stubs.add(p.spec.region);
+      }
     }
     // The tip: a cloud under the pointer whose name is not on the map, or a declaration's name.
     const tip = tipRef.current;
@@ -785,6 +1034,7 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
         placeTip();
       } else tip.className = "cl-tip";
     }
+    return marks;
   }
 
   /** A cloud's tip beside the pointer, or for the arrow keys at the cloud's own anchor; inside the map. */
@@ -834,7 +1084,7 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
         const m = 4 * sc.spacing;
         const box = { x0: Math.min(b.x0, x[i] - m), y0: Math.min(b.y0, y[i] - m), x1: Math.max(b.x1, x[i] + m), y1: Math.max(b.y1, y[i] + m) };
         if (wide) {
-          const g = 0.18 * Math.max(box.x1 - box.x0, box.y1 - box.y0);
+          const g = 0.08 * Math.max(box.x1 - box.x0, box.y1 - box.y0);
           box.x0 -= g; box.x1 += g; box.y0 -= g; box.y1 += g;
         }
         fly(viewFor(box));
@@ -1333,6 +1583,8 @@ function HitText({ scene, hit }: { scene: Scene; hit: { node?: number; region?: 
     {title && <span className="cloud__hit-s is-code">{scene.data.nodes.name[i]}</span>}</>;
 }
 
+/** The key: one quiet line in the corner for the three kinds of point (the clouds, the open
+ *  premise and the shared grey name themselves on the map), and the About sheet behind it. */
 function Key({ scene, theme, open, onToggle }: { scene: Scene; theme: "light" | "dark"; open: boolean; onToggle: () => void }): JSX.Element {
   const d = scene.data;
   const c = d.counts;
@@ -1342,22 +1594,24 @@ function Key({ scene, theme, open, onToggle }: { scene: Scene; theme: "light" | 
   });
   return (
     <aside className={`cloud__key${open ? " is-open" : ""}`} data-cl-chrome aria-label="Key">
-      <ul className="cloud__marks">
-        <li><i className="mk mk--author" /> {d.classes.author} <b>{fmt.format(c.author)}</b></li>
-        <li><i className="mk mk--archive" /> {d.classes.archive} <b>{fmt.format(c.archive)}</b></li>
-        <li><i className="mk mk--gem" /> {d.classes.gem} <b>{fmt.format(c.gems)}</b></li>
-      </ul>
-      <ul className="cloud__families">
-        {families.map((f) => <li key={f.name}><i style={{ background: f.colour }} /> {f.name}</li>)}
-        <li><i className="is-shared" /> Shared by several results</li>
-        <li><i className="mk mk--open" /> Hypothesis 6.1, the open premise</li>
-      </ul>
-      <button type="button" className="cloud__about-toggle" aria-expanded={open} onClick={onToggle}>
-        <span className="cloud__about-wide">{open ? "Less about this map" : "About this map"}</span>
-        <span className="cloud__about-narrow">{open ? "Hide the key" : "Key"}</span>
-      </button>
+      <div className="cloud__key-row">
+        <ul className="cloud__marks">
+          <li><i className="mk mk--author" /> {d.classes.author} <b>{fmt.format(c.author)}</b></li>
+          <li><i className="mk mk--archive" /> {d.classes.archive} <b>{fmt.format(c.archive)}</b></li>
+          <li><i className="mk mk--gem" /> {d.classes.gem} <b>{fmt.format(c.gems)}</b></li>
+        </ul>
+        <button type="button" className="cloud__about-toggle" aria-expanded={open} onClick={onToggle}>
+          <span className="cloud__about-wide">{open ? "Close" : "About this map"}</span>
+          <span className="cloud__about-narrow">{open ? "Hide the key" : "Key"}</span>
+        </button>
+      </div>
       {open && (
         <div className="cloud__about">
+          <ul className="cloud__families">
+            {families.map((f) => <li key={f.name}><i style={{ background: f.colour }} /> {f.name}</li>)}
+            <li><i className="is-shared" /> Shared by several results</li>
+            <li><i className="mk mk--open" /> Hypothesis 6.1, the open premise</li>
+          </ul>
           <p>Each point is a declaration that the Lean proofs of the paper's numbered results use, directly or through other declarations. Colour gives the part of the paper whose result alone reaches it; grey points are reached through several results. Distance means only grouping.</p>
           <p>{d.caption}</p>
           <p>{d.provenance}</p>
