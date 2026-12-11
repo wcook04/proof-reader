@@ -10,9 +10,9 @@ export type PaneMode = "graph" | "lean" | PaneView;
 export function ModeToggle({ mode, onMode, extra = [] }: { mode: PaneMode; onMode(mode: PaneMode): void; extra?: { mode: PaneView; label: string }[] }) {
   return (
     <div className="mode-toggle" role="group" aria-label="What the right pane shows">
-      <button type="button" aria-pressed={mode === "graph"} onClick={() => onMode("graph")}>Graph</button>
-      <button type="button" aria-pressed={mode === "lean"} onClick={() => onMode("lean")}>Lean</button>
-      {extra.map((x) => <button key={x.mode} type="button" aria-pressed={mode === x.mode} onClick={() => onMode(x.mode)}>{x.label}</button>)}
+      <button type="button" data-mode="graph" aria-pressed={mode === "graph"} onClick={() => onMode("graph")}>Graph</button>
+      <button type="button" data-mode="lean" aria-pressed={mode === "lean"} onClick={() => onMode("lean")}>Lean</button>
+      {extra.map((x) => <button key={x.mode} type="button" data-mode={x.mode} aria-pressed={mode === x.mode} onClick={() => onMode(x.mode)}>{x.label}</button>)}
     </div>
   );
 }

@@ -5,6 +5,7 @@
 
 import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import type { Edition } from "../app/edition";
+import { shellOf } from "../app/shell";
 import { ArgumentTree, type Insets, type MapViewHandle } from "../map/ArgumentTree";
 import type { MapScene } from "../map/canvas/scene";
 import { reach } from "../map/treeModel";
@@ -94,6 +95,13 @@ export const MapPane = memo(function MapPane({ ref, edition, graph, subjects, au
     // A title that already begins with its printed name needs no second one.
     return printed && !(d.short ?? d.plain).toLowerCase().startsWith(printed.toLowerCase()) ? printed : undefined;
   }, [declById]);
+  // Proof Reader, the calm shell: topic bands, and the main chain drawn down to the open premise.
+  const calm = shellOf(edition.slug).calm;
+  const openPrinted = useMemo(() => new Set((edition.numbered_index ?? []).filter((i) => i.status === "open").map((i) => i.label)), [edition]);
+  const markOf = useCallback((id: string) => {
+    const printed = declById.get(id)?.printed;
+    return printed && openPrinted.has(printed) ? "open" : undefined;
+  }, [declById, openPrinted]);
   /** The plain title, for a card's hover title beside its short one. */
   const detailOf = useCallback((id: string) => declById.get(id)?.plain, [declById]);
   const [wholeRequested, setWhole] = useState(false);
@@ -239,6 +247,9 @@ export const MapPane = memo(function MapPane({ ref, edition, graph, subjects, au
               topicOf={topicOf}
               kickerOf={kickerOf}
               detailOf={detailOf}
+              markOf={calm ? markOf : undefined}
+              bands={calm}
+              chain={calm}
               tileWidth={RESULT_TILE_W}
               tileHeight={RESULT_TILE_H}
               oneCardEach

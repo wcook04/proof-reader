@@ -66,9 +66,11 @@ interface Props {
   view?: PaneView;
   views?: { mode: PaneView; label: string }[];
   whole?: ReactNode;
+  /** The calm shell: one row of tabs and a close mark, then this band (Auto | Manual and the subject). */
+  band?: ReactNode;
 }
 
-export const ProofPage = memo(function ProofPage({ caption, reading, graph, lean, leanOpen, plain, onMode, layout, onLayout, onClose, view, views, whole }: Props) {
+export const ProofPage = memo(function ProofPage({ caption, reading, graph, lean, leanOpen, plain, onMode, layout, onLayout, onClose, view, views, whole, band }: Props) {
   const panes = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   const [paneHeight, setPaneHeight] = useState(0);
@@ -149,12 +151,19 @@ export const ProofPage = memo(function ProofPage({ caption, reading, graph, lean
   };
 
   return (
-    <div className="proof" data-lean={(leanOpen && !view) || undefined} data-dock={dock || undefined} data-view={view} aria-label="The proof" role="region">
+    <div className="proof" data-calm={band ? "" : undefined} data-lean={(leanOpen && !view) || undefined} data-dock={dock || undefined} data-view={view} aria-label="The proof" role="region">
+      {band ? (<>
+        <div className="proof__tabs">
+          {!plain && <ModeToggle mode={view ?? (leanOpen ? "lean" : "graph")} onMode={onMode} extra={views} />}
+          {onClose && <button type="button" className="proof__x" onClick={onClose} aria-label="Close the pane" title="Close the pane"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button>}
+        </div>
+        {band}
+      </>) : (
       <div className="proof__caption">
         <div className="proof__says">{caption}</div>
         {!plain && <ModeToggle mode={view ?? (leanOpen ? "lean" : "graph")} onMode={onMode} extra={views} />}
         {onClose && <button type="button" className="proof__close" onClick={onClose}>Close</button>}
-      </div>
+      </div>)}
       <div className={`proof__panes${dragging ? " is-dragging" : ""}`} ref={panes}>
         <div className="proof__lean" hidden={!!view}>{lean}</div>
         {dock && <div

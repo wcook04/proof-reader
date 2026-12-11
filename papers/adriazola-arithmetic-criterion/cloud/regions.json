@@ -1,0 +1,42 @@
+{
+  "about": "Plain names for the groups of the whole-proof cloud (cloud.json) that neither the edition nor portal/labels.json names. Archive groups not under a named branch of labels.json take the name of the archive folder they sit in, written in words; Mathlib groups take the name of Mathlib's top-level folder. Read by tools/cloud_map.py. Author's modules without a title in words take theirs from \"modules\".",
+  "shared": "Shared by several results",
+  "shared_sub": "Used through more than one numbered result",
+  "classes": {
+    "author": "In the author's modules",
+    "archive": "Rebuilt from the Alpöge–Claude archive",
+    "gem": "Mathlib theorems and lemmas"
+  },
+  "archive_folders": {
+    "GL3MeanSquares": "GL(3) mean squares",
+    "PeriodIntegrals": "Period integrals and the explicit formula",
+    "LandauZeroFreeBounds": "Landau's zero-free bounds",
+    "ZeroFreeRegion": "Zero-free region of ζ",
+    "LFunctionBounds": "Bounds for L-functions",
+    "ZetaNonvanishing": "Nonvanishing of ζ",
+    "Extract": "Smooth weights",
+    "Formalism": "Statements and definitions"
+  },
+  "mathlib_areas": {
+    "Analysis": "Mathlib analysis",
+    "Algebra": "Mathlib algebra",
+    "Data": "Mathlib numbers, sets and lists",
+    "NumberTheory": "Mathlib number theory",
+    "Topology": "Mathlib topology",
+    "Order": "Mathlib order",
+    "MeasureTheory": "Mathlib measure and integral",
+    "Basic": "Mathlib real and complex numbers",
+    "FieldTheory": "Mathlib field theory",
+    "RingTheory": "Mathlib ring theory",
+    "GroupTheory": "Mathlib group theory",
+    "Tactic": "Mathlib tactics",
+    "LinearAlgebra": "Mathlib linear algebra",
+    "Logic": "Mathlib logic",
+    "SetTheory": "Mathlib set theory"
+  },
+  "modules": {
+    "JustRHLean.Accounting": "The accounting inequality",
+    "JustRHLean.FieldWindowInputs": "The inputs of Proposition 4.2"
+  },
+  "modules_from": "Author's modules whose header names no title in words: Accounting.lean holds Proposition 3.1 (the paper's section 3, \"The accounting inequality\"); FieldWindowInputs.lean is headed \"the inputs of prop:field-window\", Proposition 4.2."
+}

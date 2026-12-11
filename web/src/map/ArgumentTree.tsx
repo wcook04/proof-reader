@@ -43,7 +43,7 @@ import { useReducedMotion } from "./canvas/useReducedMotion";
 import { SIDES, beyond, chipAt, chipText, freeSpot, panToward, sameBeyond, screenRects, type Beyond, type Side } from "./canvas/chips";
 import { traceTiming } from "./canvas/trace";
 import { SimplifiedMap } from "./canvas/SimplifiedMap";
-import { graphWheel } from "../proof/graphWheel";
+import { graphWheel, wheelGate } from "../proof/graphWheel";
 import "./tree.css";
 
 export type { MapScene } from "./canvas/scene";
@@ -184,6 +184,13 @@ export interface TreeProps {
   kickerOf?(id: string): string | undefined;
   /** Proof Reader: a word for the card's own styling (data-mark), such as "open" for an open premise. */
   markOf?(id: string): string | undefined;
+  /**
+   * Proof Reader: group the cards by topic. Neighbouring cards in one row that share a topic sit on
+   * one quiet band, named once above it, in place of each card repeating its colour alone.
+   */
+  bands?: boolean;
+  /** Proof Reader: draw the line from the goal down to each open premise (markOf "open") heavier, as the main chain. */
+  chain?: boolean;
   /** Proof Reader: a longer plain title for the tile's hover title. */
   detailOf?(id: string): string | undefined;
   /** Proof Reader: leave raw Lean names off the tiles; they stay in each tile's hover title and the dock. */
@@ -662,6 +669,67 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout, built.skeleton, props.toneOf, props.topicOf, goal]);
+  /** Proof Reader: runs of neighbouring cards in one row that share a topic, drawn as one band. */
+  const topicBands = useMemo(() => {
+    if (!props.bands) return [];
+    const rows = new Map<number, { lid: string; r: Rect; topic: string; tone: string }[]>();
+    for (const [lid, r] of layout.boxes) {
+      const t = toneOfCard.get(lid);
+      if (!t?.own || !t.topic || lid === goal) continue;
+      const key = Math.round(r.y);
+      rows.set(key, [...(rows.get(key) ?? []), { lid, r, topic: t.topic, tone: t.tone }]);
+    }
+    const out: { key: string; x: number; y: number; w: number; h: number; topic: string; tone: string; named: boolean }[] = [];
+    const all = [...layout.boxes.values()];
+    /** The free height above a run: where its name can sit without touching the row above. */
+    const roomAbove = (x0: number, x1: number, y0: number) => {
+      let room = Infinity;
+      for (const o of all) if (o.y + o.h <= y0 && o.x < x1 && o.x + o.w > x0) room = Math.min(room, y0 - (o.y + o.h));
+      return room;
+    };
+    for (const row of rows.values()) {
+      row.sort((a, b) => a.r.x - b.r.x);
+      let run: typeof row = [];
+      const flush = () => {
+        if (run.length >= 2) {
+          const x0 = Math.min(...run.map((c) => c.r.x)), x1 = Math.max(...run.map((c) => c.r.x + c.r.w));
+          const y0 = Math.min(...run.map((c) => c.r.y)), y1 = Math.max(...run.map((c) => c.r.y + c.r.h));
+          out.push({ key: run[0].lid, x: x0 - 6, y: y0 - 6, w: x1 - x0 + 12, h: y1 - y0 + 12, topic: run[0].topic, tone: run[0].tone, named: roomAbove(x0, x1, y0) >= 30 });
+        }
+        run = [];
+      };
+      for (const c of row) {
+        const prev = run[run.length - 1];
+        if (prev && (prev.topic !== c.topic || c.r.x - (prev.r.x + prev.r.w) > 48)) flush();
+        run.push(c);
+      }
+      flush();
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.bands, layout, toneOfCard, goal]);
+  /** Proof Reader: the edges on the shortest line from the goal to each open premise. */
+  const chainEdges = useMemo(() => {
+    const keys = new Set<string>();
+    if (!props.chain || !props.markOf) return keys;
+    const adj = new Map<string, { to: string; key: string }[]>();
+    for (const pe of built.plan.edges.values()) {
+      adj.set(pe.from, [...(adj.get(pe.from) ?? []), { to: pe.to, key: pe.key }]);
+      adj.set(pe.to, [...(adj.get(pe.to) ?? []), { to: pe.from, key: pe.key }]);
+    }
+    const back = new Map<string, { from: string; key: string } | null>([[goal, null]]);
+    const queue = [goal];
+    while (queue.length) {
+      const at = queue.shift()!;
+      for (const n of adj.get(at) ?? []) if (!back.has(n.to)) { back.set(n.to, { from: at, key: n.key }); queue.push(n.to); }
+    }
+    for (const lid of layout.boxes.keys()) {
+      if (props.markOf(recordOf(lid)) !== "open") continue;
+      for (let step = back.get(lid); step; step = back.get(step.from)) keys.add(step.key);
+    }
+    return keys;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.chain, props.markOf, built.plan, layout, goal]);
   /** For each assumption, the drawn cards that carry it as a tag. */
   const tagHolders = useMemo(() => {
     const m = new Map<string, string[]>();
@@ -1119,6 +1187,7 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
       set(els, `edge:${pe.key}`, d, isFresh ? e : 1);
       set(els, `case:${pe.key}`, d, isFresh ? e : 1);
       set(els, `ov:${pe.key}`, d);
+      set(els, `chain:${pe.key}`, d);
       set(els, `lit:${pe.key}`, d);
       set(els, `litcase:${pe.key}`, d);
       set(els, `plit:${pe.key}`, d);
@@ -2054,9 +2123,12 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
     wrap.style.setProperty("--k", String(viewRef.current.k));
     paintedScale.current = viewRef.current.k;
     let wheelEnd = 0;
+    const gate = wheelGate();
     const onWheel = (event: WheelEvent) => {
       if ((event.target as Element).closest?.(".tree__ui")) return;
       event.preventDefault();
+      // The trackpad's momentum after the fingers lift moves nothing: the map stops when the reader does.
+      if (!gate(event)) return;
       const gesture = graphWheel(event, wrap);
       if ("zoom" in gesture) {
         const rect = wrap.getBoundingClientRect();
@@ -2651,6 +2723,11 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
       }}
     >
       <div ref={worldRef} className="tree__world" style={{ width: Math.max(1, bounds.x1), height: Math.max(1, bounds.y1) }}>
+        {topicBands.map((b) => (
+          <div key={b.key} className="tree__band" aria-hidden="true"
+            style={{ left: b.x, top: b.y, width: b.w, height: b.h, ["--band-tone" as string]: b.tone }}>
+          </div>
+        ))}
         <svg className="tree__links" width={1} height={1} aria-hidden="true">
           <defs>
             <marker id={`${uid}-formalizes-port`} viewBox="0 0 4 1" refX="4" refY="0.5" markerWidth="4" markerHeight="1" orient="auto">
@@ -2685,6 +2762,11 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
               ))}
             {ghostsAndFresh.ghosts.map((g) => (
               <path key={g.key} ref={pathRef(`ghost:${g.key}`)} className={`link link--${g.kind} link--ghost`} />
+            ))}
+          </g>
+          <g className="links-chain">
+            {[...chainEdges].map((k) => (
+              <path key={k} ref={pathRef(`chain:${k}`)} className={`link link--${kindOf(k)} link--chain`} />
             ))}
           </g>
           <g className="links-over">
@@ -2769,6 +2851,11 @@ export const ArgumentTree = forwardRef<MapViewHandle, TreeProps>(function Argume
             ))}
           </g>
         </svg>
+        {/* The band names sit over the lines, on a patch of the ground, so no line runs through a word. */}
+        {topicBands.filter((b) => b.named).map((b) => (
+          <span key={b.key} className="tree__band-name" aria-hidden="true"
+            style={{ left: b.x + 2, top: b.y, ["--band-tone" as string]: b.tone }}>{b.topic}</span>
+        ))}
         {cardIds.map((lid) => {
           const id = recordOf(lid);
           const node = graph.nodes.get(id) ?? fullGraph.nodes.get(id)!;

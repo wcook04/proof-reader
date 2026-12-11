@@ -31,7 +31,8 @@ interface Props {
   /** What the page calls the authors' text. */
   noun?: string;
   topLabel?: string;
-  keys?: ReactNode;
+  /** The keyboard hint under the list; false for none (the calm shell keeps it in its About sheet). */
+  keys?: ReactNode | false;
   /** Optional marks after a section's title, keyed by section id. */
   marks?: Record<string, ReactNode>;
   /** A numbered section's topic colour number (`--tone-N`), for an edition with topics. */
@@ -240,7 +241,7 @@ export function Contents({ outline, current, open, declarations, files, html, co
           {topicKey && <li className="rail__topics">{topicKey}</li>}
         </ol>
       )}
-      <p className="rail__key">{keys ?? <span>Each number counts a section’s statements with Lean. <kbd>j</kbd> and <kbd>k</kbd> step through them, <kbd>Enter</kbd> opens, <kbd>Esc</kbd> closes, <kbd>g</kbd> switches, <kbd>[</kbd> goes back.</span>}</p>
+      {keys !== false && <p className="rail__key">{keys ?? <span>Each number counts a section’s statements with Lean. <kbd>j</kbd> and <kbd>k</kbd> step through them, <kbd>Enter</kbd> opens, <kbd>Esc</kbd> closes, <kbd>g</kbd> switches, <kbd>[</kbd> goes back.</span>}</p>}
     </nav>
   );
 }

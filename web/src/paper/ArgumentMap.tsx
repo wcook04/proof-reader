@@ -15,6 +15,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Edition, NumberedPdfItem, PaperArgument } from "../app/edition";
 import { toneVar, topicsOf } from "../app/topics";
+import { shellOf } from "../app/shell";
 import { ArgumentTree, type Insets, type MapViewHandle } from "../map/ArgumentTree";
 import type { ArgEdge, ArgGraph, ArgNode, LinkKind, Origin } from "../model/graph";
 import "./argument-map.css";
@@ -273,6 +274,8 @@ export const ArgumentMap = memo(function ArgumentMap({ edition, argument, focus,
           kickerOf={kickerOf}
           detailOf={detailOf}
           markOf={markOf}
+          bands={shellOf(edition.slug).calm}
+          chain={shellOf(edition.slug).calm}
           rootLabel="The paper"
           tileWidth={TILE_W}
           tileHeight={TILE_H}

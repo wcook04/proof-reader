@@ -187,3 +187,63 @@ citations and subtree sizes from `graph.json`, samples the dominator property,
 checks that each colour class matches its module's source, that the project
 counts are the paper's and any other difference is stated in the caption, and
 that every printed label is unique and free of source markup.
+
+## The whole-proof map
+
+The Map view (`web/src/cloud/`) draws every declaration of `portal.json` as
+one point: 517 in the author's modules, 1,550 rebuilt from the Alpöge–Claude
+archive and 1,618 Mathlib results, 3,685 in all, with all 16,269 uses that
+`portal/graph.json` records among them. `tools/cloud_map.py` builds
+`cloud.json` beside `portal.json` in the same `paper.py build`; the browser
+lays out nothing.
+
+**Regions.** A point belongs to the numbered result whose dominator-tree
+branch holds it, so a coloured point is reached from the numbered results
+only through that result; a grey point is reached through several and sits
+in "Shared by several results". Below the results, points are grouped by
+author module, by the curated archive branches of `portal/labels.json`, by
+archive folder and by top-level Mathlib folder. `cloud/regions.json` holds
+the plain names of the archive folders, the Mathlib folders and the two
+author modules whose header gives no title. Chains of single parts are
+collapsed. Each region is drawn as a soft field (the convex hull of its
+points with a wide round border), named by zoom level.
+
+**Layout.** Nested disc packing by region, then a global compaction of the
+discs toward a landscape centre, then a force pass on the points with grid
+collision, springs along uses and a soft wall around each group. It is
+deterministic and stdlib-only, and takes about three seconds.
+
+**Chains.** For each point, `toward` is its next step on a shortest chain of
+uses from Theorem 6.2 (`JustRH.arithmetic_rh`), found by breadth-first search
+from Theorem 6.2 and then from the other numbered results. By the
+source-read uses, Theorem 6.2 reaches 1,571 of the 3,685 points: it uses
+`sparse_sampling`, `arithmetic_rh_of_sparse_sampling` and
+`OneShiftArithmetic` (Hypothesis 6.1, which Lean takes as a hypothesis and
+nothing on the map proves). The rest are reached from other numbered
+results (Proposition 4.2 reaches most of them), and the card says which.
+These uses are read from the source by Adriazola's indexer; Lean does not
+check them.
+
+**Drawing.** No graph library. The points are drawn on one Canvas 2D layer,
+batched by colour and mark (author filled, archive ringed, Mathlib small and
+pale), with an HTML layer for labels placed greedily without overlap; a label
+is shown whole or not at all. The camera uses d3-zoom, d3-selection and
+d3-transition (ISC), already used by the Reader's map. sigma.js with
+graphology (MIT) and cosmos (MIT) were considered; 3,685 points draw well
+within a frame on Canvas 2D, and our own label layer keeps the labels whole,
+so neither was added. Wheel and trackpad input move the camera once per
+event, with no momentum of our own; a pinch zooms; any input stops a flight.
+
+**Borrowed.** The chrome follows the Reader's map and the Plectis atlas
+universe (trail, search with `/`, docked card, colour mixed in Oklab from the
+edition's topic tones), without their radial layouts.
+
+**Checks.** `tests/test_cloud_map.py` checks the point counts against
+`portal.json`, recomputes every drawn use from `graph.json`, checks that
+every numbered result and Hypothesis 6.1 is present, that the regions form
+one tree whose counts and boxes hold their points, that colour follows the
+dominator branch, that sampled chains are made of uses and end at Theorem
+6.2 exactly for the points it reaches, and that `cloud.json` is under 2 MB
+gzipped. `tests/cloud_wheel.py` checks on a running reader that the camera
+is still 60 ms after a burst of wheel events stops, and that the page does
+not scroll.

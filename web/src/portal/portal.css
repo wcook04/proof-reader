@@ -106,10 +106,15 @@
   border-radius: 4px;
   background: color-mix(in srgb, var(--pg-ground) 84%, transparent);
   color: var(--pg-muted);
-  font-size: 11.5px;
-  line-height: 1.35;
-  pointer-events: none;
+  font-size: 12px;
+  line-height: 1.4;
 }
+.portal__caption > summary { min-height: 22px; display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; color: var(--pg-muted); }
+.portal__caption > summary::-webkit-details-marker { display: none; }
+.portal__caption > summary::before { content: "▸"; font-size: 0.8em; }
+.portal__caption[open] > summary::before { content: "▾"; }
+.portal__caption > summary:hover { color: var(--pg-ink, currentColor); }
+.portal__caption > p { margin: 2px 0 2px; }
 .portal__status { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--pg-muted); }
 
 .portal__card {

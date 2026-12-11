@@ -8,6 +8,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type JSX } from "react";
 import { select } from "d3-selection";
+import { graphWheel, wheelGate } from "../proof/graphWheel";
 import { zoom as d3zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from "d3-zoom";
 import { paperFile } from "../app/edition";
 import { fitBounds } from "../map/engine/camera";
@@ -346,7 +347,8 @@ export function PortalGraph(props: PortalGraphProps): JSX.Element {
       .clickDistance(5)
       .filter((event: Event) => {
         if ((event.target as Element).closest?.(".portal__ui, .portal__card")) return false;
-        if (event.type === "dblclick") return false;
+        // The wheel is handled below, with the other maps' gestures and the same momentum gate.
+        if (event.type === "dblclick" || event.type === "wheel") return false;
         return !(event as MouseEvent).button;
       })
       .on("zoom", (event: { transform: ZoomTransform; sourceEvent?: Event | null }) => {
@@ -358,6 +360,19 @@ export function PortalGraph(props: PortalGraphProps): JSX.Element {
     zoomRef.current = behaviour;
     const sel = select(wrap);
     sel.call(behaviour);
+    const gate = wheelGate();
+    const onWheel = (event: WheelEvent) => {
+      if ((event.target as Element).closest?.(".portal__ui, .portal__card")) return;
+      event.preventDefault();
+      if (!gate(event)) return;
+      movedRef.current = true;
+      const gesture = graphWheel(event, wrap);
+      if ("zoom" in gesture) {
+        const r = wrap.getBoundingClientRect();
+        sel.call(behaviour.scaleBy, gesture.zoom, [event.clientX - r.left, event.clientY - r.top]);
+      } else sel.call(behaviour.translateBy, gesture.panX / viewRef.current.k, 0);
+    };
+    wrap.addEventListener("wheel", onWheel, { passive: false });
     const resize = () => {
       const r = wrap.getBoundingClientRect();
       const width = Math.max(1, Math.round(r.width));
@@ -383,6 +398,7 @@ export function PortalGraph(props: PortalGraphProps): JSX.Element {
     resize();
     return () => {
       observer.disconnect();
+      wrap.removeEventListener("wheel", onWheel);
       sel.on(".zoom", null);
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
       frameRef.current = 0;
@@ -513,7 +529,13 @@ export function PortalGraph(props: PortalGraphProps): JSX.Element {
           <button type="button" onClick={refit}>Fit</button>
         </div>
       )}
-      {data && <p className="portal__caption">{data.caption}</p>}
+      {/* The caption folds to one line: the figure is the subject, its counts and sources are a click away. */}
+      {data && (
+        <details className="portal__caption" onToggle={() => schedule()}>
+          <summary>How this drawing was made</summary>
+          <p>{data.caption}</p>
+        </details>
+      )}
       {card && scene && <NodeCard scene={scene} node={card.node} x={card.x} y={card.y} pinned={card.pinned}
         size={sizeRef.current}
         onClose={() => { pinRef.current = null; setCard(null); schedule(); }}

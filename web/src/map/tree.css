@@ -1464,3 +1464,34 @@
 .goal-plate__actions a:hover {
   text-decoration-color: currentColor;
 }
+
+/* ---- Proof Reader: topic bands and the main chain ----------------------------------------------
+   A band groups neighbouring cards of one topic in a row: a quiet ground and a thin rule in the
+   topic's colour, named once. The line from the goal to the open premise is drawn heavier. */
+.tree__band {
+  position: absolute;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--ink, #222) 3.5%, transparent);
+  border-top: calc(2px / var(--tile-k, 1)) solid color-mix(in oklab, var(--band-tone) 70%, transparent);
+  pointer-events: none;
+  transition: opacity 160ms var(--ease-out, ease-out);
+}
+.tree__band-name {
+  position: absolute;
+  transform: translateY(calc(-100% - 3px / var(--tile-k, 1)));
+  padding: 0 calc(4px / var(--tile-k, 1));
+  border-radius: calc(4px / var(--tile-k, 1));
+  background: var(--ground);
+  pointer-events: none;
+  font: 600 calc(11px / var(--tile-k, 1))/1.2 var(--font-sans);
+  letter-spacing: 0.02em;
+  color: color-mix(in oklab, var(--band-tone) 75%, var(--ink-2, #555));
+  white-space: nowrap;
+}
+.tree--moving :is(.tree__band, .tree__band-name), .tree--entering :is(.tree__band, .tree__band-name) { opacity: 0; }
+.tree .links-chain .link.link--chain {
+  /* Over every kind's own colour: the chain reads as one line whatever its steps are. */
+  stroke: #c9761a !important;
+  stroke-width: calc(3px / var(--k, 1));
+  opacity: 0.95;
+}

@@ -593,7 +593,8 @@ export const PdfPane = forwardRef<PaperHandle, Props>(function PdfPane(props, re
                 return <span key={key} className={`mention${hoverName === key ? " is-hover" : ""}`} style={{ left: x0 * scale, top: y0 * scale, width: (x1 - x0) * scale, height: (y1 - y0) * scale }} />;
               })}
               {(byPage.get(page) ?? []).flatMap((p) => {
-                const state = `${p.id === active || p.id === pin?.passage ? " is-active" : ""}${p.id === hover ? " is-hover" : ""}${lit.has(p.id) ? " is-lit" : ""}`;
+                // A selected passage is the one outlined; the reading line shows only while nothing is selected.
+                const state = `${(pin?.passage ? p.id === pin.passage : p.id === active) ? " is-active" : ""}${p.id === hover ? " is-hover" : ""}${lit.has(p.id) ? " is-lit" : ""}`;
                 const first = p.rects[0][1];
                 const last = p.rects[p.rects.length - 1][3];
                 const tone = props.toneOf?.(p);

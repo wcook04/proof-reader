@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reading as reading_copy  # noqa: E402
 import physlib_map  # noqa: E402
 import portal_graph  # noqa: E402
+import cloud_map  # noqa: E402
 from transcribe import pdf_link_boxes  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1658,8 +1659,11 @@ def build(slugs: list[str]) -> None:
         (out / "source.json").write_text(json.dumps(source, ensure_ascii=False), encoding="utf-8")
         (out / "edition.json").write_text(json.dumps(built, ensure_ascii=False), encoding="utf-8")
         (out / "portal.json").unlink(missing_ok=True)
-        if portal_graph.build(folder, built, out):  # only for a paper with portal/graph.json
+        (out / "cloud.json").unlink(missing_ok=True)
+        if portal := portal_graph.build(folder, built, out):  # only for a paper with portal/graph.json
             print(f"  wrote {slug}/portal.json")
+            if cloud_map.build(folder, built, portal, out):  # and cloud/regions.json
+                print(f"  wrote {slug}/cloud.json")
         if built["source"]["kind"] == "pdf":
             (out / "source.md").unlink(missing_ok=True)
             shutil.copyfile(folder / built["paper"]["pdf"], out / "paper.pdf")
