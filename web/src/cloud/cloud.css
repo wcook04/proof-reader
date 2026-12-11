@@ -67,6 +67,8 @@
   will-change: transform;
 }
 .cl-label.is-on { opacity: 1; pointer-events: auto; }
+/* A name gives way at once; only an arriving name fades in. */
+.cl-label:not(.is-on) { transition: none; }
 .cl-label--region { align-items: center; text-align: center; }
 .cl-label__t, .cl-label__s { display: block; }
 .cl-label__s { color: var(--cl-muted); font-family: var(--font-sans, sans-serif); font-weight: 400; }
