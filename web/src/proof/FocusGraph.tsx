@@ -83,7 +83,8 @@ export interface FocusGraphProps {
   /** The card or cards in the middle. */
   subjects: readonly string[];
   availableHeight?: number;
-  onFitHeight?(height: number): void;
+  /** The height the drawing needs at its usual scale, and the height it would fill at its largest readable one. */
+  onFitHeight?(height: number, grow?: number): void;
   card(id: string): FGCard | undefined;
   /** Every edge with a subject at one end (others are ignored). */
   edges: readonly FGEdge[];
@@ -155,8 +156,19 @@ const MIN_READ = 0.85;
 /** The scales the reader can reach with the buttons, wheel, pinch and keys. */
 const K_MIN = 0.2;
 const K_MAX = 2.5;
-/** A fitted drawing can grow modestly in a large pane or shrink when grouping cannot make it fit. */
+/**
+ * A drawing with room to spare grows up to this scale (a neighbour's title about 18px on screen, the
+ * centre's about 21px), Lean Exposition's overview fill (map/canvas/overviewFill.ts) applied to the
+ * focus graph: the columns are laid out at the width, among FILL_TRIALS, at which the fitted drawing
+ * is largest, so cards may be wider or narrower than the pane's own layout gives them; what height is
+ * then left opens the gaps between the cards of a column, up to SPREAD_MAX, and past that the drawing
+ * is centred.
+ */
+const FILL_MAX = 1.35;
+/** The scale a drawing's needed height is measured at, fitted to the width. */
 const FIT_MAX = 1.15;
+const FILL_TRIALS = [0.6, 0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
+const SPREAD_MAX = 26;
 /** Room kept around a fitted drawing, and how much of it a pan always leaves in view. */
 const FIT_MARGIN = 18;
 const KEEP_IN_VIEW = 60;
@@ -178,9 +190,19 @@ const relation = (kind: string) => {
 /** A kind's words inside a sentence: "Definitions" becomes "definitions"; "Lean helper lemmas" keeps its capital. */
 const inSentence = (words: string) => (words.startsWith("Lean ") ? words : words.charAt(0).toLowerCase() + words.slice(1));
 
+/** The widths of the three columns and the gap between them, for a layout `W` wide. Under 520 the sides stand over and under the subject. */
+function columnsFor(W: number, both: boolean) {
+  const gap = Math.round(Math.max(30, Math.min(96, W * 0.07)));
+  // The subject is at least 190 wide where two side columns of 150 still fit beside it, and 168 in a narrower pane.
+  const subjectW = Math.round(Math.max(W >= 2 * 150 + 2 * gap + 2 * PAD_X + 190 ? 190 : 168, Math.min(280, W * (both ? 0.27 : 0.3))));
+  const stacked = W < 520;
+  const sideW = stacked ? Math.floor(W - 2 * PAD_X - 18) : Math.floor(Math.max(150, Math.min(both ? 380 : 460, both ? (W - subjectW - 2 * PAD_X - 2 * gap) / 2 : W - subjectW - 2 * PAD_X - gap)));
+  return { gap, subjectW, sideW, stacked };
+}
+
 /** The visible diagram in world coordinates. Text ranges exclude the unused part of a
  * column, and SVG curve bounds include the wires that run outside the cards on phones. */
-function diagramBounds(world: HTMLElement): Box | null {
+function diagramBounds(world: HTMLElement, wires = true): Box | null {
   const origin = world.getBoundingClientRect();
   if (!origin.width || !world.offsetWidth) return null;
   const scale = origin.width / world.offsetWidth;
@@ -200,7 +222,7 @@ function diagramBounds(world: HTMLElement): Box | null {
   for (const card of world.querySelectorAll(".fg__card, .fg__grouphead, .fg__subjects--many")) {
     fromViewport(card.getBoundingClientRect());
   }
-  for (const wire of world.querySelectorAll<SVGPathElement>(".fg__wire")) {
+  if (wires) for (const wire of world.querySelectorAll<SVGPathElement>(".fg__wire")) {
     const box = wire.getBBox();
     include(box.x, box.y, box.width, box.height);
   }
@@ -241,6 +263,13 @@ export function FocusGraph(props: FocusGraphProps) {
   /** What the reader searched for and which page they were on in each listed group, until the subject changes. */
   const [lists, setLists] = useState<Record<string, { q: string; page: number }>>({});
   const searchBox = useRef<HTMLInputElement>(null);
+  /** The layout width and gap spread the fill chose (FILL_MAX), and for which subject, pane and grouping it chose them. */
+  const [fill, setFill] = useState<{ w: number; spread: number } | null>(null);
+  const fillRef = useRef(fill);
+  fillRef.current = fill;
+  const filledFor = useRef<string | null>(null);
+  /** The height last asked of the pane, and for which subject, width and grouping. */
+  const asked = useRef<{ key: string; height: number } | null>(null);
 
   // ---- The camera ---------------------------------------------------------------------------
   // The drawing is laid out once for the pane's size and never for the view of it: panning and
@@ -300,23 +329,108 @@ export function FocusGraph(props: FocusGraphProps) {
    * titles below a readable size, the sides are grouped further first (up to six times) and the fit
    * waits for the new layout. Returns false while it waits.
    */
+  /**
+   * The drawing's bounds with its columns laid out `width` wide and `spread` added to the gaps
+   * between cards, read from the cards as they are and put back before the browser paints.
+   */
+  const boundsAt = (width: number, spread: number): Box | null => {
+    const w = world.current;
+    if (!w) return null;
+    const c = columnsFor(width, both);
+    const sides = [...w.querySelectorAll<HTMLElement>(":scope > .fg__side")];
+    const middle = w.querySelector<HTMLElement>(":scope > .fg__subjects");
+    const was = { gap: w.style.columnGap, spread: w.style.getPropertyValue("--fg-spread"), sides: sides.map((s) => s.style.width), middle: middle?.style.width ?? "" };
+    w.style.columnGap = `${c.gap}px`;
+    w.style.setProperty("--fg-spread", `${spread}px`);
+    for (const s of sides) s.style.width = `${c.sideW}px`;
+    if (middle) middle.style.width = `${c.subjectW}px`;
+    const b = diagramBounds(w, false);
+    w.style.columnGap = was.gap;
+    w.style.setProperty("--fg-spread", was.spread);
+    sides.forEach((s, i) => { s.style.width = was.sides[i]; });
+    if (middle) middle.style.width = was.middle;
+    return b;
+  };
+  /** The scale that fits `b` in a view `vw` by `vh` with `margin`, at most `most`. */
+  const scaleFor = (b: Box, vw: number, vh: number, margin: number, most: number) => Math.min(most, (vw - 2 * margin) / b.w, (vh - 2 * margin) / b.h);
+  /**
+   * Fit the whole drawing in view with a margin and bounded magnification. When that would set the
+   * titles below a readable size, the sides are grouped further first (up to six times) and the fit
+   * waits for the new layout. Returns false while it waits.
+   * With room to spare (FILL_MAX), the columns are first laid out at the width that makes the fitted
+   * drawing largest, and the gaps between cards open into what height is left.
+   */
   const fitNow = (overview = false): boolean => {
     const d = drawnRef.current, el = scroller.current, w = world.current;
     if (!d || !el || !w || !el.clientWidth || !el.clientHeight || !d.w || !d.h) return false;
     // The buttons stand over the bottom of the view: a fitted drawing stays above them.
     const vw = el.clientWidth, vh = Math.max(1, el.clientHeight - TOOLS_ROOM);
     const margin = Math.min(FIT_MARGIN, vw / 6, vh / 6);
-    const bounds = diagramBounds(w);
+    let bounds = diagramBounds(w);
     if (!bounds || vh <= 2 * margin || vw <= 2 * margin) return false;
-    const byHeight = (vh - 2 * margin) / bounds.h;
-    const byWidth = (vw - 2 * margin) / bounds.w;
-    if (!overview && (layoutHeight - TOOLS_ROOM - 2 * margin) / bounds.h < MIN_READ && !openedNow.current && tightNow.current < 6) {
+    // The grouping and the height this drawing asks for are always judged on the pane's own layout,
+    // so that neither depends on the fill chosen for the room it is given.
+    const own = fillRef.current ? boundsAt(size.w, 0) : bounds;
+    if (!overview && own && (layoutHeight - TOOLS_ROOM - 2 * margin) / own.h < MIN_READ && !openedNow.current && tightNow.current < 6) {
       setTight((t) => Math.min(6, t + 1));
       return false;
     }
-    const widthScale = Math.min(FIT_MAX, byWidth);
-    props.onFitHeight?.(Math.ceil(bounds.h * widthScale + 2 * margin + TOOLS_ROOM + size.chrome));
-    const k = Math.min(widthScale, byHeight);
+    // Two heights are asked of the pane: the drawing's fitted to the width at its usual scale (FIT_MAX),
+    // which it needs; and, for spare room, fitted at the trial layout width that sets it largest (up to
+    // FILL_MAX), of those the shortest.
+    if (own && props.onFitHeight) {
+      const chrome = 2 * margin + TOOLS_ROOM + size.chrome;
+      const needs = Math.ceil(own.h * Math.min(FIT_MAX, (vw - 2 * margin) / own.w) + chrome);
+      const needKey = JSON.stringify([key, size.w, vw, tight, model.left, model.right]);
+      if (stacked || openedNow.current || listedNow.current) props.onFitHeight(needs, needs);
+      else {
+        if (asked.current?.key !== needKey) {
+          let grow: { k: number; h: number } | null = null;
+          for (const share of FILL_TRIALS) {
+            const b = share === 1 ? own : boundsAt(Math.round(Math.max(560, size.w * share)), 0);
+            if (!b) continue;
+            const k = Math.min(FILL_MAX, (vw - 2 * margin) / b.w);
+            if (!grow || k > grow.k * 1.02 || (k > grow.k * 0.98 && b.h * k < grow.h)) grow = { k, h: b.h * k };
+          }
+          asked.current = { key: needKey, height: grow ? Math.ceil(grow.h + chrome) : needs };
+        }
+        props.onFitHeight(needs, Math.max(needs, asked.current.height));
+      }
+    }
+    const fillKey = JSON.stringify([key, size.w, size.h, layoutHeight, tight, model.left, model.right]);
+    if (!overview && !stacked && !openedNow.current && !listedNow.current && filledFor.current !== fillKey) {
+      filledFor.current = fillKey;
+      // The layout width at which the fitted drawing is largest; between near-equal ones, the one that
+      // covers most of the view, and then the pane's own.
+      let best: { w: number; b: Box; k: number; cover: number } | null = null;
+      for (const share of FILL_TRIALS) {
+        const width = Math.round(Math.max(560, size.w * share));
+        const b = boundsAt(width, 0);
+        if (!b) continue;
+        const k = scaleFor(b, vw, vh, margin, FILL_MAX);
+        const cover = (b.w * k * b.h * k) / (vw * vh);
+        if (!best || k > best.k * 1.02 || (k > best.k * 0.98 && cover > best.cover + 0.02)) best = { w: width, b, k, cover };
+      }
+      if (best) {
+        // What height is left at that scale opens the gaps between the cards of each column.
+        let spread = 0;
+        const spare = (vh - 2 * margin) / best.k - best.b.h;
+        if (spare > 8) {
+          const trial = Math.min(SPREAD_MAX, spare / 2);
+          const grown = boundsAt(best.w, trial);
+          const per = grown ? (grown.h - best.b.h) / trial : 0;
+          if (per > 0.5) spread = Math.floor(Math.min(SPREAD_MAX, (spare * 0.92) / per));
+        }
+        const next = { w: best.w === size.w && !spread ? 0 : best.w, spread };
+        const now = fillRef.current;
+        if ((now?.w ?? 0) !== next.w || (now?.spread ?? 0) !== next.spread) {
+          setFill(next.w || next.spread ? next : null);
+          // Frame the drawing as it will be laid out; the next fit corrects any difference.
+          bounds = boundsAt(next.w || size.w, spread) ?? best.b;
+        }
+      }
+    }
+    const k = scaleFor(bounds, vw, vh, margin, FILL_MAX);
     // Centre in the full pane when there is room. A tall drawing moves just far
     // enough up to leave the overlaid controls clear.
     const centreY = Math.min(el.clientHeight / 2, vh - margin - bounds.h * k / 2);
@@ -379,7 +493,7 @@ export function FocusGraph(props: FocusGraphProps) {
 
   const key = model.subj.join("|");
   const many = model.subj.length > 1;
-  useLayoutEffect(() => { setOpened(new Set()); setTight(0); setHot(null); setListed(null); setLists({}); auto.current = true; }, [key]);
+  useLayoutEffect(() => { setOpened(new Set()); setTight(0); setHot(null); setListed(null); setLists({}); setFill(null); filledFor.current = null; auto.current = true; }, [key]);
   // Reconsider the grouping at the new pane size. The camera follows the drawing that commits.
   useLayoutEffect(() => {
     if (!size.w || !auto.current || openedNow.current) return;
@@ -391,12 +505,12 @@ export function FocusGraph(props: FocusGraphProps) {
   const W = size.w || 640;
   const H = (layoutHeight || 420) / MIN_READ;
   const both = model.left.length > 0 && model.right.length > 0;
-  const gap = Math.round(Math.max(30, Math.min(96, W * 0.07)));
-  // The subject is at least 190 wide where two side columns of 150 still fit beside it, and 168 in a narrower pane.
-  const subjectW = Math.round(Math.max(W >= 2 * 150 + 2 * gap + 2 * PAD_X + 190 ? 190 : 168, Math.min(280, W * (both ? 0.27 : 0.3))));
   // Too narrow for three columns (a phone): the sides stand over and under the subject, at the pane's width.
-  const stacked = W < 520;
-  const sideW = stacked ? Math.floor(W - 2 * PAD_X - 18) : Math.floor(Math.max(150, Math.min(both ? 380 : 460, both ? (W - subjectW - 2 * PAD_X - 2 * gap) / 2 : W - subjectW - 2 * PAD_X - gap)));
+  // The grouping is planned for the pane's own layout; the fill only changes the widths it is drawn at.
+  const own = columnsFor(W, both);
+  const stacked = own.stacked;
+  const { gap, subjectW, sideW } = fill?.w && !stacked ? columnsFor(fill.w, both) : own;
+  const planW = own.sideW;
 
   // A column fits when its nodes' heights, estimated from the length of each title, come to no more
   // than the height of the area. A side that does not fit starts from its kinds and divides the largest
@@ -404,7 +518,7 @@ export function FocusGraph(props: FocusGraphProps) {
   // the column still fits; the smallest groups are then drawn out as their own nodes while there is room.
   const narrow = stacked;
   const plan = useCallback((ids: string[]): Plan => {
-    const lines = (text: string, tag = "") => Math.max(1, Math.ceil(((text.length + (tag ? tag.length + 1 : 0)) * 6.9) / (sideW - 24)));
+    const lines = (text: string, tag = "") => Math.max(1, Math.ceil(((text.length + (tag ? tag.length + 1 : 0)) * 6.9) / (planW - 24)));
     const nodeH = (id: string) => { const c = card(id)!; return 10 + lines(c.title, c.kicker) * 17.5 + ITEM_GAP; };
     const headH = (name: string) => 15 + lines(name + " 00000") * 17.5 + ITEM_GAP;
     const room = (narrow ? Math.max(H, 520) * 0.5 : H - 2 * PAD_Y - 30) * Math.pow(0.86, tight);
@@ -466,7 +580,7 @@ export function FocusGraph(props: FocusGraphProps) {
           if ((previews.get(part.key) ?? 0) !== row || row >= part.list.length - 1) continue;
           const item = card(part.list[row])!;
           const text = [item.kicker, item.title].filter(Boolean).join(" ");
-          const lines = Math.max(1, Math.ceil(text.length * 6.9 / Math.max(1, sideW - 46)));
+          const lines = Math.max(1, Math.ceil(text.length * 6.9 / Math.max(1, planW - 46)));
           const cost = 12 + lines * 17.5 + ITEM_GAP;
           if (cost > left) continue;
           previews.set(part.key, row + 1);
@@ -475,7 +589,7 @@ export function FocusGraph(props: FocusGraphProps) {
       }
     }
     return { flat: false, parts, out, previews };
-  }, [card, words, sideW, H, tight, narrow, size.w, size.h]);
+  }, [card, words, planW, H, tight, narrow, size.w, size.h]);
 
   // While the reader has a group open or listed the division is kept as it was, so that the group stays where it is.
   const kept = useRef<{ key: string; users: Plan; uses: Plan } | null>(null);
@@ -654,7 +768,7 @@ export function FocusGraph(props: FocusGraphProps) {
       ro.disconnect();
       fonts?.removeEventListener("loadingdone", syncDrawing);
     };
-  }, [readDrawing, key, leftItems, rightItems, sideW, subjectW]);
+  }, [readDrawing, key, leftItems, rightItems, sideW, subjectW, gap, fill?.spread]);
 
   // The pane and its new SVG can commit in different frames. Fit the latest
   // drawing and pane together, after both the HTML and SVG have laid out.
@@ -675,7 +789,7 @@ export function FocusGraph(props: FocusGraphProps) {
     });
     return () => cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drawn, key, size.w, size.h, layoutHeight, model.left, model.right]);
+  }, [drawn, key, size.w, size.h, layoutHeight, model.left, model.right, fill]);
 
   // Drag to pan, two fingers to pinch. A drag that starts on a card and moves is a pan, not a click.
   const drag = useRef<{ x: number; y: number; cx: number; cy: number; far: boolean } | null>(null);
@@ -966,7 +1080,7 @@ export function FocusGraph(props: FocusGraphProps) {
         onFocusCapture={onFocus}
         onDoubleClick={onDoubleClick}
       >
-        <div className={`fg__world${narrow ? " fg__world--narrow" : ""}`} ref={world} style={{ columnGap: gap }}>
+        <div className={`fg__world${narrow ? " fg__world--narrow" : ""}`} ref={world} style={{ columnGap: gap, "--fg-spread": `${fill?.spread ?? 0}px` } as React.CSSProperties}>
           {drawn && (
             <svg className="fg__lines" width={drawn.w} height={drawn.h} aria-hidden="true">
               <defs>
