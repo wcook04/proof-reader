@@ -31,9 +31,14 @@ interface Props {
   /** What the page calls the authors' text. */
   noun?: string;
   topLabel?: string;
-  keys?: ReactNode;
+  /** The keyboard hint under the list; false for none (the calm shell keeps it in its About sheet). */
+  keys?: ReactNode | false;
   /** Optional marks after a section's title, keyed by section id. */
   marks?: Record<string, ReactNode>;
+  /** A numbered section's topic colour number (`--tone-N`), for an edition with topics. */
+  toneOf?: (number: string) => number | undefined;
+  /** The key to the topic colours, under the list. */
+  topicKey?: ReactNode;
 }
 
 interface Block {
@@ -85,7 +90,7 @@ function Snippet({ text, at, length }: { text: string; at: number; length: numbe
   );
 }
 
-export function Contents({ outline, current, open, declarations, files, html, copy, onJump, onTop, onName, onPage, onBlock, onIndex, onClose, onSearch, noun = "paper", topLabel = "Title and abstract", keys, marks }: Props) {
+export function Contents({ outline, current, open, declarations, files, html, copy, onJump, onTop, onName, onPage, onBlock, onIndex, onClose, onSearch, noun = "paper", topLabel = "Title and abstract", keys, marks, toneOf, topicKey }: Props) {
   const list = useRef<HTMLOListElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const blocks = useRef<Block[]>([]);
@@ -220,7 +225,7 @@ export function Contents({ outline, current, open, declarations, files, html, co
           </li>
           {outline.map((entry) => (
             <li key={entry.id} className={entry.level === 3 ? "rail__sub" : ""}>
-              <button type="button" className="rail__item" aria-current={entry.id === current ? "location" : undefined} onClick={() => onJump(entry.id)}>
+              <button type="button" className="rail__item" data-tone={entry.number ? toneOf?.(entry.number) : undefined} aria-current={entry.id === current ? "location" : undefined} onClick={() => onJump(entry.id)}>
                 {entry.number && <span className="rail__no">{entry.number}</span>}
                 <span className="rail__title">{entry.title}</span>
                 {marks?.[entry.id]}
@@ -233,9 +238,10 @@ export function Contents({ outline, current, open, declarations, files, html, co
               <span className="rail__title">Index of Lean declarations</span>
             </button>
           </li>
+          {topicKey && <li className="rail__topics">{topicKey}</li>}
         </ol>
       )}
-      <p className="rail__key">{keys ?? <span>Each number counts a section’s statements with Lean. <kbd>j</kbd> and <kbd>k</kbd> step through them, <kbd>Enter</kbd> opens, <kbd>Esc</kbd> closes, <kbd>g</kbd> switches, <kbd>[</kbd> goes back.</span>}</p>
+      {keys !== false && <p className="rail__key">{keys ?? <span>Each number counts a section’s statements with Lean. <kbd>j</kbd> and <kbd>k</kbd> step through them, <kbd>Enter</kbd> opens, <kbd>Esc</kbd> closes, <kbd>g</kbd> switches, <kbd>[</kbd> goes back.</span>}</p>}
     </nav>
   );
 }

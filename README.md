@@ -89,7 +89,7 @@ A paper is one folder under `papers/`, holding the paper, the authors' Lean proj
 `links.json` that ties passages of the paper to Lean declarations. The paper can be a PDF,
 with a reading copy that `tools/transcribe.py` drafts from it, or a Markdown file.
 
-- [The paper folder](docs/paper-folder.md) lists every file and command.
+- [The paper folder](docs/paper-folder.md) lists the files and commands, including [manuscript argument links](docs/paper-folder.md#manuscript-arguments).
 - [The add-paper guide](skills/add-paper/SKILL.md) is the step-by-step procedure, written
   so that a person or an AI assistant can follow it.
 - [Contributing](CONTRIBUTING.md) covers licences, reporting a wrong link and changing the code.

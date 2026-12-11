@@ -36,7 +36,8 @@ python3 tools/paper.py build              # write the data the site reads
 the Lean version named in the authors' project. It runs the authors' build on your
 machine, so read a project you do not trust before extracting it. `check` and `build`
 need Python 3.11 and Poppler and, for a paper with a `paper.md`, Node with `npm ci` run
-in `web/`. `transcribe.py` also needs `pypdf`.
+in `web/`. PDF reference indexes and `transcribe.py` also need `pypdf`
+(`python -m pip install 'pypdf>=6,<7'`).
 
 ## Markdown papers
 
@@ -73,6 +74,81 @@ same as the paper, more, less, or something different. When a page has compariso
 `fidelity_held` keeps the comparisons in the file and leaves them off the page.
 [What the checks show](what-the-checks-show.md) says what these comparisons are based on.
 
+## Manuscript arguments
+
+An optional `paper_argument` in `links.json` records relationships the manuscript
+states. Each edge points from a passage using an ingredient to the passage
+supplying it. Use `supports` for a proof ingredient, `assumes` for a premise,
+and `cites` for a reference or a proposed route. Give each edge a `because`
+passage where a reader can see the connection and a short explanation in `why`.
+
+```json
+{
+  "paper_argument": {
+    "open": ["arith-premise"],
+    "edges": [
+      {
+        "from": "theorem",
+        "to": "arith-premise",
+        "kind": "assumes",
+        "because": "theorem-statement",
+        "why": "The theorem takes the arithmetic premise as its input."
+      }
+    ]
+  }
+}
+```
+
+All three passage IDs must resolve during `paper.py check`. An ID in `open` must
+be the target of an `assumes` edge. The passage `title` supplies the display
+label, with the first linked declaration's plain title as a default. Use a
+passage title when several steps share one Lean declaration. Keep titles to 40
+characters.
+
+The built `edition.json` adds `paper_argument` with `roots` from the edition's
+claims, titled `nodes`, and the checked `edges`. Passage IDs lead to the paper
+positions and their exact Lean links in the existing `passages` table. The
+usage fields on each declaration supply the Lean dependency graph.
+
+## Numbered PDF index
+
+An optional `numbered_index` object in `links.json` enables an index of numbered
+sections, equations, figures and results in a PDF. Its keys are named
+destinations from `pdfinfo -dests`. Each value can give the item a short
+`title` and a `lean_link` with a `passage` ID and a `relation` of `direct` or
+`related`. A direct link explains the numbered statement or equation in
+Lean. A related link gives context, such as the Lean behind a figure caption.
+Items without Lean links still get PDF destinations.
+
+The index uses the printed kind and number in the PDF. For instance, a
+Hyperref destination named `theorem.6.1` can display as Hypothesis 6.1.
+The full destination ID distinguishes Equation (6.2) from Theorem 6.2.
+The build rejects an unknown destination, missing or ambiguous printed label,
+or unresolved Lean passage. A direct link to an open manuscript premise
+inherits its status.
+
+The built `edition.json` stores the index in PDF reading order. Each entry
+has a one-based `page`, a destination `point`, and a printed `label_rect`
+in PDF points measured from the top-left of the page.
+
+For an indexed PDF, the build reads its internal link annotations into
+`source.json` as `pdf_references`. Each record gives the referring `page`,
+its link `rect` as `[left, top, right, bottom]` to the nearest tenth of a PDF
+point, and a `target` ID in the numbered index. This supports jumps from a
+printed citation and lists of where a numbered item is cited. It covers links
+whose destinations are in the index. A paper can also mention an item without
+embedding a link.
+
+## PDF bibliography
+
+`links.json` can include a `bibliography` object keyed by the PDF's `cite.*`
+destinations. Give each entry its printed `text` (including the reference
+number) and the work's `title` as it appears in that text. The build checks
+the text against the destination and adds the entry's page, line rectangles,
+and original web links with their printed labels to `edition.json`.
+`source.json` adds `pdf_citations` in the same format as `pdf_references`.
+Their targets are bibliography entry IDs.
+
 ## Notes on the Lean and the whole library
 
 A note normally rests on passages of the paper (`because`). A reading note on the Lean itself
@@ -82,6 +158,42 @@ page is built. `"show_also"` in `links.json` lists declarations the page shows a
 passage names them, such as lemmas used only inside proofs, so that the index and the names
 inside a proof can open them. A project whose declaration report is too large to keep can
 commit `generated/lean.json.gz` in place of `generated/lean.json`.
+
+### Written dependency locations
+
+A declaration in the report can supply a `references` list for its written
+dependencies. Each record gives the target declaration `name`, its written
+`text`, a one-based `line`, and zero-based UTF-16 columns `start` and `end`.
+The end column is exclusive. The containing declaration supplies the module
+path. Set `part` to `statement` or `proof`, and `basis` to `source-index`
+for source-resolver output or `reviewed-source` for a location checked directly
+in the source. One dependency can occur in both parts. A definition's body
+counts as part of its statement.
+
+The build validates the written slice, declaration bounds, target dependency
+and overlap. If the report records a module hash in `provenance.modules_sha256`,
+the build also checks that hash before publishing locations from the module.
+The lazy `source.json` holds a `references` map keyed by the declaration
+containing the uses. An empty list is an explicit record for that declaration.
+Each location records a written use whose source the reader can inspect.
+
+### What the reader does with these fields
+
+- A printed cross-reference or citation in the PDF (`pdf_references`, `pdf_citations`)
+  opens a small preview under the link, and the page stays where it was. A numbered
+  item shows its title, a crop of the PDF at its destination and its Lean link. A
+  citation shows its bibliography entry and the entry's web links. Back closes the
+  preview and returns to the same place.
+- Each written dependency in `references` is a link in the Lean source. Following one
+  opens that declaration; Back returns.
+- With a `numbered_index` and no reading copy, the numbered sections form the
+  contents rail.
+- `paper_argument` is drawn in the Argument tab. Proof steps (`supports`) are solid
+  lines, premises (`assumes`) dashed and citations (`cites`) dotted. An open premise
+  has a dashed outline. Clicking a line shows its sentence and goes to its evidence
+  passage.
+- `lean.provenance.author_audit` adds a link to the author's audit report to the
+  credit line.
 
 ## Comparator runs
 

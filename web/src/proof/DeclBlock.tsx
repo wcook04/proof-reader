@@ -142,7 +142,7 @@ export function DeclBlock({ edition, d, passage, exact, open, onToggle, onPassag
       <Axioms edition={edition} d={d} act={act} part={!!exact && (exact[0] > d.line || exact[1] < d.end_line)} />
       <ComparatorFold edition={edition} d={d} names={names} act={act} />
       <div className="decl__code" tabIndex={0} aria-label={`Statement of ${d.id}`}>
-        <LeanCode paper={edition.slug} lines={lines} from={d.line} to={d.statement_end} names={names} self={d.id} exact={exact} act={act} />
+        <LeanCode paper={edition.slug} lines={lines} from={d.line} to={d.statement_end} names={names} self={d.id} exact={exact} act={act} file={d.file} />
       </div>
       {rest > 0 && (
         <>
@@ -151,7 +151,7 @@ export function DeclBlock({ edition, d, passage, exact, open, onToggle, onPassag
           </button>
           {open && (
             <div className="decl__code" tabIndex={0} aria-label={`${word} of ${d.id}`}>
-              <LeanCode paper={edition.slug} lines={lines} from={d.statement_end + 1} to={d.end_line} names={names} self={d.id} exact={exact} act={act} />
+              <LeanCode paper={edition.slug} lines={lines} from={d.statement_end + 1} to={d.end_line} names={names} self={d.id} exact={exact} act={act} file={d.file} />
             </div>
           )}
         </>
@@ -172,7 +172,7 @@ export function DeclBlock({ edition, d, passage, exact, open, onToggle, onPassag
       {d.comment && (
         <div className="decl__comment">
           <p className="decl__label">The authors’ comment above it</p>
-          <LeanCode paper={edition.slug} lines={lines} from={d.comment[0]} to={d.comment[1]} names={names} act={act} />
+          <LeanCode paper={edition.slug} lines={lines} from={d.comment[0]} to={d.comment[1]} names={names} act={act} file={d.file} />
         </div>
       )}
       {!compact && <div className="decl__links">

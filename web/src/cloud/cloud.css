@@ -1,0 +1,251 @@
+/* The whole-proof cloud. One flat ground, the reader's faces, quiet chrome after the Plectis
+   atlas universe map (wcook04/plectis-atlas, site/assets/universe.css). Label sizes are kept in
+   step with faces() in labels.ts, which measures them. */
+
+.cloud {
+  --cl-ground: #f7f2e9;
+  --cl-ink: #1d1823;
+  --cl-muted: #5c5463;
+  --cl-faint: #776e7e;
+  --cl-rule: #ddd2c1;
+  --cl-plate: #fffdf8;
+  --cl-plate-rule: #e3d7c4;
+  --cl-wash: rgb(70 50 20 / 0.06);
+  --cl-open: #9a4a06;
+  --cl-shared: #6b6270;
+  --cl-focus: #3d4476;
+  --cl-shadow: 0 1px 2px rgb(60 40 20 / 0.06), 0 6px 22px rgb(60 40 20 / 0.08);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  background: var(--cl-ground);
+  color: var(--cl-ink);
+  font-family: var(--font-sans, "Source Sans 3 Variable", sans-serif);
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  isolation: isolate;
+}
+.cloud--dark {
+  --cl-ground: #16111d;
+  --cl-ink: #f2eadf;
+  --cl-muted: #b9b1c2;
+  --cl-faint: #9d95a7;
+  --cl-rule: #3a3244;
+  --cl-plate: #211a2a;
+  --cl-plate-rule: #3d3547;
+  --cl-wash: rgb(242 230 212 / 0.07);
+  --cl-open: #f3a43a;
+  --cl-shared: #a9a1b2;
+  --cl-focus: #b3b9ee;
+  --cl-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 26px rgb(0 0 0 / 0.32);
+}
+.cloud__canvas { position: absolute; inset: 0; display: block; }
+.cloud__labels { position: absolute; inset: 0; pointer-events: none; }
+.cloud__status {
+  position: absolute; inset: 0; display: grid; place-items: center; margin: 0;
+  color: var(--cl-muted); font-size: var(--fs-ui, 14px);
+}
+.cloud button { font: inherit; color: inherit; }
+.cloud :focus-visible { outline: 2px solid var(--cl-focus); outline-offset: 2px; }
+
+/* ---- Names on the map ---------------------------------------------------- */
+.cl-label {
+  position: absolute; left: 0; top: 0;
+  display: flex; flex-direction: column; align-items: flex-start;
+  margin: 0; padding: 0; border: 0; background: none;
+  text-align: left; white-space: normal; overflow-wrap: normal;
+  color: var(--cl-ink);
+  opacity: 0; pointer-events: none;
+  transition: opacity 160ms var(--ease-out, ease-out);
+  cursor: pointer;
+  /* A halo of ground keeps a name legible over points without a box. */
+  text-shadow: 0 0 2px var(--cl-ground), 0 0 3px var(--cl-ground), 0 0 6px var(--cl-ground), 0 0 10px var(--cl-ground);
+  will-change: transform;
+}
+.cl-label.is-on { opacity: 1; pointer-events: auto; }
+.cl-label--region { align-items: center; text-align: center; }
+.cl-label__t, .cl-label__s { display: block; }
+.cl-label__s { color: var(--cl-muted); font-family: var(--font-sans, sans-serif); font-weight: 400; }
+.cl-label:hover .cl-label__t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.cl-label.is-on.is-faint { opacity: 0.5; }
+.cl-label.is-on.is-dim { opacity: 0.35; }
+
+.cl-tier-a .cl-label__t { font: 500 25px/29px var(--font-serif, serif); letter-spacing: -0.01em; color: color-mix(in oklab, var(--tone, var(--cl-ink)) 55%, var(--cl-ink)); }
+.cl-tier-a .cl-label__s { font-size: 13px; line-height: 17px; }
+.cl-tier-b .cl-label__t { font: 500 19px/23px var(--font-serif, serif); color: color-mix(in oklab, var(--tone, var(--cl-ink)) 55%, var(--cl-ink)); }
+.cl-tier-b .cl-label__s { font-size: 12.5px; line-height: 16px; }
+.cl-tier-c .cl-label__t { font: 600 14px/18px var(--font-sans, sans-serif); color: color-mix(in oklab, var(--tone, var(--cl-ink)) 40%, var(--cl-ink)); }
+.cl-tier-c .cl-label__s { font-size: 12px; line-height: 15px; }
+.cl-tier-r .cl-label__t { font: 500 15px/18px var(--font-serif, serif); }
+.cl-tier-r .cl-label__s { font-size: 12.5px; line-height: 16px; }
+.cl-tier-r.is-open .cl-label__t, .cl-tier-r.is-open .cl-label__s { color: var(--cl-open); }
+.cl-tier-p .cl-label__t { font: 400 13px/16px var(--font-sans, sans-serif); }
+.cl-tier-m .cl-label__t { font: 400 11.5px/15px var(--font-mono, monospace); color: var(--cl-muted); white-space: nowrap; }
+@media (max-width: 699px) {
+  .cl-tier-a .cl-label__t { font-size: 22px; line-height: 25px; }
+  .cl-tier-b .cl-label__t { font-size: 16px; line-height: 20px; }
+  .cl-tier-c .cl-label__t { font-size: 12px; line-height: 15px; }
+}
+
+.cl-tip {
+  position: absolute; left: 0; top: 0; z-index: 3;
+  padding: 3px 7px; border-radius: 5px;
+  background: var(--cl-plate); box-shadow: 0 0 0 1px var(--cl-plate-rule);
+  font-size: 13px; line-height: 17px; color: var(--cl-ink);
+  pointer-events: none; opacity: 0; white-space: nowrap;
+}
+.cl-tip.is-on { opacity: 1; }
+.cl-tip.is-code { font-family: var(--font-mono, monospace); font-size: 11.5px; }
+
+/* ---- Chrome ---------------------------------------------------------------- */
+.cloud__trail, .cloud__search, .cloud__key, .cloud__zoom, .cloud__card { position: absolute; z-index: 4; }
+.cloud__trail {
+  top: 16px; left: 16px; right: 400px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  pointer-events: none;
+}
+.cloud__trail > * { pointer-events: auto; }
+.cloud__back, .cloud__zoom button, .cloud__card-actions > *, .cloud__why-toggle, .cloud__about-toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 0 12px; border-radius: 8px;
+  border: 1px solid var(--cl-plate-rule); background: var(--cl-plate);
+  font-size: 14px; line-height: 1; cursor: pointer; text-decoration: none; color: var(--cl-ink);
+  transition: background-color 120ms, border-color 120ms;
+}
+.cloud__back:hover, .cloud__zoom button:hover, .cloud__card-actions > *:hover, .cloud__why-toggle:hover, .cloud__about-toggle:hover {
+  background: color-mix(in oklab, var(--cl-plate) 88%, var(--cl-ink));
+}
+.cloud__trail ol {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0;
+  margin: 0; padding: 4px 10px; list-style: none; border-radius: 8px;
+  background: color-mix(in oklab, var(--cl-ground) 82%, transparent);
+  font-size: 15px; line-height: 22px;
+}
+.cloud__trail li { display: inline-flex; align-items: baseline; }
+.cloud__trail li + li::before { content: "›"; margin: 0 8px; color: var(--cl-faint); }
+.cloud__trail li button { padding: 0; border: 0; background: none; color: var(--cl-muted); cursor: pointer; text-decoration: underline; text-decoration-color: var(--cl-rule); text-underline-offset: 3px; }
+.cloud__trail li button:hover { color: var(--cl-ink); text-decoration-color: currentColor; }
+.cloud__trail li span[aria-current] { font-family: var(--font-serif, serif); font-size: 17px; font-weight: 500; }
+
+.cloud__search { top: 16px; right: 16px; width: min(360px, calc(100% - 32px)); }
+.cloud__search input {
+  width: 100%; height: 38px; padding: 0 34px 0 12px; border-radius: 8px;
+  border: 1px solid var(--cl-plate-rule); background: var(--cl-plate); color: var(--cl-ink);
+  font: inherit; font-size: 14px;
+}
+.cloud__search input::placeholder { color: var(--cl-faint); }
+.cloud__search kbd {
+  position: absolute; right: 10px; top: 10px; min-width: 18px; padding: 1px 5px; border-radius: 4px;
+  border: 1px solid var(--cl-rule); color: var(--cl-faint); font: 12px/14px var(--font-sans, sans-serif); text-align: center;
+}
+.cloud__hits {
+  margin: 6px 0 0; padding: 4px; list-style: none; border-radius: 8px;
+  background: var(--cl-plate); box-shadow: 0 0 0 1px var(--cl-plate-rule), var(--cl-shadow);
+  max-height: min(60vh, 420px); overflow: auto;
+}
+.cloud__hits button {
+  display: flex; flex-direction: column; gap: 1px; width: 100%; padding: 7px 9px; border: 0; border-radius: 6px;
+  background: none; text-align: left; cursor: pointer;
+}
+.cloud__hits [aria-selected="true"] button, .cloud__hits button:hover { background: var(--cl-wash); }
+.cloud__hit-t { font-size: 14px; line-height: 18px; }
+.cloud__hit-s { font-size: 12px; line-height: 16px; color: var(--cl-muted); }
+.is-code { font-family: var(--font-mono, monospace); font-size: 0.86em; overflow-wrap: anywhere; }
+
+.cloud__key {
+  left: 16px; bottom: 16px; width: max-content; max-width: calc(100% - 260px);
+  padding: 10px 12px; border-radius: 10px;
+  background: color-mix(in oklab, var(--cl-ground) 88%, transparent);
+  font-size: 13px; line-height: 18px; color: var(--cl-muted);
+}
+.cloud__marks, .cloud__families { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+.cloud__families { margin-top: 6px; }
+.cloud__marks li, .cloud__families li { display: inline-flex; align-items: center; gap: 6px; }
+.cloud__marks b { font-weight: 600; color: var(--cl-ink); font-variant-numeric: tabular-nums; }
+.cloud__families i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.cloud__families i.is-shared { background: var(--cl-shared); }
+.mk { display: inline-block; border-radius: 50%; background: var(--cl-shared); }
+.mk--author { width: 9px; height: 9px; }
+.mk--archive { width: 9px; height: 9px; background: none; box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--cl-shared) 85%, var(--cl-ground)); }
+.mk--gem { width: 5px; height: 5px; margin: 0 2px; background: color-mix(in oklab, var(--cl-shared) 34%, var(--cl-ground)); }
+.mk--open { width: 10px; height: 10px; background: none; border: 1.5px dashed var(--cl-open); }
+.cloud__about-toggle { min-height: 28px; margin-top: 8px; padding: 0 9px; font-size: 13px; }
+.cloud__about-narrow { display: none; }
+@media (max-width: 699px) { .cloud__about-narrow { display: inline; } }
+.cloud__about { max-width: 62ch; margin-top: 8px; }
+.cloud__about p { margin: 0 0 6px; }
+
+.cloud__zoom { right: 16px; bottom: 16px; display: flex; gap: 6px; }
+.cloud__zoom button { min-width: 36px; justify-content: center; }
+
+/* ---- The card ------------------------------------------------------------- */
+.cloud__card {
+  top: 66px; right: 16px; width: min(380px, 30vw); max-height: calc(100% - 140px); overflow: auto;
+  padding: 16px 18px 14px; border-radius: 10px;
+  background: var(--cl-plate); box-shadow: 0 0 0 1px var(--cl-plate-rule), var(--cl-shadow);
+  user-select: text; -webkit-user-select: text; touch-action: auto;
+  border-top: 3px solid var(--tone, var(--cl-shared));
+}
+.cloud__card-close {
+  position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 6px;
+  background: none; font-size: 20px; line-height: 1; color: var(--cl-muted); cursor: pointer;
+}
+.cloud__card-close:hover { background: var(--cl-wash); color: var(--cl-ink); }
+.cloud__card-kind { margin: 0 32px 4px 0; font-size: 13px; line-height: 18px; color: var(--cl-muted); }
+.cloud__card-result { font-family: var(--font-serif, serif); font-size: 15px; color: var(--cl-ink); }
+.cloud__card h2 { margin: 0 24px 4px 0; font: 500 21px/26px var(--font-serif, serif); letter-spacing: -0.005em; text-wrap: balance; }
+.cloud__card h2.is-code { font: 500 15px/21px var(--font-mono, monospace); }
+.cloud__card-name { margin: 0 0 10px; color: var(--cl-muted); }
+.cloud__card code { font-family: var(--font-mono, monospace); font-size: 12px; overflow-wrap: anywhere; color: var(--cl-muted); }
+.cloud__card dl { margin: 10px 0; display: grid; gap: 4px; font-size: 14px; line-height: 19px; }
+.cloud__card dl > div { display: grid; grid-template-columns: 84px 1fr; gap: 8px; }
+.cloud__line { display: inline-block; width: 12px; height: 2px; margin: 0 6px 4px 0; vertical-align: middle; border-radius: 1px; }
+.cloud__line--uses { background: #3d4476; }
+.cloud__line--users { background: #9a4a06; }
+.cloud--dark .cloud__line--uses { background: #b3b9ee; }
+.cloud--dark .cloud__line--users { background: #f3a43a; }
+.cloud__card dt { color: var(--cl-muted); }
+.cloud__card dd { margin: 0; }
+.cloud__card-where { margin: 6px 0; font-size: 14px; line-height: 19px; }
+.cloud__card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.cloud__card-actions .is-primary { background: var(--cl-ink); color: var(--cl-ground); border-color: var(--cl-ink); }
+.cloud__card-actions .is-primary:hover { background: color-mix(in oklab, var(--cl-ink) 86%, var(--cl-ground)); }
+.cloud__why { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--cl-rule); }
+.cloud__why-toggle.is-on { background: var(--cl-wash); }
+.cloud__why-lede { margin: 10px 0 6px; font-size: 13.5px; line-height: 19px; color: var(--cl-muted); }
+.cloud__chain { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.cloud__chain li { display: flex; flex-direction: column; align-items: flex-start; }
+.cloud__chain li button {
+  padding: 3px 0; border: 0; background: none; text-align: left; cursor: pointer; font-size: 14px; line-height: 18px;
+  text-decoration: underline; text-decoration-color: var(--cl-rule); text-underline-offset: 3px;
+}
+.cloud__chain li button:hover { text-decoration-color: currentColor; }
+.cloud__chain li.is-here button { font-weight: 600; text-decoration: none; }
+.cloud__chain-uses { padding-left: 12px; font-size: 12px; line-height: 15px; color: var(--cl-faint); border-left: 1px solid var(--cl-rule); margin-left: 4px; }
+
+/* ---- Narrow screens: the card is a sheet along the bottom ------------------ */
+@media (max-width: 699px) {
+  .cloud__trail { top: 10px; left: 10px; right: 10px; gap: 8px; }
+  .cloud__trail ol { font-size: 13px; line-height: 19px; padding: 2px 6px; }
+  .cloud__trail li span[aria-current] { font-size: 15px; }
+  .cloud__search { top: auto; bottom: 62px; right: 10px; left: 10px; width: auto; }
+  .cloud__search:not(.is-open) { left: auto; width: 150px; }
+  .cloud__search kbd { display: none; }
+  .cloud__hits { position: absolute; bottom: 44px; left: 0; right: 0; }
+  .cloud__key { left: 10px; bottom: 10px; max-width: calc(100% - 150px); padding: 6px 8px; font-size: 12px; }
+  .cloud__key:not(.is-open) .cloud__marks, .cloud__key:not(.is-open) .cloud__families { display: none; }
+  .cloud__key:not(.is-open) { padding: 0; background: none; }
+  .cloud__key:not(.is-open) .cloud__about-toggle { margin-top: 0; min-height: 36px; }
+  .cloud__about-wide { display: none; }
+  .cloud__key.is-open { max-width: calc(100% - 20px); max-height: 70%; overflow: auto; z-index: 6; background: var(--cl-plate); box-shadow: 0 0 0 1px var(--cl-plate-rule), var(--cl-shadow); }
+  .cloud__zoom { right: 10px; bottom: 10px; }
+  .cloud__zoom button:last-child { display: none; }
+  .cloud__card { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 52%; border-radius: 12px 12px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-label { transition: none; }
+}

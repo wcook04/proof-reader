@@ -4,6 +4,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { routeHref } from "../app/router";
+import type { LeanReference } from "../app/edition";
 import { tokenizeLean } from "./leanTokens";
 
 interface Piece {
@@ -65,12 +66,18 @@ export interface LeanActions {
   name(name: string | null): void;
   /** What a person calls this declaration. */
   plain(name: string): string;
+  /**
+   * The names written on one line of a file, where the edition records their exact columns.
+   * Each opens its declaration, however the source spells it.
+   */
+  refs?(file: string, line: number): readonly LeanReference[] | undefined;
 }
 
-export function DeclLink({ paper, name, className, act, children, preview = true }: { paper: string; name: string; className?: string; act: LeanActions; children?: ReactNode; preview?: boolean }) {
+export function DeclLink({ paper, name, className, act, children, preview = true, "data-part": part }: { paper: string; name: string; className?: string; act: LeanActions; children?: ReactNode; preview?: boolean; "data-part"?: string }) {
   return (
     <a
       className={className}
+      data-part={part}
       href={routeHref({ paper, record: name })}
       data-lean-declaration={name}
       onClick={(event) => {
@@ -203,9 +210,78 @@ interface CodeProps {
   exact?: [number, number] | null;
   act?: LeanActions;
   numbers?: boolean;
+  /** The file these lines are from, so that recorded name positions can be found. */
+  file?: string;
 }
 
-export function LeanCode({ paper, lines, from, to, names, self, on, exact, act, numbers = true }: CodeProps) {
+/** A piece of a line, cut where a recorded name begins or ends. */
+interface Cut extends Piece {
+  ref: LeanReference | null;
+}
+
+/** Cut a line's pieces at the recorded columns (UTF-16, end exclusive), so each name is whole. */
+function cutAt(pieces: Piece[], refs: readonly LeanReference[]): Cut[] {
+  const out: Cut[] = [];
+  let col = 0;
+  for (const piece of pieces) {
+    const start = col;
+    const end = col + piece.text.length;
+    col = end;
+    const bounds = new Set([start, end]);
+    for (const r of refs) {
+      if (r.start > start && r.start < end) bounds.add(r.start);
+      if (r.end > start && r.end < end) bounds.add(r.end);
+    }
+    const at = [...bounds].sort((a, b) => a - b);
+    for (let i = 0; i + 1 < at.length; i++) {
+      const a = at[i];
+      const b = at[i + 1];
+      out.push({ text: piece.text.slice(a - start, b - start), kind: piece.kind, ref: refs.find((r) => a >= r.start && b <= r.end) ?? null });
+    }
+  }
+  return out;
+}
+
+export function LeanCode({ paper, lines, from, to, names, self, on, exact, act, numbers = true, file }: CodeProps) {
+  const plainPiece = (piece: Piece, i: number | string) => {
+    // Types take one colour on both pages, so the same name reads the same.
+    const typed = piece.kind === "ident" && /^[A-Z]/.test(piece.text);
+    if (paper && act && names?.has(piece.text)) {
+      if (piece.text === self) return <span key={i} className="source__self">{piece.text}</span>;
+      return <DeclLink key={i} paper={paper} name={piece.text} act={act} preview={false} className={`source__ref${typed ? " lk--type" : ""}`}>{piece.text}</DeclLink>;
+    }
+    if (piece.kind === "space" || piece.kind === "punct") return piece.text;
+    return <span key={i} className={`lk lk--${typed ? "type" : piece.kind}`}>{piece.text}</span>;
+  };
+  /** One line: recorded names as whole links to their declarations, the rest as before. */
+  const written = (line: number): ReactNode[] => {
+    const pieces = lines[line - 1] ?? [];
+    const refs = file ? act?.refs?.(file, line) : undefined;
+    if (!refs?.length || !paper || !act) return pieces.map(plainPiece);
+    const out: ReactNode[] = [];
+    const cuts = cutAt(pieces, refs);
+    for (let i = 0; i < cuts.length; i++) {
+      const cut = cuts[i];
+      if (!cut.ref) {
+        out.push(plainPiece(cut, i));
+        continue;
+      }
+      const ref = cut.ref;
+      const inner: ReactNode[] = [];
+      let j = i;
+      for (; j < cuts.length && cuts[j].ref === ref; j++) {
+        const part = cuts[j];
+        inner.push(part.kind === "space" || part.kind === "punct" ? part.text : <span key={j} className={`lk lk--${part.kind === "ident" && /^[A-Z]/.test(ref.text) ? "type" : part.kind}`}>{part.text}</span>);
+      }
+      i = j - 1;
+      const typed = /^[A-Z]/.test(ref.text.split(".").pop() ?? "");
+      out.push(ref.name === self
+        ? <span key={`r${i}`} className="source__self">{inner}</span>
+        : <DeclLink key={`r${i}`} paper={paper} name={ref.name} act={act} preview={false}
+            className={`source__ref source__ref--written${typed ? " lk--type" : ""}`} data-part={ref.part}>{inner}</DeclLink>);
+    }
+    return out;
+  };
   const rows = [];
   for (let line = from; line <= to; line++) {
     const pieces = lines[line - 1] ?? [];
@@ -216,16 +292,7 @@ export function LeanCode({ paper, lines, from, to, names, self, on, exact, act, 
       <span key={line} className={`source__line${on?.(line) ? " is-on" : ""}${isExact ? " is-exact" : ""}`} data-line={line}>
         {numbers && <span className="source__no" aria-hidden="true">{line}</span>}
         <span className="source__text" style={{ "--indent": indent } as CSSProperties}>
-          {pieces.map((piece, i) => {
-            // Types take one colour on both pages, so the same name reads the same.
-            const typed = piece.kind === "ident" && /^[A-Z]/.test(piece.text);
-            if (paper && act && names?.has(piece.text)) {
-              if (piece.text === self) return <span key={i} className="source__self">{piece.text}</span>;
-              return <DeclLink key={i} paper={paper} name={piece.text} act={act} preview={false} className={`source__ref${typed ? " lk--type" : ""}`}>{piece.text}</DeclLink>;
-            }
-            if (piece.kind === "space" || piece.kind === "punct") return piece.text;
-            return <span key={i} className={`lk lk--${typed ? "type" : piece.kind}`}>{piece.text}</span>;
-          })}
+          {written(line)}
           {"\n"}
         </span>
       </span>,

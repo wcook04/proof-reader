@@ -6,6 +6,13 @@ import { Lockup } from "./Family";
 import { Shelf } from "./Shelf";
 import { loadEdition, type Edition } from "./edition";
 import { PHYSLIB_MAP, readRoute, routeHref, type Route } from "./router";
+import { MAP_RECORD, shellOf } from "./shell";
+
+const MapView = lazy(() => import("./MapView").then((module) => ({ default: module.MapView })));
+
+/** Which page of a paper an address opens: the reader, its statement sheet, or its Map. */
+const pageOf = (route: Route): "reader" | "sheet" | "map" =>
+  route.record === "@sheet" ? "sheet" : route.record === MAP_RECORD && route.paper && shellOf(route.paper).map ? "map" : "reader";
 
 const PhyslibMap = lazy(() => import("../api/PhyslibMap").then((module) => ({ default: module.PhyslibMap })));
 
@@ -20,7 +27,8 @@ export function App() {
       // A paper's page follows its own address; only a change of paper lands here.
       // The statement sheet is a page of its own, so moving to or from it lands here too,
       // as a view transition where the browser has one and the reader has not asked for less motion.
-      const update = () => setRoute((was) => (was.paper === next.paper && (was.record === "@sheet") === (next.record === "@sheet") ? was : next));
+      // The Map is a page of its own too: the reader remounts on the way back and restores its entry.
+      const update = () => setRoute((was) => (was.paper === next.paper && pageOf(was) === pageOf(next) ? was : next));
       const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
       const sheetMove = (readRouteCache.record === "@sheet") !== (next.record === "@sheet") && readRouteCache.paper === next.paper;
       readRouteCache = next;
@@ -39,10 +47,10 @@ export function App() {
       <PhyslibMap />
     </Suspense>
   );
-  return route.paper ? <Loaded key={route.paper} slug={route.paper} sheet={route.record === "@sheet"} /> : <Shelf />;
+  return route.paper ? <Loaded key={route.paper} slug={route.paper} page={pageOf(route)} /> : <Shelf />;
 }
 
-function Loaded({ slug, sheet }: { slug: string; sheet: boolean }) {
+function Loaded({ slug, page }: { slug: string; page: "reader" | "sheet" | "map" }) {
   const [edition, setEdition] = useState<Edition | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -67,6 +75,11 @@ function Loaded({ slug, sheet }: { slug: string; sheet: boolean }) {
     </>
   );
   if (!edition) return <p className="status">Opening the paper…</p>;
-  if (sheet && edition.sheets?.length) return <StatementSheet edition={edition} />;
+  if (page === "sheet" && edition.sheets?.length) return <StatementSheet edition={edition} />;
+  if (page === "map") return (
+    <Suspense fallback={<p className="status">Opening the map…</p>}>
+      <MapView edition={edition} />
+    </Suspense>
+  );
   return <PaperPage edition={edition} />;
 }

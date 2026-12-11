@@ -16,6 +16,8 @@ export interface Passage {
   /** Supplementary proofs compiled against the authors' Lean. */
   checks?: string[];
   title?: string;
+  /** The paper topic this passage belongs to (Edition.topics), from its section. */
+  topic?: string;
   /** Null for Markdown; source_lines give its location. */
   page: number | null;
   last_page: number | null;
@@ -70,6 +72,35 @@ export interface Mention {
   rect: number[];
 }
 
+/** One written dependency token. Columns are zero-based UTF-16 units and end is exclusive. */
+export interface LeanReference {
+  name: string;
+  line: number;
+  start: number;
+  end: number;
+  text: string;
+  part: "statement" | "proof";
+  basis: "source-index" | "reviewed-source";
+}
+
+/** An internal link printed in the PDF, with a target in the numbered index or bibliography. */
+export interface PdfReference {
+  page: number;
+  /** PDF points from the source page's top-left corner. */
+  rect: [number, number, number, number];
+  target: string;
+}
+
+export interface EditionSource {
+  files: Record<string, string>;
+  mentions: Mention[];
+  /** Written references keyed by the declaration whose source contains them. */
+  references?: Record<string, LeanReference[]>;
+  pdf_references?: PdfReference[];
+  /** Written citations whose targets are in the bibliography. */
+  pdf_citations?: PdfReference[];
+}
+
 export interface Claim {
   id: string;
   title: string;
@@ -77,6 +108,74 @@ export interface Claim {
   passage: string;
   lean: string[];
   checks?: string[];
+}
+
+/** Editorial links grounded in the paper. All IDs refer to the edition's passages. */
+export interface PaperArgument {
+  roots: string[];
+  nodes: { id: string; title: string; short?: string; status?: "open" }[];
+  edges: {
+    /** The passage that uses or assumes the ingredient. */
+    from: string;
+    /** The ingredient in the argument, or the passage cited for context. */
+    to: string;
+    kind: "supports" | "assumes" | "cites";
+    /** The passage whose wording supports this relationship. */
+    because: string;
+    why: string;
+  }[];
+}
+
+/** A run the authors report of their own audit file. Proof Reader did not repeat it. */
+export interface AuthorAudit {
+  kind: "author-reported";
+  checked_revision: string;
+  exit_code: number;
+  command: string;
+  procedure?: string;
+  log_url: string;
+  log_sha256?: string;
+  checker_url: string;
+  checker_sha256?: string;
+  /** The declarations the audit file names. */
+  declarations: string[];
+}
+
+/** A numbered item in the source PDF, identified by its named destination. */
+export interface NumberedPdfItem {
+  id: string;
+  kind: "section" | "subsection" | "subsubsection" | "equation" | "figure" | "table"
+    | "theorem" | "lemma" | "proposition" | "corollary" | "hypothesis" | "remark"
+    | "definition" | "example" | "claim" | "conjecture" | "axiom";
+  number: string;
+  label: string;
+  title: string;
+  page: number;
+  /** PDF points from the page's top-left corner. */
+  point: [number, number];
+  label_rect: [number, number, number, number];
+  lean_link?: { passage: string; relation: "direct" | "related" };
+  status?: "open";
+}
+
+/** The printed entry and its original links at a bibliography destination. */
+export interface PdfBibliographyEntry {
+  id: string;
+  label: string;
+  title: string;
+  text: string;
+  page: number;
+  rects: PdfReference["rect"][];
+  links: { url: string; label: string }[];
+}
+
+/** A paper's topics: each family one hue, each topic one shade of it, computed once at build time. */
+export interface EditionTopics {
+  families: { id: string; name: string; hue: number; topics: string[] }[];
+  topics: { id: string; name: string; family: string; sections: string[]; index: number; light: string; dark: string }[];
+  /** The least CIEDE2000 between families and between shades of one family, and the least contrast against the page. */
+  floors: { family: number; shade: number | null; contrast: number };
+  provenance: string;
 }
 
 export interface Declaration {
@@ -107,6 +206,12 @@ export interface Declaration {
   /** The declaration's doc comment, as Lean records it. */
   doc?: string | null;
   passages: string[];
+  /** The topic of the first passage that ties it (Edition.topics). */
+  topic?: string;
+  /** Its short title on the whole proof map, under the printed name ("Sparse samples suffice"). */
+  short?: string;
+  /** The printed name of the numbered result that states it: "Lemma 2.7", "Equation (6.2)". */
+  printed?: string;
   /** Our note: on the passages in `because`, or on the Lean itself (`on: "lean"`); `html` is its typeset form. */
   note: { text: string; because: string[]; on?: "lean"; summary?: string; html?: string } | null;
   /** How the paper's statement stands to this Lean, compared with AI; absent before it was run. */
@@ -177,6 +282,8 @@ export interface Edition {
     doi: string;
     url: string;
     pdf?: string;
+    /** Where the authors publish this PDF, when it differs from the paper's page. */
+    pdf_source?: string;
     markdown?: string;
     licence: string;
     licence_url: string;
@@ -204,10 +311,15 @@ export interface Edition {
     /** Null when the Lean facts were read from the source instead of produced by Lean. */
     version: string | null;
     /** Absent or "lean": names, lines and uses are the output of `paper.py extract`. "source-read": read from the authors' source by hand, pending extraction. */
-    provenance?: { kind: "lean" | "source-read"; text?: string };
+    provenance?: { kind: "lean" | "source-read"; text?: string; revision?: string; author_audit?: AuthorAudit };
     files: Record<string, string>;
   };
   claims: Claim[];
+  /** The paper's topics in families, coloured by tools/topic_colours.ts at build time. */
+  topics?: EditionTopics;
+  paper_argument?: PaperArgument;
+  numbered_index?: NumberedPdfItem[];
+  bibliography?: PdfBibliographyEntry[];
   sheets?: Sheet[];
   passages: Passage[];
   mentions: Mention[];
@@ -313,7 +425,7 @@ export async function loadEdition(slug: string): Promise<Edition> {
 }
 
 /** What only the Lean page, the PDF and a search need, kept out of the first screen. */
-export const loadSource = (slug: string) => json<{ files: Record<string, string>; mentions: Mention[] }>(paperFile(slug, "source.json"));
+export const loadSource = (slug: string) => json<EditionSource>(paperFile(slug, "source.json"));
 export const loadShelf = () => json<{ papers: ShelfItem[] }>(`${base}papers/index.json`);
 
 /** Whether Lean extraction is the default provenance for this edition's declaration records. */

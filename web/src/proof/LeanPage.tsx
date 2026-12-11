@@ -48,11 +48,17 @@ interface Props {
   act: LeanActions;
   /** In the combined pane, a button opens the same thing in the Lean view. */
   onOpenLean?(): void;
+  /** The authors' own figure of their Lean, where the edition has one: a way into it from the Lean. */
+  figure?: { label: string; open(): void };
+  /** No row of tabs on "This step": the file and the index open from the menu, and a slim row leads back. */
+  quietTabs?: boolean;
+  /** Docked under the graph without an "Open its Lean" button: still start at the annotation. */
+  docked?: boolean;
 }
 
 const SHORT_PROOF = 8;
 
-export const LeanPage = memo(function LeanPage({ ref, edition, step, open, startTop, tab, onTab, onPassage, act, onOpenLean }: Props) {
+export const LeanPage = memo(function LeanPage({ ref, edition, step, open, startTop, tab, onTab, onPassage, act, onOpenLean, figure, quietTabs, docked }: Props) {
   const body = useRef<HTMLDivElement>(null);
   const names = useMemo(() => new Set(edition.declarations.map((d) => d.id)), [edition]);
   const typeOf = useMemo(() => {
@@ -128,7 +134,7 @@ export const LeanPage = memo(function LeanPage({ ref, edition, step, open, start
     el.scrollTop = 0;
     // In the combined view start at the annotation, even if the selected Lean lines
     // are farther down than the dock can show at once.
-    const annotated = onOpenLean ? el.querySelector(".decl:has(.decl__note)") : null;
+    const annotated = onOpenLean || docked ? el.querySelector(".decl:has(.decl__note)") : null;
     if (annotated) {
       el.scrollTop = Math.max(0, annotated.getBoundingClientRect().top - el.getBoundingClientRect().top);
       return;
@@ -163,12 +169,19 @@ export const LeanPage = memo(function LeanPage({ ref, edition, step, open, start
 
   return (
     <section className="leaf" aria-label="Lean">
-      <div className="leaf__tabs" role="group" aria-label="What the Lean page shows">
+      {quietTabs ? (visibleTab !== "step" && (
+        <div className="leaf__tabs leaf__tabs--quiet" role="group" aria-label="What the Lean page shows">
+          <button type="button" className="leaf__back" onClick={() => onTab("step")}>This step</button>
+          <button type="button" aria-pressed={visibleTab === "file"} disabled={!hasWholeFile} onClick={() => onTab("file")}>Whole file</button>
+          <button type="button" aria-pressed={visibleTab === "index"} onClick={() => onTab("index")}>Index</button>
+        </div>
+      )) : <div className="leaf__tabs" role="group" aria-label="What the Lean page shows">
         <button type="button" aria-pressed={visibleTab === "step"} onClick={() => onTab("step")}>This step</button>
         <button type="button" aria-pressed={visibleTab === "file"} disabled={!hasWholeFile} onClick={() => onTab("file")}>Whole file</button>
         <button type="button" aria-pressed={visibleTab === "index"} onClick={() => onTab("index")}>Index</button>
         {onOpenLean && <button type="button" className="leaf__open" onClick={onOpenLean}>Open its Lean</button>}
-      </div>
+        {figure && <button type="button" className="leaf__figure" onClick={figure.open}>{figure.label}</button>}
+      </div>}
       <div className={`leaf__body${visibleTab === "step" && supplementary.length > 0 ? " leaf__body--supplementary" : ""}`} ref={body} tabIndex={-1}>
         {visibleTab === "index" ? (
           <AllDeclarations edition={edition} act={act} />
@@ -355,7 +368,7 @@ function WholeFile({ edition, step, act, names, scroller }: { edition: Edition; 
   return (
     <div className="wholefile">
       <p className="wholefile__name">{file}, as the authors published it</p>
-      <LeanCode paper={edition.slug} lines={lines} from={1} to={lines.length} names={names} on={(line) => lit.some((d) => line >= d.line && line <= d.end_line)} exact={step.exact} act={act} />
+      <LeanCode paper={edition.slug} lines={lines} from={1} to={lines.length} names={names} on={(line) => lit.some((d) => line >= d.line && line <= d.end_line)} exact={step.exact} act={act} file={file} />
     </div>
   );
 }

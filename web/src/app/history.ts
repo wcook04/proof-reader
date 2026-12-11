@@ -8,6 +8,8 @@ import type { MapScene } from "../map/canvas/scene";
 
 export type Copy = "reading" | "pdf";
 export type Tab = "step" | "index" | "file";
+/** The whole manuscript argument, or the authors' own labelled figure of their Lean. */
+export type PaneView = "argument" | "portal";
 
 /** What a click holds on the right page. */
 export interface Pin {
@@ -29,6 +31,8 @@ export interface Entry {
   landing?: { passage?: string; decl?: string };
   /** Lean mode. A click goes to it; chosen on the toggle, the Lean follows the text. */
   lean: boolean;
+  /** A view of the whole paper in place of Graph or Lean, where the edition has one. */
+  view?: PaneView;
   /** How this entry was opened, so every way back lands where Back lands. */
   opened: { steps: number; fromGraph: boolean } | null;
   /**

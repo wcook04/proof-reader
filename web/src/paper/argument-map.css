@@ -1,0 +1,30 @@
+/* The manuscript's argument (ArgumentMap.tsx): the Graph view's whole proof map engine on a
+   canvas that fills the pane, with the relation kinds the paper states told apart by line. */
+.argmap { flex: 1; min-height: 0; height: 100%; display: flex; flex-direction: column; font-family: var(--font-sans); }
+.argmap__canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+/* A premise is dashed and a citation dotted; a proof step is the plain thin line (graph-pane.css). */
+.argmap .graph__canvas[data-results] .link--lean_type_dependency { stroke: var(--rel-assumes); stroke-dasharray: calc(5px / var(--k)) calc(3.5px / var(--k)); }
+.argmap .graph__canvas[data-results] .link--formalizes { stroke: var(--rel-formalizes); stroke-width: calc(1.8px / var(--k)); stroke-linecap: round; stroke-dasharray: 0 calc(4.5px / var(--k)); }
+.argmap .head--lean_type_dependency { fill: var(--rel-assumes); }
+.argmap .head--formalizes { fill: var(--rel-formalizes); }
+/* The open premise: its own dashed outline, the same in both themes. */
+.argmap .tree[data-dense] .card.card.card[data-mark="open"] { border: 1.5px dashed var(--rel-assumes-lit); }
+.argmap .tree[data-dense] .card[data-mark="open"] .card__ckick { color: var(--rel-assumes-lit); font-weight: 600; }
+.argmap__tools { top: auto; bottom: 10px; }
+
+.argmap__foot { flex: none; min-height: 36px; padding: 7px 14px; border-top: 1px solid var(--rule); font-size: var(--fs-sm); line-height: 1.4; color: var(--ink-2); }
+.argmap__foot p { margin: 0; }
+.argmap__foot b { color: var(--ink); font-weight: 600; }
+.argmap__foot button { color: var(--lit); text-decoration: underline; text-underline-offset: 3px; }
+.argmap__key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.argmap__key span { display: inline-flex; align-items: center; gap: 6px; }
+.argmap__swatch { display: inline-block; width: 22px; height: 0; border-top: 1.5px solid var(--rel-supports); }
+.argmap__swatch--assumes { border-top: 1.5px dashed var(--rel-assumes); }
+.argmap__swatch--cites { border-top: 2.5px dotted var(--rel-formalizes); }
+.argmap__swatch--open { width: 14px; height: 10px; border: 1.5px dashed var(--rel-assumes-lit); border-radius: 3px; }
+/* A chosen or pointed card's relations off the tree: a few thin curves over the drawing. */
+.argmap__curves { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
+.argmap__curve { fill: none; stroke: var(--rel-supports-lit); stroke-width: 1.4; opacity: 0.9; }
+.argmap__curve--assumes { stroke: var(--rel-assumes-lit); stroke-dasharray: 5 3.5; }
+.argmap__curve--cites { stroke: var(--rel-formalizes-lit); stroke-dasharray: 0 4.5; stroke-linecap: round; stroke-width: 1.8; }
+.argmap__hint { color: var(--ink); font-weight: 600; }

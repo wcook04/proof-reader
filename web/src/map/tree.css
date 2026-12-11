@@ -732,6 +732,73 @@
   border-style: dashed;
 }
 
+/* ---- Proof Reader: topic colours, printed names and chips on a fitted overview -------------
+   From Lean Exposition, site/src/map/tree.css at f0c349a9 (ArgumentTree `fill`, `toneOf`,
+   `kickerOf`). A coloured card keeps the page's card, with a bar of its topic's colour down its
+   left edge; the result's printed name ("Lemma 2.7") sits above its title while every title still
+   reads beside it (data-kickers); too small for words, every card is a chip of its colour. */
+.tree[data-dense] .card[data-toned] .card__compact {
+  padding: calc(4px / var(--k)) calc(var(--pad-x, 6px) / var(--k));
+}
+.card__ckick {
+  display: none;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: calc(10.5px / var(--k));
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-2, var(--ink));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tree[data-dense][data-kickers] .card__ckick {
+  display: block;
+}
+.tree[data-dense] .card.card[data-toned] {
+  --topic-rail: calc(5px / var(--tile-k, 1));
+  background: var(--card);
+  border-color: color-mix(in oklab, var(--card-tone) 30%, var(--card-border));
+  box-shadow: inset var(--topic-rail) 0 0 var(--card-tone);
+  color: var(--ink);
+}
+.tree[data-dense] .card.card[data-toned="inherited"] {
+  border-style: dashed;
+  border-color: var(--card-border);
+  box-shadow: inset var(--topic-rail) 0 0 color-mix(in oklab, var(--card-tone) 55%, var(--card));
+}
+.tree[data-dense] .card[data-toned] .card__ctitle {
+  font-weight: 600;
+  color: var(--ink);
+}
+.tree[data-dense] .card[data-toned="inherited"] .card__ctitle {
+  font-weight: 500;
+  color: var(--ink-2, var(--ink));
+}
+.tree[data-dense] .card[data-toned]:not(.card--root) .card__compact {
+  align-items: flex-start;
+  text-align: left;
+  padding-left: calc((var(--pad-x, 6px) + 5px) / var(--k));
+}
+.tree[data-dense] .card.card.card[data-toned][data-chip] {
+  background: var(--card-tone);
+  border-color: transparent;
+  border-style: solid;
+  box-shadow: none;
+}
+.tree[data-dense] .card.card.card[data-toned="inherited"][data-chip] {
+  background: color-mix(in oklab, var(--card-tone) 62%, var(--ground));
+}
+.tree[data-dense] .card[data-chip] .card__compact {
+  visibility: hidden;
+}
+/* A lit card keeps its topic bar and takes the amber ring outside it; the cards not lit rest. */
+.tree[data-dense] .card.card.card.is-passage[data-toned] {
+  border-color: var(--lit-line);
+  box-shadow: inset var(--topic-rail, 0px) 0 0 var(--card-tone, transparent), 0 0 0 calc(2px / var(--tile-k, 1)) var(--lit-line);
+}
+
 /* ---- Screen-space layer ---------------------------------------------------------------- */
 
 .tree__ui {
@@ -1396,4 +1463,35 @@
 
 .goal-plate__actions a:hover {
   text-decoration-color: currentColor;
+}
+
+/* ---- Proof Reader: topic bands and the main chain ----------------------------------------------
+   A band groups neighbouring cards of one topic in a row: a quiet ground and a thin rule in the
+   topic's colour, named once. The line from the goal to the open premise is drawn heavier. */
+.tree__band {
+  position: absolute;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--ink, #222) 3.5%, transparent);
+  border-top: calc(2px / var(--tile-k, 1)) solid color-mix(in oklab, var(--band-tone) 70%, transparent);
+  pointer-events: none;
+  transition: opacity 160ms var(--ease-out, ease-out);
+}
+.tree__band-name {
+  position: absolute;
+  transform: translateY(calc(-100% - 3px / var(--tile-k, 1)));
+  padding: 0 calc(4px / var(--tile-k, 1));
+  border-radius: calc(4px / var(--tile-k, 1));
+  background: var(--ground);
+  pointer-events: none;
+  font: 600 calc(11px / var(--tile-k, 1))/1.2 var(--font-sans);
+  letter-spacing: 0.02em;
+  color: color-mix(in oklab, var(--band-tone) 75%, var(--ink-2, #555));
+  white-space: nowrap;
+}
+.tree--moving :is(.tree__band, .tree__band-name), .tree--entering :is(.tree__band, .tree__band-name) { opacity: 0; }
+.tree .links-chain .link.link--chain {
+  /* Over every kind's own colour: the chain reads as one line whatever its steps are. */
+  stroke: #c9761a !important;
+  stroke-width: calc(3px / var(--k, 1));
+  opacity: 0.95;
 }

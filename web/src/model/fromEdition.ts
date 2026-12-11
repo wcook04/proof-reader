@@ -100,3 +100,75 @@ export function editionGraph(edition: Edition): ArgGraph {
     boundaries: new Map(),
   };
 }
+
+/**
+ * The paper's numbered results as one map, for an edition whose declarations carry the printed
+ * name of the result they state ("Lemma 2.7"): a card for each numbered result under the main
+ * claim, as Lean Exposition's whole proof map draws a paper's results. A line joins two results
+ * when the upper one's Lean uses the lower one, directly or through Lean helpers that state no
+ * numbered result; it is a statement use when the lower result is named in the upper one's
+ * statement, else a proof use. Null when the edition records no printed names.
+ */
+export function paperResultsGraph(edition: Edition): ArgGraph | null {
+  const goal = edition.claims[0]?.id ?? "";
+  const byId = new Map(edition.declarations.map((d) => [d.id, d]));
+  // The paper's results, as the whole proof map of Lean Exposition draws them: theorems, lemmas and
+  // the hypotheses the paper numbers. A numbered equation that is a Lean definition is an object the
+  // results are about, used by nearly all of them; it stays in the drawing around each step instead.
+  const printed = edition.declarations.filter((d) => d.printed && !isType(d) && (shapeOf(d) === "theorem" || !d.printed.startsWith("Equation")));
+  if (!goal || printed.length < 2) return null;
+  const isPrinted = new Set(printed.map((d) => d.id));
+  const nodes = new Map<string, ArgNode>();
+  const claim = edition.claims[0];
+  nodes.set(claim.id, { papers: {}, region: goal, passedExtraction: true, id: claim.id, ref: claim.id, kind: "goal", kindLabel: "The paper's claim", label: claim.title, status: "external", origin: PAPER });
+  for (const d of printed) nodes.set(d.id, { ...declarationNode(edition, d, goal), label: d.short ?? d.plain });
+  const edges: ArgEdge[] = [];
+  const add = (from: string, to: string, kind: LinkKind) =>
+    edges.push({ key: `${from}→${to}→${kind}`, from, to, kind, linkIds: [`${from}→${to}`], scoped: false, semanticClass: kind });
+  for (const name of claim.lean) if (nodes.has(name)) add(claim.id, name, "formalizes");
+  for (const d of printed) {
+    const reached = new Set<string>();
+    const seen = new Set<string>();
+    const stack = [...d.uses];
+    while (stack.length) {
+      const name = stack.pop()!;
+      if (seen.has(name) || name === d.id) continue;
+      seen.add(name);
+      if (isPrinted.has(name)) {
+        reached.add(name);
+        continue;
+      }
+      const helper = byId.get(name);
+      if (helper) stack.push(...helper.uses);
+    }
+    for (const to of [...reached].sort()) add(d.id, to, d.uses_statement.includes(to) ? "lean_type_dependency" : "supports");
+  }
+  const out = new Map<string, ArgEdge[]>();
+  const into = new Map<string, ArgEdge[]>();
+  for (const id of nodes.keys()) {
+    out.set(id, []);
+    into.set(id, []);
+  }
+  for (const edge of edges) {
+    out.get(edge.from)!.push(edge);
+    into.get(edge.to)!.push(edge);
+  }
+  const members = [...nodes.keys()];
+  return {
+    origins: [
+      { family: "paper", label: "The paper", slot: 1, count: 1 },
+      { family: "lean", label: "Lean", slot: 3, count: printed.length },
+    ],
+    cites: [],
+    nodes,
+    order: members,
+    edges,
+    out,
+    in: into,
+    regions: [{ id: goal, title: claim.title, goal, members }],
+    regionOf: new Map(members.map((id) => [id, goal])),
+    goals: [goal],
+    cyclic: new Set(),
+    boundaries: new Map(),
+  };
+}

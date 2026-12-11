@@ -37,3 +37,24 @@
 .graph__strip button { margin-left: auto; min-height: 30px; padding: 0 10px; border: 1px solid var(--rule-control); border-radius: 6px; font-size: 13px; color: var(--ink); }
 .leaf__tabs .leaf__open { margin-left: auto; color: var(--lit); text-decoration: underline; text-underline-offset: 3px; }
 .graph .fg__name { overflow-wrap: break-word; }
+
+/* The whole map of the paper's results (MapPane `results`, Lean Exposition's fitted overview):
+   thin quiet lines, solid for a use in a Lean proof and finely dashed for a use in a statement,
+   one corner radius for every card, and the topic bar instead of the Lean fill. */
+.graph__canvas[data-results] .link { stroke: var(--rel-supports); stroke-width: calc(1.1px / var(--k)); stroke-dasharray: none; }
+.graph__canvas[data-results] .link--lean_type_dependency { stroke-dasharray: calc(3px / var(--k)) calc(2.5px / var(--k)); }
+.graph__canvas[data-results] .link--lit { stroke: var(--rel-supports-lit); stroke-width: calc(1.8px / var(--k)); }
+.graph__canvas[data-results] .casing { stroke-width: calc(4px / var(--k)); }
+.graph__canvas[data-results] .head { fill: var(--rel-supports); }
+.graph__canvas[data-results] .tree .card.card { border-radius: 4px; }
+
+/* The key to the map of the paper's results: what its two line styles mean, and where they come from. */
+.graph__legend { position: absolute; left: 12px; bottom: 10px; right: 120px; z-index: 2; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font: 400 var(--fs-xs)/1.35 var(--font-sans); color: var(--ink-2); pointer-events: none; }
+.graph__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.graph__swatch { display: inline-block; width: 20px; height: 0; border-top: 1.5px solid var(--rel-supports); }
+.graph__swatch--statement { border-top-style: dashed; }
+/* While a reference in the text is pointed at, its cards light and the rest recede (ArgumentTree is-quiet). */
+.graph__canvas[data-results] .tree .card.is-quiet { opacity: 0.38; }
+.graph__canvas[data-results] .tree .card.is-preview { border-color: var(--lit-line); box-shadow: 0 0 0 1px var(--lit-line); }
+.graph__canvas[data-results] .card { transition: opacity 140ms; }
+@media (prefers-reduced-motion: reduce) { .graph__canvas[data-results] .card { transition: none; } }

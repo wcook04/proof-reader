@@ -1,0 +1,124 @@
+{
+  "about": "Plain names for the major branches of the labelled Figure 11. Each head is the declaration where the branch leaves the dominator tree; `from` says where the words were taken.",
+  "classes": {
+    "author": "Author's module",
+    "archive": "Module rebuilt from the Alpöge–Claude archive",
+    "archive_short": "rebuilt from the Alpöge–Claude archive"
+  },
+  "modules": {
+    "JustRHLean.PsiReduction": "The ψ bound from the truncated explicit formula",
+    "JustRHLean.SamplingPsi": "The inputs of sparse sampling",
+    "JustRHLean.OneShift": "The excess for one shift",
+    "JustRHLean.PowerSampling": "Samples at perfect powers",
+    "JustRHLean.ZetaTaylor": "The expansion at the poles",
+    "JustRHLean.Prop53": "Prime sums of characters with no zero near 1",
+    "JustRHLean.Stage1": "Choosing the prime q ≡ 3 (mod 8)",
+    "JustRHLean.Stage2": "Choosing the prime d for a given q",
+    "JustRHLean.StageClosed": "The two prime choices of Proposition 4.2",
+    "JustRHLean.StageCommon": "Steps shared by the two prime choices",
+    "JustRHLean.WindowAbel": "Summation by parts across a window",
+    "JustRHLean.CosineBlocks": "The cosine bound in every block of integers",
+    "JustRHLean.NearestPoles": "The nearest conjugate pair of poles",
+    "JustRHLean.WeightCountAt": "Choosing the weights at each x"
+  },
+  "modules_from": "Module headers of the same files, rewritten in words where the header cites a TeX label, uses Lean notation, or refers to the author's longer manuscript; each title restates the statement the module's header describes.",
+  "branches": [
+    {
+      "head": "JustRH.explicitFormulaInput",
+      "text": "Truncated explicit formula",
+      "from": "Paper, section Formal verification: \"explicitFormula_closed gives the truncated explicit formula\"; module header of UpstreamBridge.lean"
+    },
+    {
+      "head": "zerosWindow_closed",
+      "text": "Zeros in an interval of bounded length",
+      "from": "Paper, section Formal verification: \"zerosWindow_closed counts zeros in an interval of bounded length\""
+    },
+    {
+      "head": "JustRH.sparse_sampling_of_inputs",
+      "text": "Inputs of sparse sampling",
+      "from": "Module header of SamplingPsi.lean: \"the inputs of sparse sampling\""
+    },
+    {
+      "head": "JustRH.zetaTaylorInput",
+      "text": "Taylor expansion at the poles",
+      "from": "Module header of ZetaTaylor.lean: \"the expansion eq:coefficient-poles\""
+    },
+    {
+      "head": "PI.EF.explicitFormula_of_local",
+      "text": "Assembling the explicit formula",
+      "from": "Archive module PeriodIntegrals/…/ExplicitFormula/Assemble.lean"
+    },
+    {
+      "head": "Formalism.HermitianLattices.Ext.PrimesInProgressions.pnt_progressions_relative_weak_holds",
+      "text": "Primes in progressions",
+      "from": "Archive namespace PrimesInProgressions, module JacobiCharacterSums/PNTFinal.lean"
+    },
+    {
+      "head": "Formalism.HermitianLattices.Ext.PrimesInProgressions.deuring_heilbronn_lossy",
+      "text": "Deuring–Heilbronn repulsion",
+      "from": "Archive modules JacobiCharacterSums/PNTDHB.lean and DeuringHeilbronnFinishTuran.lean"
+    },
+    {
+      "head": "Formalism.HermitianLattices.Ext.PrimesInProgressions.turan_power_sum_bound",
+      "text": "Turán power sums",
+      "from": "Archive module JacobiCharacterSums/TuranPowerSumBound.lean"
+    },
+    {
+      "head": "Formalism.HermitianLattices.Ext.PrimesInProgressions.Dens.log_density_bound",
+      "text": "Zero density",
+      "from": "Archive modules JacobiCharacterSums/PNTDens.lean and ZeroCountFirst.lean"
+    },
+    {
+      "head": "Formalism.HermitianLattices.Ext.PrimesInProgressions.smoothed_explicit_formula",
+      "text": "Smoothed explicit formula",
+      "from": "Archive declaration smoothed_explicit…, module JacobiCharacterSums/PNTExplMain.lean"
+    },
+    {
+      "head": "Formalism.ZeroFreeDirichlet.excBound",
+      "text": "Exceptional zero and Siegel's bound",
+      "from": "Archive modules LandauZeroFreeBounds/SiegelWalfiszAPOfSiegelLower.lean and FinalSiegel.lean"
+    },
+    {
+      "head": "Formalism.HermitianLattices.Ext.LogarithmicIntegralBounds.twist_bound",
+      "text": "Mean squares of twists",
+      "from": "Archive module GL3MeanSquares/…/MSqTwist.lean"
+    },
+    {
+      "head": "Formalism.HermitianLattices.Ext.PrimitiveCharacterCasts.boxCountHyp_outright",
+      "text": "Zero counts in boxes",
+      "from": "Archive module JacobiCharacterSums/CountOut.lean (BoxCountHyp); StageCommon.lean header: \"the upstream box count BoxCountHyp\""
+    },
+    {
+      "head": "Formalism.ZeroFreeDirichlet.zFRDirichlet",
+      "text": "Zero-free region for Dirichlet L-functions",
+      "from": "Archive module LandauZeroFreeBounds/NoZeroComplex.lean (zFRDirichlet)"
+    },
+    {
+      "head": "Formalism.ZF.gzPNT",
+      "text": "Logarithmic derivative near the zero-free region",
+      "from": "Archive module ZeroFreeRegion/LogDerivRegion.lean"
+    },
+    {
+      "head": "Formalism.ZF.zeroFreeRegion",
+      "text": "Zero-free region of ζ",
+      "from": "Archive module ZeroFreeRegion/FinalZFR.lean"
+    }
+  ],
+  "results": {
+    "JustRH.exponential_tail_left": "Lemma 2.1 (z ≤ 1)",
+    "JustRH.exponential_tail_right": "Lemma 2.1 (z ≥ 1)",
+    "JustRH.nearest_poles_ratio": "Lemma 2.3 (r/(σ − 1) → 1)"
+  },
+  "results_from": "Lemma 2.1 states one inequality for z ≤ 1 and one for z ≥ 1, proved as exponential_tail_left and exponential_tail_right; nearest_poles_ratio proves the last sentence of Lemma 2.3, that r/(σ − 1) tends to 1 (CheckPaper1.lean pairs each with its part).",
+  "main_result": "Theorem 6.2",
+  "method_short": "Uses are read from the names in the Lean source by the author's own indexer (source-read), not checked by Lean.",
+  "paper_counts": {
+    "author": 517,
+    "archive": 1550,
+    "gems": 1615,
+    "from": "Paper, section Formal verification (PDF page 28)",
+    "why": {
+      "gems": "with the same indexer at the same revisions, a difference of three not yet traced"
+    }
+  }
+}
