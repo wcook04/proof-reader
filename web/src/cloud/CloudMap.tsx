@@ -34,7 +34,7 @@ import {
   ARCHIVE, AUTHOR, THEMES, buildScene, transposed, chainToMain, onShape, kindWord, moduleWords, nearest, nodeLabel, regionChain, sourceUrl,
   type CloudData, type Scene,
 } from "./data";
-import { placeLabels, resetMeasures, type LabelSpec } from "./labels";
+import { placeLabels, resetMeasures, type Box, type LabelSpec, type Placed } from "./labels";
 import "./cloud.css";
 
 export interface CloudMapProps {
@@ -74,7 +74,46 @@ function reducedMotion(): boolean {
 interface Size { width: number; height: number }
 
 /** Uses of a lit declaration that lead out of view, gathered by the cloud they sit in. */
-interface Stub { region: number; from: number; uses: number; users: number; x: number; y: number; side: "left" | "right" | "above" | "below"; text: string }
+/** Uses of the selected declaration that lead out of view, gathered by the cloud they sit in: the
+ *  direction toward that cloud, and the route drawn, its end and the direction it arrives in. */
+interface Stub {
+  region: number; from: number; uses: number; users: number; text: string;
+  ux: number; uy: number; len: number;
+  x: number; y: number; side: "left" | "right" | "above" | "below";
+  pts: number[]; hx: number; hy: number;
+}
+
+/** Whether the segment (x0, y0)-(x1, y1) meets a box. */
+function segMeetsBox(x0: number, y0: number, x1: number, y1: number, b: Box): boolean {
+  if (Math.max(x0, x1) < b.x0 || Math.min(x0, x1) > b.x1 || Math.max(y0, y1) < b.y0 || Math.min(y0, y1) > b.y1) return false;
+  const ex = x1 - x0, ey = y1 - y0;
+  const c1 = ex * (b.y0 - y0) - ey * (b.x0 - x0), c2 = ex * (b.y0 - y0) - ey * (b.x1 - x0);
+  const c3 = ex * (b.y1 - y0) - ey * (b.x0 - x0), c4 = ex * (b.y1 - y0) - ey * (b.x1 - x0);
+  return !((c1 > 0 && c2 > 0 && c3 > 0 && c4 > 0) || (c1 < 0 && c2 < 0 && c3 < 0 && c4 < 0));
+}
+
+/** Turns (degrees) and bends (share of the length) a stub may take to keep clear of names, the
+ *  plainest first. */
+const STUB_TRIES: [number, number][] = (() => {
+  const out: [number, number, number][] = [];
+  for (const a of [0, 10, -10, 20, -20, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100])
+    for (const b of [0, 0.12, -0.12, 0.24, -0.24, 0.38, -0.38]) out.push([Math.abs(a) + 70 * Math.abs(b), a, b]);
+  return out.sort((p, q) => p[0] - q[0]).map(([, a, b]) => [a, b]);
+})();
+
+/** Whether a convex polygon (x, y pairs; `sign` its orientation) meets a box. */
+function polyMeetsBox(p: { q: Float64Array; x0: number; y0: number; x1: number; y1: number; sign: number }, bx0: number, by0: number, bx1: number, by1: number): boolean {
+  if (p.x1 < bx0 || p.x0 > bx1 || p.y1 < by0 || p.y0 > by1) return false;
+  const q = p.q, n = q.length;
+  const cs = [bx0, by0, bx1, by0, bx1, by1, bx0, by1];
+  for (let j = 0; j < n; j += 2) {
+    const ax = q[j], ay = q[j + 1], ex = q[(j + 2) % n] - ax, ey = q[(j + 3) % n] - ay;
+    let out = true;
+    for (let c = 0; c < 8; c += 2) if ((ex * (cs[c + 1] - ay) - ey * (cs[c] - ax)) * p.sign >= 0) { out = false; break; }
+    if (out) return false;
+  }
+  return true;
+}
 
 /** Signed distance from a screen point into a convex polygon (positive inside). */
 function signedIn(p: Float64Array, x: number, y: number, sign: number): number {
@@ -220,9 +259,146 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     const pad = leaf ? 0.9 * sc.spacing : Math.max(2 * sc.spacing, (b[2] - b[0]) * 0.035);
     // A leaf of a few declarations keeps its neighbours in view, named, so it is not lost in space.
     const half = (leaf ? (sc.data.regions[i].n <= 8 ? 7 : 4) : 9) * sc.spacing;
-    const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
-    const hx = Math.max(half, (b[2] - b[0]) / 2 + pad), hy = Math.max(half * 0.7, (b[3] - b[1]) / 2 + pad);
+    let cx = (b[0] + b[2]) / 2;
+    const cy = (b[1] + b[3]) / 2;
+    let hx = Math.max(half, (b[2] - b[0]) / 2 + pad), hy = Math.max(half * 0.7, (b[3] - b[1]) / 2 + pad);
+    if (leaf) {
+      // ...but no smaller on screen than its outline and names fairly fill: a small leaf comes
+      // closer, as close as an ordinary leaf is framed and no closer.
+      const f = leafFrame(i);
+      if (f) {
+        hx = Math.max(Math.min(half, f.hx), (b[2] - b[0]) / 2 + pad);
+        hy = Math.max(Math.min(half * 0.7, f.hy), (b[3] - b[1]) / 2 + pad);
+        // Names run to the right of their points: the frame leans that way to hold them.
+        cx += Math.max(0, Math.min(f.lean, hx - (b[2] - b[0]) / 2 - pad));
+      }
+    }
     return { x0: cx - hx, y0: cy - hy, x1: cx + hx, y1: cy + hy };
+  }
+
+  /** For a cloud with no parts: the half-sizes (in layout units) of a frame in which its outline
+   *  and its declarations' names take about two thirds of the view, at no closer a zoom than puts
+   *  seven layout spacings across the short side of the view (as an ordinary leaf is framed), and
+   *  how far right the frame leans to hold the names. */
+  function leafFrame(i: number): { hx: number; hy: number; lean: number } | null {
+    const sc = sceneRef.current!;
+    const { width, height } = sizeRef.current;
+    if (!width) return null;
+    const ins = insets();
+    const aw = width - ins.left - ins.right, ah = height - ins.top - ins.bottom;
+    if (aw < 120 || ah < 120) return null;
+    const cap = Math.min(aw, ah) / (7 * sc.spacing);
+    const [bx0, by0, bx1, by1] = sc.data.regions[i].box;
+    const { x } = sc.data.nodes;
+    // Each name's width in pixels, roughly as set (Lean names are cut at 56 characters).
+    const names: [number, number][] = [];
+    for (let j = 0; j < sc.n; j++) {
+      if (sc.leafOf[j] !== i) continue;
+      const res = sc.data.nodes.result[j];
+      let w: number;
+      if (res) w = Math.max(res.label.length * 7.6, (res.title ?? "").length * 6.4) + 16;
+      else {
+        const lab = nodeLabel(sc.data, j);
+        w = Math.min(56, lab.text.length) * (lab.plain ? 6.6 : 7.3) + 12;
+      }
+      names.push([x[j], w]);
+    }
+    const FILL = 0.7, border = 2 * PAD_MAX.focus;
+    let k = cap, over = 0;
+    for (let q = 0; q < 4; q++) {
+      over = 0;
+      for (const [nx, w] of names) over = Math.max(over, (nx - bx1) * k + w);
+      const kw = (FILL * aw - border - over) / Math.max(1e-6, bx1 - bx0);
+      const kh = (FILL * ah - border) / Math.max(1e-6, by1 - by0);
+      k = Math.min(cap, kw, kh);
+      if (k <= 0) return null;
+    }
+    return { hx: aw / (2 * k), hy: ah / (2 * k), lean: over / (2 * k) };
+  }
+
+  /** The whole proof framed as large as its clouds allow: their outlines kept clear of the trail,
+   *  the search, the key and the zoom buttons, rather than of whole bands across the top and
+   *  bottom, and as near the middle of the open map as that allows. */
+  function wholeView(): { x: number; y: number; k: number } {
+    const sc = sceneRef.current!;
+    const s = sizeRef.current;
+    const b = sc.bounds;
+    const base = fitBounds({ x0: b.x0 - 10, y0: b.y0 - 10, x1: b.x1 + 10, y1: b.y1 + 10 },
+      { width: s.width, height: s.height, insets: insets() }, { min: 0.01, max: 100 });
+    if (selectedRef.current >= 0 || !s.width) return base;
+    const polys = sc.kids[0].flatMap((c) => sc.hullOf[c]).filter((p) => p.length >= 6);
+    const obs = chromeBoxes();
+    if (!polys.length) return base;
+    const ins = insets();
+    const m = 8;
+    const fits = (k: number): [number, number] | null => {
+      const g = Math.max(PAD.child, Math.min(PAD_MAX.child, PAD_SPACING.child * sc.spacing * k)) + 6;
+      const txLo = m + g - k * b.x0, txHi = s.width - m - g - k * b.x1;
+      const tyLo = m + g - k * b.y0, tyHi = s.height - m - g - k * b.y1;
+      if (txHi < txLo || tyHi < tyLo) return null;
+      const scaled = polys.map((p) => {
+        const q = new Float64Array(p.length);
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (let j = 0; j < p.length; j += 2) {
+          q[j] = p[j] * k;
+          q[j + 1] = p[j + 1] * k;
+          x0 = Math.min(x0, q[j]); x1 = Math.max(x1, q[j]); y0 = Math.min(y0, q[j + 1]); y1 = Math.max(y1, q[j + 1]);
+        }
+        return { q, x0, y0, x1, y1, sign: orient(q) };
+      });
+      const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+      const px = clamp((ins.left + s.width - ins.right) / 2 - (k * (b.x0 + b.x1)) / 2, txLo, txHi);
+      const py = clamp((ins.top + s.height - ins.bottom) / 2 - (k * (b.y0 + b.y1)) / 2, tyLo, tyHi);
+      // Kept near the middle across: a frame pushed to one side reads as empty space on the other.
+      const sx0 = Math.max(txLo, px - 0.05 * s.width), sx1 = Math.min(txHi, px + 0.05 * s.width);
+      const N = 20;
+      const cands: [number, number, number][] = [[0, px, py]];
+      for (let a = 0; a <= N; a++) for (let c = 0; c <= N; c++) {
+        const tx = sx0 + ((sx1 - sx0) * a) / N, ty = tyLo + ((tyHi - tyLo) * c) / N;
+        cands.push([Math.hypot(tx - px, ty - py), tx, ty]);
+      }
+      cands.sort((u, v) => u[0] - v[0]);
+      for (const [, tx, ty] of cands) {
+        let clear = true;
+        for (const o of obs) {
+          const rx0 = o.x0 - g - tx, ry0 = o.y0 - g - ty, rx1 = o.x1 + g - tx, ry1 = o.y1 + g - ty;
+          if (scaled.some((p) => polyMeetsBox(p, rx0, ry0, rx1, ry1))) { clear = false; break; }
+        }
+        if (clear) return [tx, ty];
+      }
+      return null;
+    };
+    let best: { x: number; y: number; k: number } = base;
+    const first = fits(base.k);
+    if (!first) return base;
+    best = { x: first[0], y: first[1], k: base.k };
+    let lo = base.k, hi = base.k * 1.6;
+    for (let q = 0; q < 9; q++) {
+      const mid = (lo + hi) / 2;
+      const t = fits(mid);
+      if (t) { lo = mid; best = { x: t[0], y: t[1], k: mid }; } else hi = mid;
+    }
+    return best;
+  }
+
+  /** The chrome the whole proof keeps clear of, in map pixels: the trail as far as its words go. */
+  function chromeBoxes(): { x0: number; y0: number; x1: number; y1: number }[] {
+    const wrap = wrapRef.current;
+    if (!wrap) return [];
+    const base = wrap.getBoundingClientRect();
+    const out: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    for (const el of Array.from(wrap.querySelectorAll<HTMLElement>("[data-cl-chrome]"))) {
+      if (el.classList.contains("cloud__card")) continue;
+      const r = el.getBoundingClientRect();
+      let right = r.right;
+      if (el.classList.contains("cloud__trail")) {
+        // At the whole proof the trail is its first button and "Whole proof".
+        const first = el.querySelector("button, a");
+        right = Math.min(r.right, (first ? first.getBoundingClientRect().right : r.left + 160) + 150);
+      }
+      if (right > r.left && r.bottom > r.top) out.push({ x0: r.left - base.left, y0: r.top - base.top, x1: right - base.left, y1: r.bottom - base.top });
+    }
+    return out;
   }
 
   /** The zoom at which a cloud is framed. */
@@ -275,7 +451,12 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     // A selection outside the new focus is let go.
     const s = selectedRef.current;
     if (s >= 0 && r > 0 && !sc.chain[s].includes(r)) clear();
-    if (flyTo) fly(viewFor(regionBox(r)));
+    if (flyTo) {
+      if (r === 0) {
+        const w = wholeView();
+        fly(zoomIdentity.translate(w.x, w.y).scale(w.k));
+      } else fly(viewFor(regionBox(r)));
+    }
     schedule();
   }
 
@@ -670,21 +851,20 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     }
     ctx.stroke();
     ctx.globalAlpha = 1;
+    const arrows: { text: string; pts: number[] }[] = [];
     for (const s of stubsRef.current) {
-      if (!marks.stubs.has(s.region)) continue;
-      const ax = t.applyX(x[s.from]), ay = t.applyY(y[s.from]);
-      const ux = s.x - ax, uy = s.y - ay, len = Math.hypot(ux, uy) || 1;
-      const bx = ax + (ux / len) * Math.min(len, 16 + radius[cls[s.from]]), by = ay + (uy / len) * Math.min(len, 16 + radius[cls[s.from]]);
+      if (!marks.stubs.has(s.region) || s.pts.length < 4) continue;
+      arrows.push({ text: s.text, pts: s.pts });
       ctx.strokeStyle = s.uses ? th.uses : th.users;
       ctx.lineWidth = 1.4;
       ctx.setLineDash([2, 3]);
       ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.lineTo(s.x, s.y);
+      ctx.moveTo(s.pts[0], s.pts[1]);
+      for (let q = 2; q < s.pts.length; q += 2) ctx.lineTo(s.pts[q], s.pts[q + 1]);
       ctx.stroke();
       ctx.setLineDash([]);
-      // An arrowhead at the far end, pointing out of view.
-      const hx = ux / len, hy = uy / len, hs = 6;
+      // An arrowhead at the far end, pointing the way the stub arrives.
+      const hx = s.hx, hy = s.hy, hs = 6;
       ctx.fillStyle = ctx.strokeStyle;
       ctx.beginPath();
       ctx.moveTo(s.x + hx * 2, s.y + hy * 2);
@@ -693,6 +873,8 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       ctx.closePath();
       ctx.fill();
     }
+    // For the tests: the stubs as drawn, in map pixels.
+    if (wrapRef.current) (wrapRef.current as HTMLDivElement & { __arrows?: unknown }).__arrows = arrows;
   }
 
   /** Whether a declaration is named and clickable on its own: it belongs to the focused cloud
@@ -752,16 +934,11 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
   }
 
   /** Stubs for the uses of a declaration that lead out of view: one per cloud they sit in, the
-   *  largest first, from the declaration toward that cloud and out past the focused cloud's edge. */
+   *  largest first, from the declaration toward that cloud. Their routes are drawn by routeStub once
+   *  the names are placed. */
   function stubsFor(sc: Scene, from: number, far: Map<number, { uses: number; users: number; x: number; y: number }>): Stub[] {
     const t = viewRef.current;
-    const { width, height } = sizeRef.current;
-    const ins = insets();
-    const L = levelRef.current;
     const ax = t.applyX(sc.data.nodes.x[from]), ay = t.applyY(sc.data.nodes.y[from]);
-    const hull = L > 0 ? screenHull(sc, L) : null;
-    const sign = hull && hull.length >= 6 ? orient(hull) : 1;
-    const pad = padPx("focus");
     const list = [...far.entries()].sort((a, b) => b[1].uses + b[1].users - (a[1].uses + a[1].users)).slice(0, 6);
     const out: Stub[] = [];
     for (const [region, e] of list) {
@@ -772,21 +949,72 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       if (len < 1) continue;
       ux /= len;
       uy /= len;
+      const label = sc.data.regions[region].label;
+      const text = e.uses && e.users ? `Uses ${fmt.format(e.uses)}, used by ${fmt.format(e.users)}, in ${label}` : e.uses ? `Uses ${fmt.format(e.uses)} in ${label}` : `Used by ${fmt.format(e.users)} in ${label}`;
+      out.push({ region, from, uses: e.uses, users: e.users, text, ux, uy, len, x: ax, y: ay, side: "right", pts: [], hx: ux, hy: uy });
+    }
+    return out;
+  }
+
+  /** A stub's route: from beside its declaration out past the focused cloud's border, inside the
+   *  map's frame, turned and bent as little as keeps it clear of `boxes` (the names on the map).
+   *  Sets the stub's points, end, arrival direction and the side its count goes on. */
+  function routeStub(sc: Scene, s: Stub, boxes: Box[], start: number) {
+    const t = viewRef.current;
+    const { width, height } = sizeRef.current;
+    const ins = insets();
+    const L = levelRef.current;
+    const ax = t.applyX(sc.data.nodes.x[s.from]), ay = t.applyY(sc.data.nodes.y[s.from]);
+    const hull = L > 0 ? screenHull(sc, L) : null;
+    const sign = hull && hull.length >= 6 ? orient(hull) : 1;
+    const pad = padPx("focus");
+    const lim = (lo: number, hi: number, u: number, p: number) => (u > 0 ? (hi - p) / u : u < 0 ? (lo - p) / u : Infinity);
+    const base = Math.atan2(s.uy, s.ux);
+    const N = 22;
+    let best: { pts: number[]; hits: number; x: number; y: number; hx: number; hy: number } | null = null;
+    for (const [turn, bend] of STUB_TRIES) {
+      const a = base + (turn * Math.PI) / 180;
+      const ux = Math.cos(a), uy = Math.sin(a);
       // Out to the focused cloud's border and a little beyond, inside the map's frame.
       let d = 70;
       if (hull && hull.length >= 6) {
         for (d = 20; d < 2000; d += 6) if (signedIn(hull, ax + ux * d, ay + uy * d, sign) < -pad - 4) break;
         d += 22;
       }
-      const lim = (lo: number, hi: number, u: number, p: number) => (u > 0 ? (hi - p) / u : u < 0 ? (lo - p) / u : Infinity);
-      d = Math.min(d, len, lim(ins.left + 12, width - ins.right - 12, ux, ax), lim(ins.top + 12, height - ins.bottom - 12, uy, ay));
-      if (d < 36) d = 36;
-      const label = sc.data.regions[region].label;
-      const text = e.uses && e.users ? `Uses ${fmt.format(e.uses)}, used by ${fmt.format(e.users)}, in ${label}` : e.uses ? `Uses ${fmt.format(e.uses)} in ${label}` : `Used by ${fmt.format(e.users)} in ${label}`;
-      const side = Math.abs(ux) >= Math.abs(uy) ? (ux > 0 ? "right" : "left") : uy > 0 ? "below" : "above";
-      out.push({ region, from, uses: e.uses, users: e.users, x: ax + ux * d, y: ay + uy * d, side, text });
+      d = Math.min(d, Math.max(s.len, 70), lim(ins.left + 12, width - ins.right - 12, ux, ax), lim(ins.top + 12, height - ins.bottom - 12, uy, ay));
+      if (d < start + 24) continue;
+      const ex = ax + ux * d, ey = ay + uy * d;
+      const cx = (ax + ex) / 2 - uy * bend * d, cy = (ay + ey) / 2 + ux * bend * d;
+      const pts: number[] = [];
+      let inFrame = true;
+      for (let q = 0; q <= N; q++) {
+        const u = q / N, v = 1 - u;
+        const px = v * v * ax + 2 * v * u * cx + u * u * ex, py = v * v * ay + 2 * v * u * cy + u * u * ey;
+        if (Math.hypot(px - ax, py - ay) < start && q < N) continue;
+        if (px < 6 || py < 6 || px > width - 6 || py > height - 6) inFrame = false;
+        pts.push(px, py);
+      }
+      if (!inFrame || pts.length < 6) continue;
+      let hits = 0;
+      for (let q = 2; q < pts.length && hits < 99; q += 2) {
+        for (const o of boxes) if (segMeetsBox(pts[q - 2], pts[q - 1], pts[q], pts[q + 1], o)) hits++;
+      }
+      if (!best || hits < best.hits) {
+        const hl = Math.hypot(ex - cx, ey - cy) || 1;
+        best = { pts, hits, x: ex, y: ey, hx: (ex - cx) / hl, hy: (ey - cy) / hl };
+        if (!hits) break;
+      }
     }
-    return out;
+    if (!best) {
+      const ex = ax + s.ux * (start + 30), ey = ay + s.uy * (start + 30);
+      best = { pts: [ax + s.ux * start, ay + s.uy * start, ex, ey], hits: 0, x: ex, y: ey, hx: s.ux, hy: s.uy };
+    }
+    s.pts = best.pts;
+    s.x = best.x;
+    s.y = best.y;
+    s.hx = best.hx;
+    s.hy = best.hy;
+    s.side = Math.abs(best.hx) >= Math.abs(best.hy) ? (best.hx > 0 ? "right" : "left") : best.hy > 0 ? "below" : "above";
   }
 
   function updateLabels(sc: Scene, lit: Uint8Array | null, mask: Uint8Array | null, radius: number[], resultR: number, partFill: Map<number, string>) {
@@ -842,7 +1070,8 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       if (L > 0) {
         // The focused cloud's own name, quietly, along its top edge: the context the parts sit in.
         const r = regions[L];
-        const sx = t.applyX((r.box[0] + r.box[2]) / 2), sy = t.applyY(r.box[1]) - padPx("focus") - 4;
+        // Centred on its line, so half a line above the border as well.
+        const sx = t.applyX((r.box[0] + r.box[2]) / 2), sy = t.applyY(r.box[1]) - padPx("focus") - 14;
         if (sy > 0 && sy < height) {
           specs.push({ id: `q${L}`, kind: "region", tier: "q", text: r.label, x: sx, y: sy, anchor: "centre", priority: PRI.region - 1, region: L, faint: true });
         }
@@ -885,13 +1114,6 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
         dim: !!lit && !lit[i],
       });
     }
-    // Uses that lead out of view: a count at the end of each stub, which goes to that cloud.
-    for (const s of stubsRef.current) {
-      specs.push({
-        id: `s${s.region}`, kind: "stub", tier: "s", text: s.text, x: s.x, y: s.y, anchor: "left", side: s.side,
-        priority: PRI.result - 10 + s.uses + s.users, region: s.region, halo: ground,
-      });
-    }
     // Declarations of the focused cloud itself: plain titles first, Lean names once there is room.
     // In a chain, or around a selection, every lit step in view is named.
     const spacingPx = sc.spacing * t.k;
@@ -932,7 +1154,26 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       const sx = t.applyX(x[i]), sy = t.applyY(y[i]), rr = resultR * 1.5 + 3;
       if (sx > -rr && sx < width + rr && sy > -rr && sy < height + rr) keep.push({ x0: sx - rr, y0: sy - rr, x1: sx + rr, y1: sy + rr });
     }
-    const placed = placeLabels(specs, width, height, reserved(), t.k, keep);
+    const chrome = reserved();
+    const placed = placeLabels(specs, width, height, chrome, t.k, keep);
+    // Uses that lead out of view: each stub routed clear of the names now placed and of the chrome,
+    // then a count at its end, which goes to that cloud, clear of them and of the stubs before it.
+    if (stubsRef.current.length) {
+      const taken: Box[] = [...chrome, ...keep, ...placed.flatMap((p) => (p.box ? [p.box] : []))];
+      const start = 14 + (sc.isResult[stubsRef.current[0].from] ? resultR * 1.3 : radius[sc.data.nodes.cls[stubsRef.current[0].from]]);
+      for (const s of stubsRef.current) {
+        routeStub(sc, s, taken, start);
+        const got: Placed[] = placeLabels([{
+          id: `s${s.region}`, kind: "stub", tier: "s", text: s.text, x: s.x, y: s.y, anchor: "left", side: s.side,
+          priority: PRI.result - 10 + s.uses + s.users, region: s.region, halo: ground,
+        }], width, height, taken, t.k);
+        if (!got.length) continue;
+        placed.push(got[0]);
+        if (got[0].box) taken.push(got[0].box);
+        // Later stubs keep off this one's line too.
+        for (let q = 0; q < s.pts.length; q += 2) taken.push({ x0: s.pts[q] - 3, y0: s.pts[q + 1] - 3, x1: s.pts[q] + 3, y1: s.pts[q + 1] + 3 });
+      }
+    }
     // Write the overlay: reuse elements, fade the rest out.
     const seen = new Set<string>();
     for (const p of placed) {
@@ -1081,11 +1322,11 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
         // The leaf framed whole, with the declaration inside the frame; a wide view for the Reader.
         const b = regionBox(leaf);
         const { x, y } = sc.data.nodes;
-        const m = 4 * sc.spacing;
+        const m = 2.5 * sc.spacing;
         const box = { x0: Math.min(b.x0, x[i] - m), y0: Math.min(b.y0, y[i] - m), x1: Math.max(b.x1, x[i] + m), y1: Math.max(b.y1, y[i] + m) };
         if (wide) {
-          const g = 0.08 * Math.max(box.x1 - box.x0, box.y1 - box.y0);
-          box.x0 -= g; box.x1 += g; box.y0 -= g; box.y1 += g;
+          const gx = 0.07 * (box.x1 - box.x0), gy = 0.07 * (box.y1 - box.y0);
+          box.x0 -= gx; box.x1 += gx; box.y0 -= gy; box.y1 += gy;
         }
         fly(viewFor(box));
       });
@@ -1156,11 +1397,7 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     const canvas = canvasRef.current;
     if (!wrap || !canvas || !scene) return;
     const fitWhole = () => {
-      const s = sizeRef.current;
-      const b = scene.bounds;
-      const pad = 10;
-      const v = fitBounds({ x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad },
-        { width: s.width, height: s.height, insets: insets() }, { min: 0.01, max: 100 });
+      const v = wholeView();
       fitKRef.current = v.k;
       return zoomIdentity.translate(v.x, v.y).scale(v.k);
     };

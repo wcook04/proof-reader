@@ -15,6 +15,10 @@
   --cl-shared: #6b6270;
   --cl-focus: #3d4476;
   --cl-shadow: 0 1px 2px rgb(60 40 20 / 0.06), 0 6px 22px rgb(60 40 20 / 0.08);
+  /* A dimmed name: the muted ink this far toward what it sits on, about 4.6:1 against it. */
+  --cl-dim: 87%;
+  /* A name that steps back while a declaration is lit: quieter still, about 3.3:1. */
+  --cl-recede: 72%;
   position: relative;
   width: 100%;
   height: 100%;
@@ -42,6 +46,8 @@
   --cl-shared: #a9a1b2;
   --cl-focus: #b3b9ee;
   --cl-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 26px rgb(0 0 0 / 0.32);
+  --cl-dim: 74%;
+  --cl-recede: 58%;
 }
 .cloud__canvas { position: absolute; inset: 0; display: block; }
 .cloud__labels { position: absolute; inset: 0; pointer-events: none; }
@@ -74,8 +80,11 @@
 .cl-word { white-space: nowrap; }
 .cl-label__s { color: var(--cl-muted); font-family: var(--font-sans, sans-serif); font-weight: 400; }
 .cl-label:hover .cl-label__t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.cl-label.is-on.is-faint { opacity: 0.5; }
-.cl-label.is-on.is-dim { opacity: 0.35; }
+.cl-label.is-on.is-faint .cl-label__t,
+.cl-label.is-on.is-faint .cl-label__s { color: color-mix(in oklab, var(--cl-muted) var(--cl-recede), var(--halo, var(--cl-ground))); }
+/* Dimmed names stay legible: a colour mixed toward the ground under them, never a see-through name. */
+.cl-label.is-on.is-dim .cl-label__t,
+.cl-label.is-on.is-dim .cl-label__s { color: color-mix(in oklab, var(--cl-muted) var(--cl-dim), var(--halo, var(--cl-ground))); }
 
 .cl-label__t { font-size: calc(var(--fs) * var(--s, 1)); line-height: calc(var(--lh) * var(--s, 1)); }
 /* Kept in step with faces() in labels.ts: the title is set at --fs × --s, where --s is the fit. */
@@ -98,9 +107,8 @@
 /* A cloud beside the focus: named quietly, in italic. */
 .cl-tier-x { --fs: 15px; --lh: 18px; }
 .cl-tier-x .cl-label__t { font-family: var(--font-serif, serif); font-style: italic; color: var(--cl-faint); }
-.cl-label.is-on.cl-tier-x.is-faint { opacity: 0.4; }
 /* The sub-cloud under the pointer or the arrow keys: its name in full ink, underlined. */
-.cl-label.is-hot .cl-label__t { color: var(--cl-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.cl-label.is-on.is-hot .cl-label__t, .cl-label.is-on.is-faint.is-hot .cl-label__t { color: var(--cl-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .cl-tier-r { --fs: 15px; --lh: 18px; }
 .cl-tier-r .cl-label__t { font-family: var(--font-serif, serif); font-weight: 500; }
 .cl-tier-r .cl-label__s { font-size: 12.5px; line-height: 16px; }

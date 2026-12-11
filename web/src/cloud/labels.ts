@@ -50,6 +50,8 @@ export interface Placed {
   sub: boolean;
   /** A callout's leader, from the name to its cloud, in screen pixels. */
   leader?: [number, number, number, number];
+  /** The room the name takes, with its margin, in screen pixels. */
+  box?: Box;
 }
 
 interface Face { weight: string; size: number; family: string; line: number; subSize: number; subLine: number; maxW: number }
@@ -134,7 +136,7 @@ function balanced(text: string, f: string, n: number, maxW: number): { n: number
   return lines(text, f, hi);
 }
 
-interface Box { x0: number; y0: number; x1: number; y1: number }
+export interface Box { x0: number; y0: number; x1: number; y1: number }
 
 /** Signed distance from (x, y) to inside a convex polygon: positive inside, by its nearest edge. */
 function inside(p: Float64Array, x: number, y: number, sign: number): number {
@@ -206,7 +208,7 @@ export function placeLabels(specs: LabelSpec[], vw: number, vh: number, reserved
       const got = fitInside(spec, f, k, (b) => free(b) && !marks.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0), vw, vh);
       if (got) {
         boxes.push(got.box);
-        placed.push(got.placed);
+        placed.push({ ...got.placed, box: got.box });
       }
       continue;
     }
@@ -246,7 +248,7 @@ export function placeLabels(specs: LabelSpec[], vw: number, vh: number, reserved
     if (!box || !at) continue;
     if (spec.tier === "m") names++;
     boxes.push(box);
-    placed.push({ spec, x: at[0], y: at[1], maxW: w + 1, scale: 1, sub: !!spec.sub });
+    placed.push({ spec, x: at[0], y: at[1], maxW: w + 1, scale: 1, sub: !!spec.sub, box });
   }
   return placed;
 }
