@@ -15,7 +15,8 @@ Opens the Map on a running reader and, at 1440x900 and 2560x1440, light and dark
   7. hovers a cloud, checking its name and size show and the hover repaint keeps to a frame;
   8. opens a declaration from the Reader and from the search, checking the trail ends at its leaf;
 and at every step counts names that overlap each other or cross the map's edge (the rule of
-tests/cloud_labels.py). Every count must be 0. Shots of each step go to --shots.
+tests/cloud_labels.py) and, wherever a declaration is selected, dashed arrows to other clouds
+that run through a name. Every count must be 0. Shots of each step go to --shots.
 
     cd web && npx vite --port 5184 &
     python tests/cloud_drill.py [--url http://localhost:5184/] [--shots DIR]
@@ -50,6 +51,33 @@ COUNT = """() => {
     }
   }
   return { names: shown.length, overlaps, cut };
+}"""
+
+# Dashed arrows to other clouds (as the map drew them, in map pixels) that run through a name on
+# the map other than the arrow's own count.
+CROSS = """() => {
+  const el = document.querySelector('.cloud');
+  const box = el.getBoundingClientRect();
+  const arrows = el.__arrows || [];
+  const names = [...document.querySelectorAll('.cl-label.is-on')]
+    .filter((e) => parseFloat(getComputedStyle(e).opacity) > 0.01)
+    .map((e) => { const r = e.getBoundingClientRect(); return { text: e.innerText.replace(/\\n/g, ' '), x0: r.left - box.left, y0: r.top - box.top, x1: r.right - box.left, y1: r.bottom - box.top }; });
+  const meets = (x0, y0, x1, y1, b) => {
+    if (Math.max(x0, x1) < b.x0 || Math.min(x0, x1) > b.x1 || Math.max(y0, y1) < b.y0 || Math.min(y0, y1) > b.y1) return false;
+    const ex = x1 - x0, ey = y1 - y0;
+    const c = [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].map(([x, y]) => ex * (y - y0) - ey * (x - x0));
+    return !(c.every((v) => v > 0) || c.every((v) => v < 0));
+  };
+  const hits = [];
+  for (const a of arrows) {
+    for (const n of names) {
+      if (n.text === a.text) continue;
+      for (let q = 2; q < a.pts.length; q += 2) {
+        if (meets(a.pts[q - 2], a.pts[q - 1], a.pts[q], a.pts[q + 1], n)) { hits.push([a.text, n.text]); break; }
+      }
+    }
+  }
+  return { arrows: arrows.length, hits };
 }"""
 
 # The region tree as the map reads it: quiet regions fold into their parent.
@@ -204,9 +232,11 @@ class Run:
             self.fail(f"{view}: the trail wraps onto a second line")
         self.page.wait_for_timeout(450)  # names that arrive fade in over 160 ms
         r = self.page.evaluate(COUNT)
-        n = len(r["overlaps"]) + len(r["cut"])
+        x = self.page.evaluate(CROSS) if self.state()["card"] else {"arrows": 0, "hits": []}
+        r["crossings"] = x["hits"]
+        n = len(r["overlaps"]) + len(r["cut"]) + len(x["hits"])
         self.bad += n
-        self.rows.append((f"{self.w}x{self.h} {self.scheme}", view, r["names"], len(r["overlaps"]), len(r["cut"])))
+        self.rows.append((f"{self.w}x{self.h} {self.scheme}", view, r["names"], len(r["overlaps"]), len(r["cut"]), x["arrows"], len(x["hits"])))
         if n:
             print(f"  {self.w}x{self.h} {self.scheme} {view}: {json.dumps(r, ensure_ascii=False)}")
         if shot and self.shots:
@@ -416,10 +446,13 @@ def main() -> int:
                 page.context.close()
         browser.close()
     width = max(len(r[1]) for r in rows)
-    print(f"{'viewport':<16} {'view':<{width}} names overlaps cut")
+    print(f"{'viewport':<16} {'view':<{width}} names overlaps cut arrows crossings")
     for r in rows:
-        print(f"{r[0]:<16} {r[1]:<{width}} {r[2]:>5} {r[3]:>8} {r[4]:>3}")
-    print(f"{len(rows)} views; failures, overlapping pairs and cut names in all: {bad}")
+        print(f"{r[0]:<16} {r[1]:<{width}} {r[2]:>5} {r[3]:>8} {r[4]:>3} {r[5]:>6} {r[6]:>9}")
+    crossings = sum(r[6] for r in rows)
+    arrows = sum(r[5] for r in rows)
+    print(f"{arrows} arrows to other clouds on selected-declaration views; arrow-to-name crossings: {crossings}")
+    print(f"{len(rows)} views; failures, overlapping pairs, cut names and crossings in all: {bad}")
     return 0 if bad == 0 else 1
 
 
