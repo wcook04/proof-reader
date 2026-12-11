@@ -82,6 +82,11 @@
 .cl-tier-b .cl-label__s { font-size: 12.5px; line-height: 16px; }
 .cl-tier-c .cl-label__t { font: 600 14px/18px var(--font-sans, sans-serif); color: color-mix(in oklab, var(--tone, var(--cl-ink)) 40%, var(--cl-ink)); }
 .cl-tier-c .cl-label__s { font-size: 12px; line-height: 15px; }
+.cl-tier-q .cl-label__t { font: italic 400 16px/20px var(--font-serif, serif); color: var(--cl-muted); }
+.cl-label.is-on.cl-tier-q { opacity: 0.85; cursor: default; }
+.cl-tier-q:hover .cl-label__t { text-decoration: none; }
+/* The sub-cloud under the pointer or the arrow keys: its name in full ink, underlined. */
+.cl-label.is-hot .cl-label__t { color: var(--cl-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .cl-tier-r .cl-label__t { font: 500 15px/18px var(--font-serif, serif); }
 .cl-tier-r .cl-label__s { font-size: 12.5px; line-height: 16px; }
 .cl-tier-r.is-open .cl-label__t, .cl-tier-r.is-open .cl-label__s { color: var(--cl-open); }
@@ -91,6 +96,7 @@
   .cl-tier-a .cl-label__t { font-size: 22px; line-height: 25px; }
   .cl-tier-b .cl-label__t { font-size: 16px; line-height: 20px; }
   .cl-tier-c .cl-label__t { font-size: 12px; line-height: 15px; }
+  .cl-tier-q .cl-label__t { font-size: 14px; line-height: 17px; }
 }
 
 .cl-tip {
@@ -102,6 +108,10 @@
 }
 .cl-tip.is-on { opacity: 1; }
 .cl-tip.is-code { font-family: var(--font-mono, monospace); font-size: 11.5px; }
+.cl-tip--cloud { display: flex; flex-direction: column; padding: 5px 9px 6px; }
+.cl-tip__t { font: 500 15px/19px var(--font-serif, serif); }
+.cl-tip__s { font-size: 12px; line-height: 15px; color: var(--cl-muted); }
+.cloud__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; white-space: nowrap; }
 
 /* ---- Chrome ---------------------------------------------------------------- */
 .cloud__trail, .cloud__search, .cloud__key, .cloud__zoom, .cloud__card { position: absolute; z-index: 4; }
@@ -131,6 +141,7 @@
 .cloud__trail li + li::before { content: "›"; margin: 0 8px; color: var(--cl-faint); }
 .cloud__trail li button { padding: 0; border: 0; background: none; color: var(--cl-muted); cursor: pointer; text-decoration: underline; text-decoration-color: var(--cl-rule); text-underline-offset: 3px; }
 .cloud__trail li button:hover { color: var(--cl-ink); text-decoration-color: currentColor; }
+.cloud__trail li button.cloud__trail-more { padding: 0 4px; text-decoration: none; letter-spacing: 0.08em; }
 .cloud__trail li span[aria-current] { font-family: var(--font-serif, serif); font-size: 17px; font-weight: 500; }
 
 .cloud__search { top: 16px; right: 16px; width: min(360px, calc(100% - 32px)); }

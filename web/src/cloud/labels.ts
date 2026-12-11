@@ -7,8 +7,9 @@
 export interface LabelSpec {
   id: string;
   kind: "region" | "result" | "node";
-  /** a: a family; b: a topic or result region; c: a group; r: a numbered result; p: a plain title; m: a Lean name */
-  tier: "a" | "b" | "c" | "r" | "p" | "m";
+  /** a: a family; b: a large sub-cloud; c: a small one; q: the focused cloud's own quiet name;
+   *  r: a numbered result; p: a plain title; m: a Lean name */
+  tier: "a" | "b" | "c" | "q" | "r" | "p" | "m";
   text: string;
   sub?: string;
   x: number;
@@ -23,6 +24,8 @@ export interface LabelSpec {
   faint?: boolean;
   dim?: boolean;
   open?: boolean;
+  /** The cloud under the pointer or the arrow keys. */
+  hot?: boolean;
 }
 
 export interface Placed {
@@ -45,6 +48,7 @@ export function faces(narrow: boolean): Record<LabelSpec["tier"], Face> {
     a: { font: `500 ${Math.round(25 * s)}px ${SERIF}`, line: Math.round(29 * s), subFont: `400 13px ${SANS}`, subLine: 17, maxW: narrow ? 220 : 320 },
     b: { font: `500 ${Math.round(19 * s)}px ${SERIF}`, line: Math.round(23 * s), subFont: `400 12.5px ${SANS}`, subLine: 16, maxW: narrow ? 200 : 270 },
     c: { font: `600 ${Math.round(14 * s)}px ${SANS}`, line: Math.round(18 * s), subFont: `400 12px ${SANS}`, subLine: 15, maxW: narrow ? 180 : 230 },
+    q: { font: `italic 400 ${Math.round(16 * s)}px ${SERIF}`, line: Math.round(20 * s), subFont: `400 12px ${SANS}`, subLine: 15, maxW: narrow ? 220 : 420 },
     r: { font: `500 15px ${SERIF}`, line: 18, subFont: `400 12.5px ${SANS}`, subLine: 16, maxW: narrow ? 170 : 230 },
     p: { font: `400 13px ${SANS}`, line: 16, subFont: `400 12px ${SANS}`, subLine: 15, maxW: narrow ? 150 : 210 },
     m: { font: `400 11.5px ${MONO}`, line: 15, subFont: `400 11px ${MONO}`, subLine: 14, maxW: 400 },
@@ -110,11 +114,14 @@ export function placeLabels(specs: LabelSpec[], vw: number, vh: number, reserved
     const sub = spec.sub ? lines(spec.sub, f.subFont, maxW) : { n: 0, w: 0 };
     const w = Math.ceil(Math.max(main.w, sub.w)) + 2;
     const h = main.n * f.line + sub.n * f.subLine;
-    const pad = spec.tier === "a" || spec.tier === "b" ? 8 : spec.tier === "m" ? 10 : spec.tier === "r" ? 7 : 4;
+    const pad = spec.tier === "a" || spec.tier === "b" || spec.tier === "q" ? 8 : spec.tier === "m" ? 10 : spec.tier === "r" ? 7 : 4;
     // Where the name may go, in order of preference.
     const spots: [number, number][] = [];
     if (spec.anchor === "centre") {
-      spots.push([spec.x - w / 2, spec.y - h / 2], [spec.x - w / 2, spec.y - h * 1.35], [spec.x - w / 2, spec.y + h * 0.35]);
+      // A cloud's name: on its anchor, then a little above, below or to either side, so a name
+      // that a numbered result's label sits on still finds room on its own cloud.
+      spots.push([spec.x - w / 2, spec.y - h / 2], [spec.x - w / 2, spec.y - h * 1.35], [spec.x - w / 2, spec.y + h * 0.35],
+        [spec.x - w / 2, spec.y - h * 2.1], [spec.x - w / 2, spec.y + h * 1.1], [spec.x - w * 0.95, spec.y - h / 2], [spec.x - w * 0.05, spec.y - h / 2]);
     } else {
       const r = spec.r ?? 0;
       const px = spec.x - r - 4; // the point itself
