@@ -12,9 +12,11 @@ const KEY = "proof-reader-pane-5";
 /** The drawing takes up to this much of the pane before the reader moves the divider. */
 const OPENING = 0.7;
 const GRAPH_MIN = 0.15;
-const MIN_LEAN_HEIGHT = 144;
-/** The most of the pane a drawing grows into from spare room, beyond the height it needs. */
-const GROW_MAX = 0.6;
+/** The least room the drawing keeps under a long note: past this the note scrolls instead. */
+const GRAPH_FLOOR = 0.26;
+const GRAPH_FLOOR_PX = 190;
+/** How much of the Lean statement the note keeps in view before the rest scrolls. */
+const STATEMENT_ROOM = 124;
 const GRAPH_MAX = 0.85;
 const pull = (value: number) => Math.max(GRAPH_MIN, Math.min(GRAPH_MAX, value));
 
@@ -82,12 +84,12 @@ export const ProofPage = memo(function ProofPage({ caption, reading, graph, lean
   const setFitHeight = useCallback((needs: number, grow = needs) => setFit((was) => (was.needs === needs && was.grow === grow ? was : { needs, grow })), []);
   const dock = !plain && !leanOpen && !view;
   const availableHeight = layout.dock * paneHeight;
-  // As in Lean Exposition's paired pane: the dock is no taller than its content and the drawing has
-  // the rest. A longer dock scrolls above a drawing that has the height it needs, down to the dock's
-  // least height, and grows from spare room (fit.grow, FocusGraph's FILL_MAX) up to GROW_MAX of the pane.
-  const graphLimit = paneHeight - Math.min(MIN_LEAN_HEIGHT, leanHeight ?? MIN_LEAN_HEIGHT);
+  // As in the other readers' paired pane: the note above the graph is shown whole first, and the
+  // drawing takes whatever is left, fitting itself to that room (grouping or shrinking if it must).
+  // Only when the note would leave the drawing less than its floor does the note scroll.
+  const graphFloor = Math.max(GRAPH_FLOOR_PX, GRAPH_FLOOR * paneHeight);
   const share = !layout.dockManual && fitHeight > 0 && paneHeight > 0 && leanHeight !== undefined
-    ? Math.min(graphLimit, Math.max(fitHeight, paneHeight - leanHeight, Math.min(fit.grow, GROW_MAX * paneHeight))) / paneHeight
+    ? Math.min(GRAPH_MAX * paneHeight, Math.max(graphFloor, paneHeight - leanHeight)) / paneHeight
     : layout.dock;
   useLayoutEffect(() => {
     const element = panes.current;
@@ -100,7 +102,12 @@ export const ProofPage = memo(function ProofPage({ caption, reading, graph, lean
       const divider = element.querySelector<HTMLElement>(".proof__handle");
       if (!body) return;
       const top = body.getBoundingClientRect().top;
-      const bottom = Math.max(top, ...Array.from(body.children, (child) => child.getBoundingClientRect().bottom));
+      // The note is what must be read whole: the heading, the annotation and the first lines of the
+      // Lean statement. The proof below it scrolls, so a long proof never squeezes the graph.
+      const code = body.querySelector<HTMLElement>(".decl__code");
+      const bottom = code
+        ? Math.min(code.getBoundingClientRect().bottom, code.getBoundingClientRect().top + STATEMENT_ROOM)
+        : Math.max(top, ...Array.from(body.children, (child) => child.getBoundingClientRect().bottom));
       const chrome = lean.clientHeight - body.clientHeight + (divider?.offsetHeight ?? 0);
       setLeanHeight(Math.ceil(bottom - top + body.scrollTop + chrome));
     };
