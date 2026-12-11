@@ -3,6 +3,7 @@ and with a recomputation of the uses from graph.json."""
 
 import gzip
 import json
+import math
 import random
 import re
 import sys
@@ -160,6 +161,134 @@ class CloudMap(unittest.TestCase):
 
     def test_size(self):
         self.assertLess(len(gzip.compress(self.raw)), 2_000_000)
+
+    # ---- the derived hierarchy
+
+    def members(self) -> list[list[int]]:
+        out = [[] for _ in self.regions]
+        for k, g in enumerate(self.nodes["group"]):
+            r = g
+            while r >= 0:
+                out[r].append(k)
+                r = self.regions[r]["parent"]
+        return out
+
+    def test_every_declaration_is_in_exactly_one_leaf(self):
+        regions = self.regions
+        leaves = {i for i, r in enumerate(regions) if not r["children"]}
+        self.assertEqual(len(self.nodes["group"]), self.n)
+        for k, g in enumerate(self.nodes["group"]):
+            self.assertIn(g, leaves, self.nodes["name"][k])
+        held = [0] * len(regions)
+        for g in self.nodes["group"]:
+            held[g] += 1
+        for i in leaves:
+            self.assertGreater(held[i], 0, regions[i]["label"])
+        # n and counts of every region are the sums over the leaves inside it.
+        for i, r in enumerate(regions):
+            if r["children"]:
+                self.assertEqual(r["n"], sum(regions[c]["n"] for c in r["children"]), r["label"])
+                self.assertEqual(r["counts"], [sum(regions[c]["counts"][j] for c in r["children"]) for j in range(3)], r["label"])
+            else:
+                self.assertEqual(r["n"], held[i], r["label"])
+
+    def test_children_depth_and_parent_agree(self):
+        regions = self.regions
+        for i, r in enumerate(regions):
+            self.assertEqual(r["depth"], 0 if i == 0 else regions[r["parent"]]["depth"] + 1, r["label"])
+            for c in r["children"]:
+                self.assertEqual(regions[c]["parent"], i)
+            self.assertEqual(sorted(r["children"]), sorted(j for j, s in enumerate(regions) if s["parent"] == i))
+            if "head" in r:
+                self.assertEqual(r["kind"], "result")
+                self.assertIn(str(r["head"]), self.nodes["result"])
+            if r["kind"] == "part":
+                self.assertIn(r["how"], ("class", "module", "namespace", "uses", "order"), r["label"])
+
+    def test_fanout_and_leaf_size_bounds(self):
+        for r in self.regions:
+            self.assertLessEqual(len(r["children"]), cloud_map.FAN_MAX, r["label"])
+            self.assertNotEqual(len(r["children"]), 1, f"{r['label']}: a chain of one child is merged")
+            if not r["children"]:
+                self.assertLessEqual(r["n"], cloud_map.LEAF_MAX, r["label"])
+        self.assertGreaterEqual(max(r["depth"] for r in self.regions), 5, "the derived levels exist")
+
+    def test_names_are_plain_and_distinct(self):
+        numbered = re.compile(r"(?i)^(cluster|group|part|community|region)\s*\d+$|\b(cluster|community)\s*\d")
+        for i, r in enumerate(self.regions):
+            label = r["label"]
+            self.assertTrue(label.strip(), f"region {i} has no name")
+            self.assertFalse(numbered.search(label), label)
+            self.assertFalse(RAW.search(label), label)
+            self.assertFalse(label[0].isascii() and label[0].islower(), label)  # ζ may open a title
+            siblings = [self.regions[c]["label"] for c in r["children"]]
+            self.assertEqual(len(siblings), len(set(siblings)), f"{label}: {siblings}")
+            for c in r["children"]:  # derived parts; the named levels keep the edition's names
+                if self.regions[c]["kind"] == "part":
+                    self.assertNotEqual(self.regions[c]["label"], label, "a part is not named as its parent")
+
+    def test_children_lie_inside_their_parent(self):
+        for r in self.regions:
+            x0, y0, x1, y1 = r["box"]
+            for c in r["children"]:
+                cx0, cy0, cx1, cy1 = self.regions[c]["box"]
+                self.assertTrue(x0 <= cx0 and y0 <= cy0 and cx1 <= x1 and cy1 <= y1, self.regions[c]["label"])
+
+    def test_sibling_hulls_do_not_overlap(self):
+        # Two convex hulls are apart when some axis separates their points; the layout keeps
+        # siblings apart along one of its 16 directions, and hull edge normals cover the rest.
+        members = self.members()
+        x, y = self.nodes["x"], self.nodes["y"]
+        axes = [(math.cos(math.pi * i / 16), math.sin(math.pi * i / 16)) for i in range(16)]
+
+        def hull(ks):
+            pts = sorted({(x[k], y[k]) for k in ks})
+            if len(pts) < 3:
+                return pts
+            cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+            lo, up = [], []
+            for p in pts:
+                while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
+                    lo.pop()
+                lo.append(p)
+            for p in reversed(pts):
+                while len(up) >= 2 and cross(up[-2], up[-1], p) <= 0:
+                    up.pop()
+                up.append(p)
+            return lo[:-1] + up[:-1]
+
+        hulls = [hull(m) for m in members]
+
+        def apart(a, b) -> bool:
+            normals = list(axes)
+            for h in (a, b):
+                for i in range(len(h)):
+                    (px, py), (qx, qy) = h[i], h[(i + 1) % len(h)]
+                    if (px, py) != (qx, qy):
+                        normals.append((py - qy, qx - px))
+            for ux, uy in normals:
+                sa = [px * ux + py * uy for px, py in a]
+                sb = [px * ux + py * uy for px, py in b]
+                if max(sa) < min(sb) or max(sb) < min(sa):
+                    return True
+            return False
+
+        checked = 0
+        for r in self.regions:
+            kids = r["children"]
+            for i in range(len(kids)):
+                for j in range(i + 1, len(kids)):
+                    a, b = kids[i], kids[j]
+                    self.assertTrue(apart(hulls[a], hulls[b]),
+                                    f"{self.regions[a]['label']} and {self.regions[b]['label']} in {r['label']}")
+                    checked += 1
+        self.assertGreater(checked, 500)
+
+    def test_two_builds_are_identical(self):
+        with tempfile.TemporaryDirectory() as out:
+            portal = portal_graph.build(FOLDER, self.edition, Path(out))
+            cloud_map.build(FOLDER, self.edition, portal, Path(out))
+            self.assertEqual((Path(out) / "cloud.json").read_bytes(), self.raw)
 
 
 if __name__ == "__main__":

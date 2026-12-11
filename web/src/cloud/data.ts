@@ -23,6 +23,11 @@ export interface CloudRegion {
   quiet: boolean;
   /** For a numbered result's region: the result's declaration. */
   head?: number;
+  /** Optional (newer cloud.json): depth below the whole proof, child regions, and whether it is a leaf.
+   *  When absent they are derived from `parent`. */
+  depth?: number;
+  children?: number[];
+  leaf?: boolean;
 }
 
 export interface CloudData {
@@ -60,6 +65,8 @@ export interface CloudData {
     title: Record<string, string>;
     passages: Record<string, string[]>;
     result: Record<string, { label: string; title: string }>;
+    /** Optional (newer cloud.json): each declaration's leaf region. Derived from `group` when absent. */
+    leaf?: number[];
   };
   edges: number[];
   regions: CloudRegion[];
@@ -169,12 +176,46 @@ export interface Scene {
   search: { text: string; node?: number; region?: number }[];
   /** Median distance from a declaration to its nearest neighbour, in layout units. */
   spacing: number;
-  /** The soft field behind each named region: its points' convex hull, region by region. */
-  hulls: { region: number; depth: number; pts: Float64Array; colour: Record<"light" | "dark", string> }[];
+  /** Named child regions (quiet ones folded into their parent), in data order. */
+  kids: number[][];
+  /** The nearest named region at or above each region (a quiet region gives its parent). */
+  named: Int32Array;
+  /** Each declaration's leaf: the deepest named region holding it. */
+  leafOf: Int32Array;
+  /** Each named region's own cloud: the convex hull of its points (x, y pairs; one or two points
+   *  for a tiny group), drawn with a round border into a soft blob. The layout packs siblings as
+   *  separate convex blobs, so these do not overlap. */
+  hullOf: Float64Array[][];
+  /** The focused cloud's outline: the union of its sub-clouds' hulls and a point for each
+   *  declaration it holds outside them, so the outline hugs its parts without empty wedges. */
+  shapes: Float64Array[][];
+  /** Per theme, per region: the flat colours its cloud is drawn in. */
+  paint: Record<"light" | "dark", RegionPaint[]>;
+  /** Per theme, per class: the grey a declaration outside the focused cloud is drawn in. */
+  grey: Record<"light" | "dark", { fill: string; ring: string | null }[]>;
+}
+
+/** A cloud's colours, each already mixed with the ground so nested clouds stay opaque and cheap. */
+export interface RegionPaint {
+  /** The focused cloud's own field. */
+  focus: string;
+  /** A sub-cloud of the focused cloud. */
+  soft: string;
+  /** A sub-cloud's own parts, a step deeper in tone. */
+  inner: string;
+  /** A sub-cloud under the pointer. */
+  hot: string;
+  /** The crisp outline. */
+  edge: string;
+  /** Outside the focus: desaturated. */
+  grey: string;
+  greyHot: string;
+  greyEdge: string;
 }
 
 /** Andrew's monotone chain: the convex hull of a point set, as x, y pairs. */
 function hull(px: number[], py: number[]): Float64Array {
+  if (px.length < 3) return Float64Array.from(px.flatMap((x, i) => [x, py[i]]));
   const idx = px.map((_, i) => i).sort((a, b) => px[a] - px[b] || py[a] - py[b]);
   const cross = (o: number, a: number, b: number) => (px[a] - px[o]) * (py[b] - py[o]) - (py[a] - py[o]) * (px[b] - px[o]);
   const lower: number[] = [], upper: number[] = [];
@@ -216,14 +257,25 @@ export function buildScene(data: CloudData): Scene {
     inL[data.edges[i + 1]].push(data.edges[i]);
   }
   const regions = data.regions;
-  const children: number[][] = regions.map(() => []);
-  const depth = regions.map(() => 0);
+  const children: number[][] = regions.map((r) => (r.children ? r.children.slice() : []));
+  const depth = regions.map((r) => r.depth ?? 0);
+  const given = regions.some((r) => r.children);
+  // Parents may come after their children in a file: derive depth by walking up.
   regions.forEach((r, i) => {
-    if (r.parent >= 0) {
-      children[r.parent].push(i);
-      depth[i] = depth[r.parent] + 1;
+    if (r.parent >= 0 && !given) children[r.parent].push(i);
+    if (r.depth === undefined) {
+      let d = 0;
+      for (let q = r.parent; q >= 0 && d < 64; q = regions[q].parent) d++;
+      depth[i] = d;
     }
   });
+  const named = new Int32Array(regions.length);
+  regions.forEach((_, i) => {
+    let q = i;
+    while (q > 0 && regions[q].quiet) q = regions[q].parent;
+    named[i] = Math.max(0, q);
+  });
+  const kids = children.map((list) => list.filter((c) => !regions[c].quiet && regions[c].n > 0));
   const chainOf = (g: number) => {
     const c: number[] = [];
     for (let r = g; r >= 0; r = regions[r].parent) c.unshift(r);
@@ -300,29 +352,63 @@ export function buildScene(data: CloudData): Scene {
   near.sort((a, b) => a - b);
   const spacing = near[Math.floor(near.length / 2)] ?? 4;
 
-  // Fields behind the families, their topics and results, and their modules.
+  const leafOf = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    const given = data.nodes.leaf?.[i];
+    leafOf[i] = named[given !== undefined && given >= 0 ? given : data.nodes.group[i]];
+  }
+
+  // Each named region's cloud: its own convex hull, and, for an outline, its parts' hulls.
   const members: number[][] = regions.map(() => []);
   for (let i = 0; i < n; i++) for (const r of chain[i]) members[r].push(i);
-  const hulls: Scene["hulls"] = [];
-  const FIELD = [0, 0.9, 0.84, 0.8, 0.77, 0.74, 0.72];
-  regions.forEach((r, i) => {
-    const d = depth[i];
-    if (d < 1 || d > 6 || r.quiet || members[i].length < 3) return;
+  const hullOf: Float64Array[][] = regions.map((_, i) =>
+    i === 0 || named[i] !== i || !members[i].length ? [] : [hull(members[i].map((k) => x[k]), members[i].map((k) => y[k]))]);
+  const shapes: Float64Array[][] = regions.map((_, i) => {
+    if (!hullOf[i].length) return [];
+    if (!kids[i].length) return hullOf[i];
+    const out = kids[i].flatMap((c) => hullOf[c]);
+    // Declarations held directly (in quiet parts), each as a point.
+    for (const k of members[i]) {
+      let q = data.nodes.group[k];
+      while (q >= 0 && q !== i && !kids[i].includes(q)) q = regions[q].parent;
+      if (q === i) out.push(Float64Array.of(x[k], y[k]));
+    }
+    return out;
+  });
+  const paint = { light: [] as RegionPaint[], dark: [] as RegionPaint[] };
+  const grey = { light: [] as { fill: string; ring: string | null }[], dark: [] as { fill: string; ring: string | null }[] };
+  const toneOf = regions.map((r, i) => {
+    if (r.tone !== undefined && r.tone >= 0) return r.tone;
     const tally = new Map<number, number>();
     for (const k of members[i]) tally.set(data.nodes.tone[k], (tally.get(data.nodes.tone[k]) ?? 0) + 1);
     let tone = -1, most = -1;
     for (const [t, c] of tally) if (c > most) { most = c; tone = t; }
-    const colour = { light: "", dark: "" };
-    for (const theme of ["light", "dark"] as const) {
-      const th = THEMES[theme];
-      const base = tone >= 0 ? parseOklch(data.topics[tone][theme]) : th.neutral;
-      colour[theme] = css(mix(base, th.groundRgb, theme === "dark" ? FIELD[d] + 0.02 : FIELD[d]));
-    }
-    hulls.push({ region: i, depth: d, pts: hull(members[i].map((k) => x[k]), members[i].map((k) => y[k])), colour });
+    return tone;
   });
+  for (const theme of ["light", "dark"] as const) {
+    const th = THEMES[theme];
+    const g = th.groundRgb;
+    const dark = theme === "dark";
+    for (let c = 0; c < 3; c++) {
+      grey[theme].push({ fill: css(mix(th.neutral, g, Math.min(0.86, FADE[c] + 0.32))), ring: c === ARCHIVE ? css(mix(th.neutral, g, 0.5)) : null });
+    }
+    regions.forEach((_, i) => {
+      const base = toneOf[i] >= 0 ? parseOklch(data.topics[toneOf[i]][theme]) : th.neutral;
+      paint[theme].push({
+        focus: css(mix(base, g, dark ? 0.9 : 0.92)),
+        soft: css(mix(base, g, dark ? 0.82 : 0.86)),
+        inner: css(mix(base, g, dark ? 0.77 : 0.82)),
+        hot: css(mix(base, g, dark ? 0.7 : 0.76)),
+        edge: css(mix(base, g, dark ? 0.35 : 0.3)),
+        grey: css(mix(th.neutral, g, dark ? 0.94 : 0.93)),
+        greyHot: css(mix(th.neutral, g, dark ? 0.86 : 0.85)),
+        greyEdge: css(mix(th.neutral, g, 0.5)),
+      });
+    });
+  }
 
   return {
-    data, n, spacing, hulls,
+    data, n, spacing, kids, named, leafOf, hullOf, shapes, paint, grey,
     out: outL.map((l) => Int32Array.from(l)),
     inn: inL.map((l) => Int32Array.from(l)),
     chain, children, depth, inEdition, isResult, grid, cell,
@@ -402,4 +488,36 @@ export function nodeLabel(data: CloudData, i: number): { text: string; plain: bo
   if (title) return { text: title, plain: true };
   const name = data.nodes.name[i];
   return { text: name.slice(name.lastIndexOf(".") + 1) || name, plain: false };
+}
+
+/** Whether a world point lies on a cloud: on any of its pieces, grown by `pad`. */
+export function onShape(shape: Float64Array[], wx: number, wy: number, pad: number): boolean {
+  for (const p of shape) if (inHull(p, wx, wy, pad)) return true;
+  return false;
+}
+
+/** Whether a world point lies inside a convex hull, or within `pad` of its edge. */
+export function inHull(p: Float64Array, wx: number, wy: number, pad: number): boolean {
+  const m = p.length / 2;
+  if (m === 0) return false;
+  let pos = 0, neg = 0, best = Infinity;
+  for (let a = 0; a < m; a++) {
+    const b = (a + 1) % m;
+    const ax = p[2 * a], ay = p[2 * a + 1], bx = p[2 * b], by = p[2 * b + 1];
+    const ex = bx - ax, ey = by - ay;
+    const cr = ex * (wy - ay) - ey * (wx - ax);
+    if (cr > 0) pos++;
+    else if (cr < 0) neg++;
+    const len = ex * ex + ey * ey;
+    const u = len ? Math.max(0, Math.min(1, ((wx - ax) * ex + (wy - ay) * ey) / len)) : 0;
+    best = Math.min(best, Math.hypot(ax + u * ex - wx, ay + u * ey - wy));
+  }
+  return (m >= 3 && (pos === 0 || neg === 0)) || best <= pad;
+}
+
+/** The regions from the whole proof down to `r`, outermost first. */
+export function regionChain(data: CloudData, r: number): number[] {
+  const out: number[] = [];
+  for (let q = r; q >= 0 && out.length < 64; q = data.regions[q].parent) out.unshift(q);
+  return out;
 }
