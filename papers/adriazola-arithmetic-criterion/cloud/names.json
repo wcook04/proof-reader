@@ -1,0 +1,1429 @@
+{
+ "about": "Plain names for the derived clouds of the whole-proof map, keyed by each region's id in cloud.json (fixed by its kind and the declarations it holds). Read by tools/cloud_map.py; a name whose region changes lapses.",
+ "names": {
+  "003375922422": {
+   "label": "Same and cross pair bounds"
+  },
+  "01fdeab6c52c": {
+   "label": "Real and complex analysis"
+  },
+  "0495d8449970": {
+   "label": "Weights for one shift",
+   "sub": "Projection onto the four-character field"
+  },
+  "0520ef620b13": {
+   "label": "Explicit formula and zeros"
+  },
+  "0583e94138a5": {
+   "label": "Dirichlet L-series",
+   "sub": "Convergence, derivatives, zeta residue"
+  },
+  "05adf7d5b0bc": {
+   "label": "Exceptional zero estimates",
+   "sub": "Positivity and local zero expansions"
+  },
+  "05e4ffb508d4": {
+   "label": "Exponential function",
+   "sub": "Positivity, monotonicity and addition law"
+  },
+  "0658debf41ea": {
+   "label": "Cardinality bounds",
+   "sub": "Sizes of images, unions and differences"
+  },
+  "06a90f3c7d88": {
+   "label": "Local zero sum bounds"
+  },
+  "0750f0661c02": {
+   "label": "Zero-free region from bounds",
+   "sub": "Region near 1 with an exceptional zero"
+  },
+  "07c0b6c482be": {
+   "label": "Slope of a function"
+  },
+  "0991bfd2774c": {
+   "label": "Set intersections"
+  },
+  "0ad98a01b538": {
+   "label": "Limits, derivatives of powers",
+   "sub": "Growth, continuity, complex power derivatives"
+  },
+  "0bd4ac0a4d57": {
+   "label": "Weighted prime sum definitions",
+   "sub": "Character-weighted Λ sum and the constant γ"
+  },
+  "0c4294d3164d": {
+   "label": "Galois group isomorphism",
+   "sub": "Identifies the group with its coordinates"
+  },
+  "0e28cc53cecc": {
+   "label": "Siegel exceptional zero bound"
+  },
+  "0e539684d2b2": {
+   "label": "Group powers and subgroups"
+  },
+  "0e5e4452a059": {
+   "label": "Real and complex powers",
+   "sub": "Continuity, derivatives and growth of x^s"
+  },
+  "0f7fc0d8b915": {
+   "label": "Nearest conjugate poles",
+   "sub": "Locating the closest pair of poles"
+  },
+  "1193cd517f41": {
+   "label": "Case splits and real-part sums"
+  },
+  "11a119c65327": {
+   "label": "Local zero counting",
+   "sub": "Zeros of L-functions in a disc near 1"
+  },
+  "127ffd48c4ac": {
+   "label": "Off-diagonal and zero spacing"
+  },
+  "13ba46ff1f46": {
+   "label": "Arithmetic in rings and groups",
+   "sub": "Order, groups, big operators, rings"
+  },
+  "13c2feb9c011": {
+   "label": "Explicit formula machinery",
+   "sub": "Rebuilt from the Alpöge–Claude archive"
+  },
+  "14261a5f94b1": {
+   "label": "Background algebra and analysis"
+  },
+  "145622657157": {
+   "label": "Algebraic structures and order"
+  },
+  "1461d9733885": {
+   "label": "Inverses and division"
+  },
+  "14c542006024": {
+   "label": "Filters and eventually",
+   "sub": "Limits at infinity and eventual statements"
+  },
+  "14cb6fb71802": {
+   "label": "Congruences",
+   "sub": "Modular equality of natural numbers"
+  },
+  "159fae03bce6": {
+   "label": "Background analysis and algebra",
+   "sub": "Standard facts the lemma relies on"
+  },
+  "17bbe461a966": {
+   "label": "Exponential and trigonometric",
+   "sub": "Includes complex argument and logarithm"
+  },
+  "1a1944b9fbd3": {
+   "label": "Ring normalization rules",
+   "sub": "Zero, add and multiply identities"
+  },
+  "1aa15029baaf": {
+   "label": "Weight counts, Bernoulli tails",
+   "sub": "Counting concentrated weights"
+  },
+  "1aa6d466efc7": {
+   "label": "Updating a function at a point"
+  },
+  "1b6b5c118755": {
+   "label": "Counting primes in a class",
+   "sub": "Lower bound for primes in an arithmetic progression"
+  },
+  "1bdd10ffeb86": {
+   "label": "Zero-free region of ζ"
+  },
+  "1cf6f7846930": {
+   "label": "Jacobi twist sums over classes"
+  },
+  "1d2ad326c4ef": {
+   "label": "Powers, absolute values, floors"
+  },
+  "1d612a64c067": {
+   "label": "Mean squares of cutoff sums"
+  },
+  "1e6ec038abe7": {
+   "label": "Characters at a shifted level"
+  },
+  "1f3048810acd": {
+   "label": "Max bounds and unions",
+   "sub": "Strict bounds by a maximum, indexed unions"
+  },
+  "1fd69ea12cca": {
+   "label": "Units and subring membership"
+  },
+  "2033d43c172f": {
+   "label": "Exponential remainder bound"
+  },
+  "20508063a474": {
+   "label": "Main term size bounds"
+  },
+  "20c8d00476a0": {
+   "label": "Gauss sums and cyclotomy"
+  },
+  "2120c45cbf27": {
+   "label": "Integers mod n",
+   "sub": "Units and casts in residue rings"
+  },
+  "21c09bc2d5ff": {
+   "label": "Continuity and slit plane",
+   "sub": "Real part, series and slit plane facts"
+  },
+  "225bf136b122": {
+   "label": "Dickson polynomial reality"
+  },
+  "229932bb825f": {
+   "label": "Reciprocal and quotient bounds"
+  },
+  "22e32a7712d2": {
+   "label": "Zero detection in blocks"
+  },
+  "23d7a7d7ac92": {
+   "label": "Zeta analytic inputs",
+   "sub": "Real-axis nonvanishing, expansion and local structure"
+  },
+  "242b069ab74f": {
+   "label": "Counting by bijection"
+  },
+  "24bf7884d776": {
+   "label": "Algebra, integrals, L-functions"
+  },
+  "24c134783dbd": {
+   "label": "Power functions",
+   "sub": "Real and complex exponents"
+  },
+  "2682feb1a04b": {
+   "label": "Complex numbers and logic",
+   "sub": "Real and imaginary parts, case splits"
+  },
+  "269199e9aaa9": {
+   "label": "Character pair sums",
+   "sub": "Partial sums of a character product bounded by the modulus"
+  },
+  "276adbb1945a": {
+   "label": "Real twist of characters",
+   "sub": "Square-one characters and level changes"
+  },
+  "27da8314000a": {
+   "label": "Zero-window criterion for RH",
+   "sub": "Real parts of zeros are at most 1/2"
+  },
+  "290b6979ac3f": {
+   "label": "Weight count at a point"
+  },
+  "29f5fa65a126": {
+   "label": "Algebra for the auxiliary field"
+  },
+  "2b3b0e25602b": {
+   "label": "Casts of naturals"
+  },
+  "2b47273735d9": {
+   "label": "Perron integrand bounds",
+   "sub": "Edge estimates and no zeros in the rectangle"
+  },
+  "2bedb3ee80df": {
+   "label": "Rectangle contour integrals",
+   "sub": "Boundary, sides and linearity of rectangle integrals"
+  },
+  "2cde2cd8ca3f": {
+   "label": "Smoothed sum definitions",
+   "sub": "Defines the smoothed sums and the Mellin statement"
+  },
+  "2e1ebd79264e": {
+   "label": "Zero counts in boxes"
+  },
+  "2ede91a639e9": {
+   "label": "Prime q ≡ 3 (mod 8)"
+  },
+  "2ef27ec6324b": {
+   "label": "Cancellation with nonzero terms"
+  },
+  "2f5cadf3b4b7": {
+   "label": "Quotient groups and orders",
+   "sub": "Coset counting and order of -1"
+  },
+  "2fa6970c00b1": {
+   "label": "Nonnegative Frobenius mass"
+  },
+  "2fffcab2ef7d": {
+   "label": "Archive: zeta zeros and primes",
+   "sub": "Alpöge–Claude rebuild of the analytic input"
+  },
+  "31efdf67e2ad": {
+   "label": "Deuring–Heilbronn repulsion",
+   "sub": "Exceptional zeros repel other L-function zeros"
+  },
+  "3231776f7845": {
+   "label": "The auxiliary field"
+  },
+  "3283d980b87d": {
+   "label": "Functions and equivalences"
+  },
+  "337e835e3586": {
+   "label": "Division and power bounds",
+   "sub": "Quotient inequalities, positivity of powers"
+  },
+  "342ec3129e9a": {
+   "label": "Continuity basics",
+   "sub": "Constant and identity maps, composition"
+  },
+  "3497cde44aad": {
+   "label": "Finite set membership",
+   "sub": "Membership in filter, image, union, insert"
+  },
+  "34a53037db64": {
+   "label": "Final zero-free region"
+  },
+  "34efbea63543": {
+   "label": "Homomorphisms and associativity"
+  },
+  "35fba70767e7": {
+   "label": "Measure and interval integrals",
+   "sub": "Additivity, bounds and the fundamental theorem"
+  },
+  "36df9f3d6b26": {
+   "label": "Complex analysis",
+   "sub": "Norms, exponentials and Cauchy theory"
+  },
+  "370e65c9939b": {
+   "label": "Mollifier identity",
+   "sub": "Duality inequality for mollified sums"
+  },
+  "38086c3ae55f": {
+   "label": "Logs, powers, special values",
+   "sub": "Real log, power functions, pi, Gamma"
+  },
+  "3808bc4cdcd3": {
+   "label": "Algebraic structures and sets"
+  },
+  "39e98ad61cd2": {
+   "label": "Real and complex analysis",
+   "sub": "Logs, powers, norms, derivatives"
+  },
+  "39f519c39625": {
+   "label": "Dirichlet series and characters",
+   "sub": "L-functions, von Mangoldt and multiplicative characters"
+  },
+  "39ff24bf5380": {
+   "label": "Complex and extended reals",
+   "sub": "Complex sums and arithmetic on [0,∞]"
+  },
+  "3b0904678ad2": {
+   "label": "Zero-free region statements",
+   "sub": "Interfaces between the Landau bounds"
+  },
+  "3b6172ef6e59": {
+   "label": "Assembling the box count",
+   "sub": "Zero detection, block counts and the final bound"
+  },
+  "3c1b5caf6c31": {
+   "label": "Positivity of −L′/L terms"
+  },
+  "3c59850a3164": {
+   "label": "Hypotheses for the formula",
+   "sub": "Contour identity, Perron bounds, regular part"
+  },
+  "3d1317aea8a9": {
+   "label": "Multisets",
+   "sub": "Membership, maps, binding and powersets"
+  },
+  "3e3bbb1ce7d6": {
+   "label": "Ring identities and parity",
+   "sub": "Commutation, geometric sums and even or odd"
+  },
+  "3e66f6d596d8": {
+   "label": "Integration and measures",
+   "sub": "Bochner and interval integrals, dominated convergence"
+  },
+  "3e90c81df251": {
+   "label": "Negatives and ring maps"
+  },
+  "3ef7a5495c38": {
+   "label": "Lower bound for L at 2 + it",
+   "sub": "Half the norm bounds L from below"
+  },
+  "3f4a18805b14": {
+   "label": "Zero statistics for GL(3)",
+   "sub": "Mean squares, zero density and zero counts"
+  },
+  "3f8f5a0e9be2": {
+   "label": "Bad moduli and anchor bounds",
+   "sub": "Shared estimates for both stages"
+  },
+  "3fa52b4e2974": {
+   "label": "Real and imaginary parts",
+   "sub": "Parts of sums, products and constants in ℂ"
+  },
+  "40c009f063e8": {
+   "label": "Jacobi sum mean squares"
+  },
+  "40d5d85b194f": {
+   "label": "Mean square hypothesis",
+   "sub": "Definitions for the prime-progression hypothesis"
+  },
+  "4119db66175e": {
+   "label": "Existence of real characters"
+  },
+  "4127a0b176bc": {
+   "label": "Differenced explicit formula",
+   "sub": "Sharpened formula with its kernel bound"
+  },
+  "41850b77108f": {
+   "label": "Local lemma for zero sums",
+   "sub": "Bounds near the point 2 + it"
+  },
+  "41983d490e84": {
+   "label": "Special functions",
+   "sub": "Powers, logarithms, exponentials, trigonometry"
+  },
+  "42880b048377": {
+   "label": "Base point and positivity"
+  },
+  "4447451ac501": {
+   "label": "Counting and prime-power parts",
+   "sub": "Cardinalities and p-adic factors of n"
+  },
+  "4579c6121b8b": {
+   "label": "Exponential block estimates",
+   "sub": "Bounds on sums of powers of exponentials"
+  },
+  "4671eeedca89": {
+   "label": "L-functions and Abel summation",
+   "sub": "Dirichlet L-functions, Chebyshev ψ, Abel summation"
+  },
+  "4688cb9c3c56": {
+   "label": "Quotient groups"
+  },
+  "46913c82d28f": {
+   "label": "Zeta and von Mangoldt facts"
+  },
+  "469ca4bf714b": {
+   "label": "Auxiliary cyclotomic field",
+   "sub": "Square roots, roots of unity, Galois action"
+  },
+  "473bc84501d2": {
+   "label": "Character sums and 1/L bounds",
+   "sub": "Bounded character sums, bound on 1/L(s,χ)"
+  },
+  "476609a2f7c0": {
+   "label": "Finishing with Turán",
+   "sub": "Final inequality from the power-sum bound"
+  },
+  "4849226e4ab3": {
+   "label": "Dirichlet series partial sums"
+  },
+  "4a4b3f531f1b": {
+   "label": "Span and finite dimension"
+  },
+  "4b19f6efc9e7": {
+   "label": "Differentiation",
+   "sub": "Smooth, iterated and logarithmic derivatives"
+  },
+  "4b36c80d88c9": {
+   "label": "Excess over the main term"
+  },
+  "4d24dd8f1b68": {
+   "label": "Sets and finite types",
+   "sub": "Set extensionality, universes, cardinalities"
+  },
+  "4e177024929e": {
+   "label": "Inputs to sparse sampling",
+   "sub": "Packages the ψ bound for the sampling step"
+  },
+  "4ee77dc3345d": {
+   "label": "Finite fields"
+  },
+  "4fd05b6d69d9": {
+   "label": "Thin bound for real characters",
+   "sub": "Level bounds and zero-free input"
+  },
+  "4feacbdc23c0": {
+   "label": "Real square root and π",
+   "sub": "Square-root inequalities and π > 3"
+  },
+  "5100bd2a2e20": {
+   "label": "Zero density via blocks",
+   "sub": "Counts L-function zeros in boxes by block sums"
+  },
+  "52647db5c719": {
+   "label": "Natural numbers",
+   "sub": "Primes, factorization, congruences, casts"
+  },
+  "52c33423e8ab": {
+   "label": "Product L-function setup"
+  },
+  "53015bcaa521": {
+   "label": "Zeta growth and log-derivative",
+   "sub": "Growth bound, zero factorization, ζ'/ζ estimates"
+  },
+  "531dc80adec3": {
+   "label": "Multiplying inequalities",
+   "sub": "Monotonicity and cancellation of products"
+  },
+  "543fb21283d2": {
+   "label": "Abel summation for characters",
+   "sub": "Partial sums of character series"
+  },
+  "54679ae15ef7": {
+   "label": "Nontrivial sign group element"
+  },
+  "5504a916f179": {
+   "label": "Zeta–L product coefficients",
+   "sub": "Bounds on the prime-power terms"
+  },
+  "5668107d7712": {
+   "label": "Window integral definition"
+  },
+  "56a016a5b558": {
+   "label": "Unions, products, disjointness"
+  },
+  "574cddd87233": {
+   "label": "Exponential tail bounds",
+   "sub": "Tail inequalities for the window density"
+  },
+  "57ec3f83498d": {
+   "label": "Finite sums and products",
+   "sub": "Big-operator rules over finite sets"
+  },
+  "58916e43752f": {
+   "label": "Rectangle boundary integrals"
+  },
+  "58ae20751d12": {
+   "label": "Gamma integral tails"
+  },
+  "59999b3535d5": {
+   "label": "Characters and conductors",
+   "sub": "Dirichlet and multiplicative characters"
+  },
+  "5a15e8ab4721": {
+   "label": "Integers, ZMod and sets"
+  },
+  "5aca32bade2d": {
+   "label": "Analytic criterion for RH",
+   "sub": "The four headline statements"
+  },
+  "5ad7ad588c7c": {
+   "label": "Bounding the Perron sum",
+   "sub": "Near-diagonal terms of the von Mangoldt sum"
+  },
+  "5ae10214e0ff": {
+   "label": "Mertens 3-4-1 argument",
+   "sub": "Assembles the zero-free region from log-derivative bounds"
+  },
+  "5be6451269f2": {
+   "label": "Window criterion from poles"
+  },
+  "5bf9430506b7": {
+   "label": "Arguments, pi and integrals",
+   "sub": "Complex log, pi, Gamma, power integrals"
+  },
+  "5dd27a407a72": {
+   "label": "Assembling the inequality",
+   "sub": "Combines the pole and norm estimates"
+  },
+  "5ef7fd689d46": {
+   "label": "Sampling integral identity"
+  },
+  "6096ad65904a": {
+   "label": "Coprimality, Vieta, units mod n"
+  },
+  "616166c28238": {
+   "label": "Sign and primitive characters"
+  },
+  "61f5eba0deef": {
+   "label": "Nonzero division and powers"
+  },
+  "624e5ffdc335": {
+   "label": "Integers mod n",
+   "sub": "Casts and values in the residue ring"
+  },
+  "62714a5ca827": {
+   "label": "Division and power identities"
+  },
+  "62ae60b97fd7": {
+   "label": "Finite abelian group duality",
+   "sub": "Character counts and group orders"
+  },
+  "633b894d13e4": {
+   "label": "Perron kernel integral",
+   "sub": "Integral of u^s/s over three sides of a rectangle"
+  },
+  "63a67b9cad38": {
+   "label": "Mertens-type growth bounds",
+   "sub": "Bounds on sums of logarithms and Λ"
+  },
+  "6542f03b556d": {
+   "label": "Abel summation to prime counts",
+   "sub": "Integrals against the logarithmic integral"
+  },
+  "664494814145": {
+   "label": "Additive characters of ZMod"
+  },
+  "6699d4dc20b6": {
+   "label": "Mesh bounds for sampling",
+   "sub": "Node, ratio and integral estimates on the mesh"
+  },
+  "67345d9defd2": {
+   "label": "Tail bounds for boxes",
+   "sub": "Mertens-type tail estimates"
+  },
+  "67a2eae0c30a": {
+   "label": "Logarithmic derivative bounds",
+   "sub": "Bounds on ζ′/ζ from a contour argument"
+  },
+  "6831195f3767": {
+   "label": "Genus mean asymptotics",
+   "sub": "Pair sums, diagonal terms and counting"
+  },
+  "68bc4e0266a9": {
+   "label": "Derivatives and slopes",
+   "sub": "Differentiability, log-derivative, difference quotients"
+  },
+  "68ec5da38c5a": {
+   "label": "Real zeros of two characters",
+   "sub": "Small and large height cases"
+  },
+  "68f0d3f5f027": {
+   "label": "Trivial character bridge",
+   "sub": "Specializes the upstream zero-window results"
+  },
+  "6945f90bc415": {
+   "label": "Truncated sum over zeros",
+   "sub": "Rebuilt from the Alpöge–Claude archive"
+  },
+  "6a0aaca03d2f": {
+   "label": "Cutoff weight estimates",
+   "sub": "Sign and size facts for log terms and the cutoff"
+  },
+  "6a4f2adc6d78": {
+   "label": "Finite and countable sets",
+   "sub": "Membership, unions, images and finiteness"
+  },
+  "6a880e5c1eb1": {
+   "label": "Natural numbers and primes",
+   "sub": "Casts, induction and prime divisibility"
+  },
+  "6a907b598221": {
+   "label": "Real power at zero"
+  },
+  "6bb8998d4442": {
+   "label": "L-function with pole removed",
+   "sub": "Entire version of L and its zeros"
+  },
+  "6bfe1ec5d404": {
+   "label": "Prime factor sets",
+   "sub": "Finite sets of prime divisors"
+  },
+  "6cccb4d28d1e": {
+   "label": "Turán power-sum constants",
+   "sub": "Explicit constants for the lower bound"
+  },
+  "6f35bd783df7": {
+   "label": "Prime factorization",
+   "sub": "Exponents of primes in a number"
+  },
+  "6f44dd19dd13": {
+   "label": "Max inequalities and intervals"
+  },
+  "6f7a868864dc": {
+   "label": "Criterion and pole coefficients",
+   "sub": "Statement of the window criterion"
+  },
+  "6ff950049bd3": {
+   "label": "Zero counts in short windows",
+   "sub": "Rebuilt from the Alpöge–Claude archive"
+  },
+  "70afca8075ad": {
+   "label": "Dickson and cyclotomic roots"
+  },
+  "71d3abe3b4d3": {
+   "label": "Inputs for both prime choices",
+   "sub": "Hypotheses for the two stages"
+  },
+  "71e71de76288": {
+   "label": "Units of a monoid"
+  },
+  "7201cf079226": {
+   "label": "Euler factor products at 1"
+  },
+  "750c3d485fe7": {
+   "label": "Norms and balls",
+   "sub": "Norm of sums, products and series; ball geometry"
+  },
+  "76b65abc33eb": {
+   "label": "Four prime sums",
+   "sub": "Normalized excess bounded by prime sums"
+  },
+  "76f69747558e": {
+   "label": "Divisors and harmonic numbers",
+   "sub": "Also primorials, Chebyshev, Abel summation"
+  },
+  "77b251c5ec6a": {
+   "label": "Zero sums and final assembly",
+   "sub": "From the explicit formula to the prime count"
+  },
+  "7884e6eb85e0": {
+   "label": "Insertion, erasure, emptiness"
+  },
+  "789fe581b456": {
+   "label": "Prime pair mean square bound"
+  },
+  "78e55e05fc5f": {
+   "label": "Log derivative at small height"
+  },
+  "796d53bfd210": {
+   "label": "Complex inverse and conjugate"
+  },
+  "7a30ea9031ba": {
+   "label": "Limits and open intervals"
+  },
+  "7a4dd0bb4e84": {
+   "label": "Local zero counts and inequality",
+   "sub": "Zeros near 1 and the finishing steps"
+  },
+  "7af6aeb483ff": {
+   "label": "Accounting inequality"
+  },
+  "7b99ab7fdffc": {
+   "label": "Complex exponents",
+   "sub": "Definition, inverse and products of powers"
+  },
+  "7bd4f2f8f7ef": {
+   "label": "Von Mangoldt progression sums",
+   "sub": "Comparing ψ and π over a residue class"
+  },
+  "7c495a46987d": {
+   "label": "Zero counts in unit windows",
+   "sub": "Bounds on L-functions and zeros near a height"
+  },
+  "7c86946235aa": {
+   "label": "Assembling the relative bound",
+   "sub": "Glues the ranges and passes from ψ to π"
+  },
+  "7ccf26c5d1b0": {
+   "label": "Exceptional zero estimates"
+  },
+  "7e303d8941e1": {
+   "label": "Sum inequalities and rounding",
+   "sub": "Ordered sums, fields and geometric sums"
+  },
+  "7f4b7c8ad929": {
+   "label": "Arithmetic and inequalities",
+   "sub": "Fractions, floors, finite products, ZMod scalars"
+  },
+  "7fb424dbb24d": {
+   "label": "Real and complex analysis"
+  },
+  "809c7d65a295": {
+   "label": "Abel summation for windows",
+   "sub": "Smooth sums and Markov-type counts"
+  },
+  "80e588a5e477": {
+   "label": "Growth bounds for zeta",
+   "sub": "Size of zeta and L on and left of the critical strip"
+  },
+  "817feac69561": {
+   "label": "Contour and Perron assembly",
+   "sub": "Rectangle contours, Perron sums, good heights"
+  },
+  "81cbb67e3e16": {
+   "label": "Zeta log-derivative bound",
+   "sub": "Landau bound for −ζ′/ζ near 1"
+  },
+  "835912d4ce35": {
+   "label": "Arithmetic bound implies RH",
+   "sub": "Mesh exponents and the one-shift statement"
+  },
+  "8360914207e5": {
+   "label": "Holomorphic functions",
+   "sub": "Cauchy integral, Liouville, Taylor series"
+  },
+  "849de1254c8d": {
+   "label": "Group and monoid identities"
+  },
+  "84e407a44d7f": {
+   "label": "Analysis, topology and order",
+   "sub": "Standard facts the author's steps rely on"
+  },
+  "86961591db24": {
+   "label": "Lossy form from prime sums",
+   "sub": "Weaker inequality from the prime-sum series"
+  },
+  "86e5e8b01a6b": {
+   "label": "Prime-sum error bounds"
+  },
+  "875a181b4121": {
+   "label": "Smoothed prime sum weights"
+  },
+  "87c5700e94fa": {
+   "label": "Distance to the base point"
+  },
+  "889e71f875b0": {
+   "label": "Finite sums and products"
+  },
+  "894e54149322": {
+   "label": "Sparse sampling criterion"
+  },
+  "8ab1969bf61d": {
+   "label": "Statements for the main theorem",
+   "sub": "Definitions and hypotheses used downstream"
+  },
+  "8b24b8a7cfb9": {
+   "label": "Powers in a monoid"
+  },
+  "8b72ceddaa52": {
+   "label": "Polynomial maps and evaluation"
+  },
+  "8b8470cfb8ec": {
+   "label": "Siegel lower bound"
+  },
+  "8bd6085f7da3": {
+   "label": "Double-pole rectangle integral"
+  },
+  "8c2910a14a27": {
+   "label": "Twists by primitive characters",
+   "sub": "Evaluation formula for twisted characters"
+  },
+  "8cded4f44fd1": {
+   "label": "Multiplying by nonpositives"
+  },
+  "8ce657ec9b93": {
+   "label": "Mellin transform of prime sum",
+   "sub": "Series and integral forms of the zeta function"
+  },
+  "8d162745eac8": {
+   "label": "Analyticity of L-functions"
+  },
+  "8d38d99bb08c": {
+   "label": "Gamma factor decay",
+   "sub": "Decay of the twisted Gamma factor on vertical lines"
+  },
+  "8d69cb223e73": {
+   "label": "Discrete and algebraic facts"
+  },
+  "8db25b4317f2": {
+   "label": "Set membership and ranges"
+  },
+  "8deec0e3370b": {
+   "label": "Perron formula for characters"
+  },
+  "8e77c54c6628": {
+   "label": "Prime selection stages"
+  },
+  "8e7854d00b44": {
+   "label": "Jacobi and Legendre symbols",
+   "sub": "Multiplicativity and quadratic reciprocity"
+  },
+  "8efd02543e5e": {
+   "label": "Excess as kernel sums"
+  },
+  "8fa353fd425f": {
+   "label": "Orders, intervals and filters",
+   "sub": "Suprema, interval membership, limits along filters"
+  },
+  "901cfb0dde37": {
+   "label": "Jacobi symbol classes",
+   "sub": "Jacobi symbols depend only on the residue class"
+  },
+  "902e065db1c6": {
+   "label": "Kernel and final statement"
+  },
+  "922b532bfabc": {
+   "label": "Real exponents",
+   "sub": "Monotonicity and rules for x to the y"
+  },
+  "92bd78461f22": {
+   "label": "Author's own arguments",
+   "sub": "Sampling, zero supremum and the criterion"
+  },
+  "989eb85b08c0": {
+   "label": "Balls and distance",
+   "sub": "Open and closed balls, spheres, distance facts"
+  },
+  "98ebd139bdc5": {
+   "label": "Ordered arithmetic inequalities"
+  },
+  "9a324cabb51d": {
+   "label": "Prime d for a given q"
+  },
+  "9ae2674f041b": {
+   "label": "Sign homomorphisms mod 2"
+  },
+  "9afa1d1ee786": {
+   "label": "Real logarithm",
+   "sub": "Monotonicity, sign, product and inverse rules"
+  },
+  "9ba4f4b8907e": {
+   "label": "Prime number theorem, relative",
+   "sub": "Relative form allowing an exceptional zero"
+  },
+  "9c8c2e07af93": {
+   "label": "Product L-function inequality"
+  },
+  "9d48d904788b": {
+   "label": "One-shift excess estimate"
+  },
+  "9dfe6c9cb7ad": {
+   "label": "Algebras, modules and star maps"
+  },
+  "9e1e0ff2399d": {
+   "label": "Window coefficients and bounds",
+   "sub": "Criterion derived from the pole input"
+  },
+  "9e7baab826d8": {
+   "label": "Order axioms",
+   "sub": "Transitivity, trichotomy, min and max"
+  },
+  "a0c7a21a4128": {
+   "label": "Zero-free region assembly",
+   "sub": "Combines the real-zero cases"
+  },
+  "a16c95836f93": {
+   "label": "No zeros on (0, 1)",
+   "sub": "Alternating series for ζ on the real segment"
+  },
+  "a1be75d8714e": {
+   "label": "Weighted accounting bound",
+   "sub": "Omega, weighted mean and main term"
+  },
+  "a1c4a1a5fdec": {
+   "label": "Analytic conductor logarithm",
+   "sub": "Elementary bounds on its logarithm"
+  },
+  "a1d54703f695": {
+   "label": "Generators and real subfield",
+   "sub": "Elements of the field and its real part"
+  },
+  "a1f8f92215a0": {
+   "label": "Naturals, finite sets, integers"
+  },
+  "a20e5607d265": {
+   "label": "Conductors and orthogonality",
+   "sub": "Basic facts on Dirichlet characters mod n"
+  },
+  "a3d23d0ec819": {
+   "label": "Sets, order and topology"
+  },
+  "a4330f22ec9c": {
+   "label": "Topology and metric spaces",
+   "sub": "Open sets, limits and metric balls"
+  },
+  "a46bff08fed9": {
+   "label": "Monoid homomorphisms and units",
+   "sub": "Group-law facts, floors and divisibility"
+  },
+  "a5e8a3d599b7": {
+   "label": "Log-derivative region bound",
+   "sub": "Packages the Landau local estimates"
+  },
+  "a63a7ef2a149": {
+   "label": "Choice of center point"
+  },
+  "a63d7e1d0354": {
+   "label": "Discrete subspaces",
+   "sub": "Discrete topology on subsets"
+  },
+  "a64bce8951bb": {
+   "label": "Von Mangoldt sum bounds",
+   "sub": "Bounds weighted prime-power sums by logarithms"
+  },
+  "a69663ce5ee2": {
+   "label": "Dirichlet L zero-free region",
+   "sub": "Excludes zeros near the line Re s = 1"
+  },
+  "a75467927695": {
+   "label": "Finite set operations",
+   "sub": "Membership, filters, unions, differences, extrema"
+  },
+  "a8bcf85db39a": {
+   "label": "Weights, characters and excess"
+  },
+  "a9977df40e47": {
+   "label": "Von Mangoldt and Möbius",
+   "sub": "Arithmetic functions and Dirichlet products"
+  },
+  "a9bd292c8b16": {
+   "label": "Limits in dense orders"
+  },
+  "aa2522a96d42": {
+   "label": "Finite sets"
+  },
+  "aa80e23d2b89": {
+   "label": "Complex absolute value",
+   "sub": "Multiplicativity and bounds on the modulus"
+  },
+  "aba252a40784": {
+   "label": "Squares and absolute values",
+   "sub": "Also finite-product bounds and Archimedean facts"
+  },
+  "ac0dcd0b2333": {
+   "label": "Zero count, second range"
+  },
+  "ac87338dc13c": {
+   "label": "Coordinates on the Galois group"
+  },
+  "ad844fa851be": {
+   "label": "Bounds at bounded height"
+  },
+  "ae19e7e33003": {
+   "label": "Interval estimate hypotheses",
+   "sub": "Zero-free boxes and logarithmic derivatives at 1"
+  },
+  "ae30e76b9efd": {
+   "label": "Reflection of the log derivative",
+   "sub": "Core inequality for the local lemma"
+  },
+  "b01aee4aadc6": {
+   "label": "Analytic zeros and growth rates",
+   "sub": "Analytic order, big-O, divisors, square roots"
+  },
+  "b05e32f51e7a": {
+   "label": "Power series coefficient tools",
+   "sub": "Coefficient uniqueness and analytic extension"
+  },
+  "b1fc1f39ed41": {
+   "label": "Smoothed prime sum"
+  },
+  "b2155fa05822": {
+   "label": "Divisibility and nonzero facts"
+  },
+  "b25444f1c6c7": {
+   "label": "Finite sets and natural numbers"
+  },
+  "b2adae1c376c": {
+   "label": "Inverses and nonzero units",
+   "sub": "Division when zero is allowed"
+  },
+  "b32367b48a2f": {
+   "label": "Mollifier and tail estimates"
+  },
+  "b3b1484afd13": {
+   "label": "Analysis and measure theory",
+   "sub": "Calculus, topology, integrals and real numbers"
+  },
+  "b3d0cbfc1719": {
+   "label": "Landau's zero-free bounds",
+   "sub": "Exceptional zeros and log-derivative regions"
+  },
+  "b41e27ebb628": {
+   "label": "Roots of unity, character sums",
+   "sub": "Primitive roots, vanishing sum over units"
+  },
+  "b43c5e3a6490": {
+   "label": "Topology and continuity",
+   "sub": "Closures, metric spaces, infinite sums"
+  },
+  "b4eac685d7e9": {
+   "label": "Orders, filters and intervals"
+  },
+  "b5cc8de2eadc": {
+   "label": "Growth on a ball"
+  },
+  "b685f0e7b3ab": {
+   "label": "Number theory, rings and logic",
+   "sub": "Library results used by Proposition 4.2"
+  },
+  "b7a343cf751c": {
+   "label": "Windows over prime moduli"
+  },
+  "b8c174506c9c": {
+   "label": "Principal part at s = 1",
+   "sub": "Pole coefficients of ζ as a power series"
+  },
+  "b8f23a0df740": {
+   "label": "Primes and zeros of L-functions",
+   "sub": "Prime counts, zero repulsion, zero-free regions"
+  },
+  "bb80845d6ab4": {
+   "label": "Real logarithm inequalities"
+  },
+  "bb82f1d28b33": {
+   "label": "Ring inequalities",
+   "sub": "Absolute values, casts and sign rules"
+  },
+  "bb83b325ffa8": {
+   "label": "Product and quotient bounds",
+   "sub": "Order facts for multiplication and inverses"
+  },
+  "bc8edcbc7c40": {
+   "label": "Rectangle residue theorem",
+   "sub": "Rectangle contour integrals equal residue sums"
+  },
+  "bc977322941c": {
+   "label": "L-function bounds near s = 1",
+   "sub": "Growth, derivative and contour shift facts"
+  },
+  "bce772f52763": {
+   "label": "Norms, limits, Mellin inversion",
+   "sub": "Analytic order, mean inequalities, square roots"
+  },
+  "be07bf710f16": {
+   "label": "Smoothed explicit formula"
+  },
+  "c155d6617bdd": {
+   "label": "Block sum definitions",
+   "sub": "Character pairs, block sums and numeric parameters"
+  },
+  "c187617c5f62": {
+   "label": "Siegel–Walfisz in progressions",
+   "sub": "Chebyshev sums with exceptional zeros"
+  },
+  "c22d554ecb5c": {
+   "label": "Decay factor inputs",
+   "sub": "Monotone thin bound and trivial decay"
+  },
+  "c269daa4403d": {
+   "label": "Divisor-function bound",
+   "sub": "Divisor count at most a constant times n^ε"
+  },
+  "c2997d8111fd": {
+   "label": "Primes and least prime factor"
+  },
+  "c30c776b1005": {
+   "label": "Dyadic zero counts",
+   "sub": "Zero counts and off-diagonal bounds by block"
+  },
+  "c40b709bb6ad": {
+   "label": "Closures and neighborhoods",
+   "sub": "Open and closed intervals, continuity of inverses"
+  },
+  "c5b44aeadebf": {
+   "label": "Order, lattices and filters"
+  },
+  "c61f6e4316c3": {
+   "label": "Box and window sums"
+  },
+  "c6e2400194ed": {
+   "label": "Window counts and anchors"
+  },
+  "c6f757f30fd0": {
+   "label": "Real dimension of ℂ"
+  },
+  "c785a598f7e4": {
+   "label": "Intervals",
+   "sub": "Closed and half-open interval membership"
+  },
+  "c7c6af9407b7": {
+   "label": "Pole expansion to window bound",
+   "sub": "Mellin transform feeding the window criterion"
+  },
+  "c82263cceed1": {
+   "label": "Inequalities in ordered rings",
+   "sub": "Floor, rounding and sign facts for products"
+  },
+  "c8efbfc2b08e": {
+   "label": "Multiplicative order rules"
+  },
+  "c9482fbb787e": {
+   "label": "Perron formula"
+  },
+  "c94cadb2f423": {
+   "label": "Von Mangoldt and harmonic sums",
+   "sub": "Arithmetic functions, Chebyshev, multiplicative characters"
+  },
+  "c94f6cc71143": {
+   "label": "Pole sums and harmonic bounds",
+   "sub": "Estimates for the shifted pole terms"
+  },
+  "c9e5a34953f2": {
+   "label": "Real characters, field window"
+  },
+  "cb040ae64678": {
+   "label": "Prime counting in progressions",
+   "sub": "From Dirichlet L-functions to prime counts"
+  },
+  "cba6dfa1df51": {
+   "label": "Statements for the contour shift",
+   "sub": "Perron, Laurent and rectangle-shift hypotheses"
+  },
+  "ce69af0791a2": {
+   "label": "Regular part near s = 1",
+   "sub": "Analyticity of the Mellin factor at the pole"
+  },
+  "cf6b126232b9": {
+   "label": "Gluing the contour sides",
+   "sub": "Vertical and horizontal sides of the rectangle"
+  },
+  "d004b7fdadb6": {
+   "label": "Improper integrals",
+   "sub": "Convergence on unbounded intervals"
+  },
+  "d03953b55bf9": {
+   "label": "Calculus and exponential series",
+   "sub": "Derivatives, exponentials, geometric series, arguments"
+  },
+  "d069d8b447f1": {
+   "label": "Totient, logs, roots, binomials"
+  },
+  "d11d8d24d464": {
+   "label": "Hypotheses chained at the end",
+   "sub": "Joins the pieces of the final step"
+  },
+  "d22adaf5129e": {
+   "label": "Zero count, first range"
+  },
+  "d28d10ca0347": {
+   "label": "Integral estimates",
+   "sub": "Interval integrals and dominated convergence"
+  },
+  "d46ef3265777": {
+   "label": "Local factorization at zeros"
+  },
+  "d4db34840751": {
+   "label": "Galois and intermediate fields"
+  },
+  "d5187a7065a6": {
+   "label": "Bounds on sums over zeros",
+   "sub": "Lossy and relative bounds for zero sums"
+  },
+  "d5ea350890d2": {
+   "label": "Integer casts and intervals"
+  },
+  "d61fd863bea6": {
+   "label": "Groups, rings, polynomial maps"
+  },
+  "d7aad430bc73": {
+   "label": "Zeta, Mellin and growth steps",
+   "sub": "The author's arguments for the window criterion"
+  },
+  "d8729e158eb5": {
+   "label": "Nonempty finite types"
+  },
+  "d8bf705cdd0e": {
+   "label": "Perron contour estimates",
+   "sub": "Contour shifts giving exceptional zero terms"
+  },
+  "da25f2e73fe4": {
+   "label": "Prime-power pair sums",
+   "sub": "Bounds double sums over pairs of prime powers"
+  },
+  "dae57a55a507": {
+   "label": "Filters and set differences"
+  },
+  "dcc780229b2f": {
+   "label": "Field window theorem",
+   "sub": "Assembled from the two stage inputs"
+  },
+  "dd08f868a22f": {
+   "label": "Finite cardinality",
+   "sub": "Nat.card equals Fintype.card"
+  },
+  "dd1c0dacc58c": {
+   "label": "Zero counts near a good height",
+   "sub": "Window sums of multiplicities and truncation change"
+  },
+  "dd2c50dea8d3": {
+   "label": "Floor and ceiling",
+   "sub": "Integer parts of real numbers"
+  },
+  "de09192c1d84": {
+   "label": "Comparison with the Λ sum"
+  },
+  "e125c20ca0e5": {
+   "label": "Product of real characters",
+   "sub": "Siegel's inequality for products of characters"
+  },
+  "e1a2317f9116": {
+   "label": "Log window and local lemma",
+   "sub": "Zero count in a window of logarithmic size"
+  },
+  "e1ad6af8ca7b": {
+   "label": "Mellin transform, smoothed sums",
+   "sub": "Mellin integrals of the smoothed coefficient sums"
+  },
+  "e31bff2d3cb3": {
+   "label": "Derivatives and slopes",
+   "sub": "Derivative rules, log-derivatives, difference quotients"
+  },
+  "e353c07e5f88": {
+   "label": "Function update"
+  },
+  "e454c392ee38": {
+   "label": "From zero counts to the ψ bound",
+   "sub": "Explicit formula and unit zero count as inputs"
+  },
+  "e5164d563ae5": {
+   "label": "Supremum of zero real parts",
+   "sub": "Real parts of nontrivial zeros lie in (0, 1)"
+  },
+  "e58df44191f9": {
+   "label": "Window sums and prime choices",
+   "sub": "The author's own modules"
+  },
+  "e616917d8dba": {
+   "label": "Polynomials and squarefree",
+   "sub": "Also fields, prime powers and notation"
+  },
+  "e65ab46d32c2": {
+   "label": "Eta function partial sums",
+   "sub": "Alternating sums and the bound on zeta"
+  },
+  "e7315eccaf16": {
+   "label": "Arithmetic and complex numbers",
+   "sub": "Dirichlet theory, complex parts, ring rewriting"
+  },
+  "e77fad094304": {
+   "label": "Conductor and level change",
+   "sub": "Primitive characters and their conductors"
+  },
+  "e7f50aff6ba6": {
+   "label": "Near and far zero sums",
+   "sub": "Splitting zeros by distance from the center"
+  },
+  "e8a0110536d4": {
+   "label": "Characters, L-series, divisors"
+  },
+  "e8af25a85d46": {
+   "label": "Measurability and integrals"
+  },
+  "e9f741c91872": {
+   "label": "Roots of unity and Gauss sums"
+  },
+  "ea1c3a06fc99": {
+   "label": "Orders and filters",
+   "sub": "Inequalities, intervals and limits along filters"
+  },
+  "ea7136e94f19": {
+   "label": "Exceptional character counts",
+   "sub": "Bounds on terms from the exceptional zero"
+  },
+  "eae472b0afa9": {
+   "label": "Explicit formula, final form",
+   "sub": "Zeros below a height, multiplicities, local lemma"
+  },
+  "eb499dd5048a": {
+   "label": "Mean square from PNT",
+   "sub": "Splits and expands the mean square"
+  },
+  "eba9b25c0fff": {
+   "label": "Gamma, logarithm and powers",
+   "sub": "Gamma function, arsinh, integral of 1/x"
+  },
+  "ec5af1e52865": {
+   "label": "Gluing and shift bounds",
+   "sub": "Finite zeros, residues, Perron truncation, shift bound"
+  },
+  "ed506c044cb4": {
+   "label": "Sets, finiteness, extended reals"
+  },
+  "edb04029090a": {
+   "label": "Cauchy theory and trigonometry",
+   "sub": "Cauchy integral, Phragmén–Lindelöf, Jensen formula"
+  },
+  "ee1052c70868": {
+   "label": "Neighborhoods and separation",
+   "sub": "Limits, open sets and continuity on subsets"
+  },
+  "f0603d01b5ea": {
+   "label": "Infinite sums of reals",
+   "sub": "Comparison, scaling and summability criteria"
+  },
+  "f0bd08696517": {
+   "label": "Exponential tail densities"
+  },
+  "f0d688c9f556": {
+   "label": "Turán power sum bound"
+  },
+  "f15067ab8273": {
+   "label": "Analysis, topology, measure",
+   "sub": "Real, complex and integral background"
+  },
+  "f16e0093bce8": {
+   "label": "Divisibility"
+  },
+  "f280293eafe2": {
+   "label": "Imaginary unit identities",
+   "sub": "Basic facts about i and complex conjugation"
+  },
+  "f3ba830c4f81": {
+   "label": "Laurent expansion at 1"
+  },
+  "f3c35f2ceeb6": {
+   "label": "L-function partial sums",
+   "sub": "Abel summation for non-principal characters"
+  },
+  "f4f405d3f4d7": {
+   "label": "Basic real number facts"
+  },
+  "f556d660a8e9": {
+   "label": "Groups, monoids and units"
+  },
+  "f6286fcbb1d7": {
+   "label": "Holomorphic function theory",
+   "sub": "Cauchy integral, Liouville, maximum modulus"
+  },
+  "f63ad38723e3": {
+   "label": "Window criterion ingredients",
+   "sub": "Tails, sums and centers for the window"
+  },
+  "f65a76a59e81": {
+   "label": "L-functions and zeta",
+   "sub": "Nonvanishing, differentiability, von Mangoldt series"
+  },
+  "f662044eb332": {
+   "label": "Contour shift for ζ′/ζ"
+  },
+  "f6dcaddf7890": {
+   "label": "Products of sums"
+  },
+  "f85f7673b61f": {
+   "label": "Exceptional zero cases",
+   "sub": "Case split on the exceptional character"
+  },
+  "f91c1578636a": {
+   "label": "Analytic functions and p-series",
+   "sub": "Analytic order and convergence of power sums"
+  },
+  "f956d2abe7d7": {
+   "label": "Growth and tail estimates",
+   "sub": "Prime-sum growth, tails and window helpers"
+  },
+  "f97bec5ce3ef": {
+   "label": "Positivity of the series",
+   "sub": "Nonnegative terms of the iterated series"
+  },
+  "fa26e2e65467": {
+   "label": "Perron integral segment bounds",
+   "sub": "Horizontal and vertical line estimates"
+  },
+  "faecc056e39b": {
+   "label": "Bounds on L'/L",
+   "sub": "Logarithmic derivative on the horizontal and left sides"
+  },
+  "fb26d77a68b3": {
+   "label": "Multiplicative characters",
+   "sub": "Powers, inverses and unit values"
+  },
+  "fb9d317b777d": {
+   "label": "Excluding complex zeros",
+   "sub": "Via two real characters"
+  },
+  "fbfee9348460": {
+   "label": "Ring normalization",
+   "sub": "Proof automation for ring identities"
+  },
+  "fc93d2f227a9": {
+   "label": "Strip and root number facts",
+   "sub": "Supporting steps for the closed zero-window bound"
+  },
+  "fcb24162c161": {
+   "label": "Transferring the zero window",
+   "sub": "From the right half-plane bound to the full window"
+  },
+  "fcb5699e09e2": {
+   "label": "Window integral monotonicity",
+   "sub": "Derivative and monotone behavior of the window"
+  },
+  "fd91440f1eac": {
+   "label": "Prime sums, zero-free case",
+   "sub": "Smooth bound gives the thin bound"
+  },
+  "fea5bc41d395": {
+   "label": "Jensen count for zeros",
+   "sub": "Counting zeros in a disc right of the pole"
+  },
+  "fed8d43a9bc2": {
+   "label": "Zero density estimates"
+  },
+  "fedc4c776248": {
+   "label": "Floor and ceiling"
+  }
+ }
+}

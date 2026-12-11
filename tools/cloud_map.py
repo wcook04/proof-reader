@@ -37,6 +37,8 @@ For "why is this needed", each declaration also records the next declaration on 
 of uses from the main result (`toward`), so the browser can walk the chain without a search.
 
 cloud.json `regions`, one row per region, a region before the regions inside it; row 0 is the whole:
+  id        12 hex digits fixed by the kind and the names of the declarations inside; cloud/names.json
+            ({"names": {id: {"label", "sub"}}}) renames a region by it, except the edition's own names
   kind      whole | family | topic | result | shared | class   (named by the edition)
             module | branch | folder | mathlib                 (where the declarations were written)
             part                                               (derived; `how` says from what)
@@ -58,6 +60,7 @@ every leaf holds at least one declaration.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -147,6 +150,9 @@ def toward_main(uses: list[list[int]], main: int, seeds: list[int]) -> tuple[lis
 
 
 # ---------------------------------------------------------------- regions
+
+# Names the edition gives (families, topics, numbered results) and the map's own key names (shared, classes) are never renamed by cloud/names.json.
+KEEP_NAMES = ("whole", "family", "topic", "result", "shared", "class")
 
 class Region:
     __slots__ = ("key", "kind", "label", "sub", "parent", "children", "members", "tone", "r", "x", "y",
@@ -783,6 +789,8 @@ def build(folder: Path, edition: dict, portal: dict | None, out: Path) -> dict |
     if portal is None or not names_file.is_file():
         return None
     words = json.loads(names_file.read_text(encoding="utf-8"))
+    renames_file = folder / "cloud" / "names.json"
+    renames = json.loads(renames_file.read_text(encoding="utf-8"))["names"] if renames_file.is_file() else {}
     curated = json.loads((folder / "portal" / "labels.json").read_text(encoding="utf-8"))
     uses, seeds = full_uses(folder, edition, portal)
     nodes = portal["nodes"]
@@ -864,7 +872,7 @@ def build(folder: Path, edition: dict, portal: dict | None, out: Path) -> dict |
             fam = family_region[topic["family"]]
             topic_region = region(("topic", topic_id), "topic", topic["name"], None, fam, topic["index"], topic["index"])
             item = numbered.get(r["target"], {})
-            owner = region(("result", t), "result", rows[t]["result"], item.get("title") or rows[t].get("result_title"),
+            owner = region(("result", t), "result", rows[t]["result"], rows[t].get("result_title") or item.get("title"),
                            topic_region, topic["index"])
             node_tone[k] = topic["index"]
         else:
@@ -1072,8 +1080,14 @@ def build(folder: Path, edition: dict, portal: dict | None, out: Path) -> dict |
         counts = [sum(1 for k in members if cls[k] == c) for c in (AUTHOR, ARCHIVE, GEM)]
         results_here = sorted({rows[k]["result"] for k in members if "result" in rows[k]})
         # A label sits on the densest part of a region: the median of its members.
+        # A region's id is fixed by what it holds, so a name written for it in cloud/names.json
+        # survives a rebuild and lapses, rather than landing on the wrong cloud, when its members change.
+        rid = hashlib.sha1("\n".join([r.kind, *sorted(rows[k]["name"] for k in members)]).encode()).hexdigest()[:12]
+        named = renames.get(rid) if r.kind not in KEEP_NAMES else None
+        label, sub = (named["label"], named.get("sub")) if named else (r.label, r.sub)
         region_rows.append({
-            "kind": r.kind, "label": r.label, **({"sub": r.sub} if r.sub else {}),
+            "id": rid,
+            "kind": r.kind, "label": label, **({"sub": sub} if sub else {}),
             "parent": region_index[id(r.parent)] if r.parent is not None else -1,
             "depth": depth_of[id(r)],
             "children": [region_index[id(c)] for c in r.children],
