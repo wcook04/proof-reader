@@ -77,7 +77,7 @@ interface Props {
   onSubject(id: string): void;
   onHover(id: string | null): void;
   availableHeight: number;
-  onFitHeight(height: number): void;
+  onFitHeight(height: number, grow?: number): void;
 }
 
 export const MapPane = memo(function MapPane({ ref, edition, graph, subjects, autoOverview, pointed, held, position, label, onSubject, onHover, availableHeight, onFitHeight }: Props) {
@@ -172,7 +172,7 @@ export const MapPane = memo(function MapPane({ ref, edition, graph, subjects, au
 
   const folded = narrow && !unfolded;
   const switchHeight = narrow ? 34 : 0;
-  const reportFitHeight = useCallback((height: number) => onFitHeight(height + switchHeight), [onFitHeight, switchHeight]);
+  const reportFitHeight = useCallback((height: number, grow?: number) => onFitHeight(height + switchHeight, grow === undefined ? undefined : grow + switchHeight), [onFitHeight, switchHeight]);
   // A fitted map fills whatever room it has, so it asks for all the room the dock above it can
   // spare (as Lean Exposition's whole proof map fills its pane), not for the height of a drawing
   // fitted to the width. The dock keeps its least height and scrolls.

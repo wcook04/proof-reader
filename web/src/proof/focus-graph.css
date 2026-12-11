@@ -76,17 +76,18 @@
 .fg__arrow--hot { fill: var(--fg-accent); }
 .fg__hotline { fill: none; stroke: var(--fg-accent); stroke-width: 2.8; stroke-linecap: round; }
 
-.fg__side { position: relative; display: flex; flex-direction: column; gap: 6px; flex: none; }
+/* --fg-spread (FocusGraph's fill) opens the gaps between the cards of a column when there is height to spare; the headings stay with their first card. */
+.fg__side { position: relative; display: flex; flex-direction: column; gap: calc(6px + var(--fg-spread, 0px)); flex: none; }
 .fg__side[data-band="users"] { align-items: flex-end; }
 .fg__side[data-band="uses"] { align-items: flex-start; }
-.fg__sidehead { margin: 0 0 4px; font: 600 12px/1.3 var(--fg-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg-muted); }
+.fg__sidehead { margin: 0 0 calc(4px - var(--fg-spread, 0px)); font: 600 12px/1.3 var(--fg-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg-muted); }
 .fg__side > .fg__sidehead, .fg__centrehead { font-size: 13px; letter-spacing: normal; text-transform: none; color: var(--fg-ink); }
 .fg__sidehead span { margin-left: 4px; font-variant-numeric: tabular-nums; }
 .fg__side > .fg__sidehead span { color: var(--fg-muted); }
-.fg__centrehead { margin-bottom: -16px; }
-.fg__subjects { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 22px; flex: none; }
+.fg__centrehead { margin-bottom: calc(-16px - var(--fg-spread, 0px)); }
+.fg__subjects { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: calc(22px + var(--fg-spread, 0px)); flex: none; }
 .fg__subjects--many { box-sizing: border-box; padding: 8px 10px 12px; border: 1.5px solid color-mix(in srgb, var(--fg-accent) 55%, transparent); border-radius: 12px; }
-.fg__subjects--many .fg__sidehead { margin-bottom: -12px; color: var(--fg-ink); }
+.fg__subjects--many .fg__sidehead { margin-bottom: calc(-12px - var(--fg-spread, 0px)); color: var(--fg-ink); }
 .fg__subjects--many .fg__card.is-subject { padding: 6px 10px 7px 12px; }
 .fg__subjects--many .fg__card.is-subject .fg__title { font-size: 14px; }
 
@@ -162,7 +163,7 @@
 .fg__side[data-band="users"] .fg__members { align-items: flex-end; padding-right: 12px; border-right: 2px solid color-mix(in srgb, var(--fg-wire) 60%, transparent); margin-right: 8px; }
 .fg__side[data-band="uses"] .fg__members { align-items: flex-start; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--fg-wire) 60%, transparent); margin-left: 8px; }
 .fg__edge-note, .fg__none { margin: 0; font-size: 13px; color: var(--fg-muted); }
-.fg__subjects .fg__edge-note { margin-top: -12px; text-align: center; }
+.fg__subjects .fg__edge-note { margin-top: calc(-12px - var(--fg-spread, 0px)); text-align: center; }
 .fg__none { padding: 28px 0; font-size: 14px; }
 
 .fg__tools { position: absolute; right: 12px; bottom: 10px; z-index: 2; display: flex; gap: 1px; border: 1px solid var(--fg-edge); border-radius: 7px; overflow: hidden; background: var(--fg-card); box-shadow: 0 1px 6px rgb(0 0 0 / 0.12); height: max-content; }

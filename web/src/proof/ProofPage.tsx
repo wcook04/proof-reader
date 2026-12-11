@@ -5,7 +5,7 @@
 
 import { ModeToggle, type PaneMode } from "./ModeToggle";
 import type { PaneView } from "../app/history";
-import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 // The key changes when the layout does, so a layout saved under the old one does not apply.
 const KEY = "proof-reader-pane-5";
@@ -13,6 +13,8 @@ const KEY = "proof-reader-pane-5";
 const OPENING = 0.7;
 const GRAPH_MIN = 0.15;
 const MIN_LEAN_HEIGHT = 144;
+/** The most of the pane a drawing grows into from spare room, beyond the height it needs. */
+const GROW_MAX = 0.6;
 const GRAPH_MAX = 0.85;
 const pull = (value: number) => Math.max(GRAPH_MIN, Math.min(GRAPH_MAX, value));
 
@@ -52,7 +54,7 @@ interface Props {
   caption: ReactNode;
   /** One line under the Lean view: what is under the pointer. */
   reading: ReactNode;
-  graph(availableHeight: number, onFitHeight: (height: number) => void): ReactNode;
+  graph(availableHeight: number, onFitHeight: (height: number, grow?: number) => void): ReactNode;
   lean: ReactNode;
   leanOpen: boolean;
   /** No graph: the page is the Lean alone, with no toggle and no handle. */
@@ -75,12 +77,17 @@ export const ProofPage = memo(function ProofPage({ caption, reading, graph, lean
   const [dragging, setDragging] = useState(false);
   const [paneHeight, setPaneHeight] = useState(0);
   const [leanHeight, setLeanHeight] = useState<number>();
-  const [fitHeight, setFitHeight] = useState(0);
+  const [fit, setFit] = useState({ needs: 0, grow: 0 });
+  const fitHeight = fit.needs;
+  const setFitHeight = useCallback((needs: number, grow = needs) => setFit((was) => (was.needs === needs && was.grow === grow ? was : { needs, grow })), []);
   const dock = !plain && !leanOpen && !view;
   const availableHeight = layout.dock * paneHeight;
-  const graphLimit = Math.max(availableHeight, paneHeight - MIN_LEAN_HEIGHT);
+  // As in Lean Exposition's paired pane: the dock is no taller than its content and the drawing has
+  // the rest. A longer dock scrolls above a drawing that has the height it needs, down to the dock's
+  // least height, and grows from spare room (fit.grow, FocusGraph's FILL_MAX) up to GROW_MAX of the pane.
+  const graphLimit = paneHeight - Math.min(MIN_LEAN_HEIGHT, leanHeight ?? MIN_LEAN_HEIGHT);
   const share = !layout.dockManual && fitHeight > 0 && paneHeight > 0 && leanHeight !== undefined
-    ? Math.max(Math.min(fitHeight, graphLimit), Math.min(availableHeight, paneHeight - leanHeight)) / paneHeight
+    ? Math.min(graphLimit, Math.max(fitHeight, paneHeight - leanHeight, Math.min(fit.grow, GROW_MAX * paneHeight))) / paneHeight
     : layout.dock;
   useLayoutEffect(() => {
     const element = panes.current;
