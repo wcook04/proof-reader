@@ -24,7 +24,7 @@ import {
   ARCHIVE, AUTHOR, THEMES, buildScene, transposed, chainToMain, kindWord, moduleWords, nearest, nodeLabel, sourceUrl,
   type CloudData, type Scene,
 } from "./data";
-import { placeLabels, type LabelSpec } from "./labels";
+import { placeLabels, resetMeasures, type LabelSpec } from "./labels";
 import "./cloud.css";
 
 export interface CloudMapProps {
@@ -38,6 +38,9 @@ export interface CloudMapProps {
 }
 
 const MAX_ZOOM = 90; // relative to the whole-proof fit
+/** One collision pass for every name, in this order: the subject, Theorem 6.2 and Hypothesis 6.1,
+ * the other numbered results, regions, declarations (each tier's own score is added below 1e8). */
+const PRI = { focus: 1e9, main: 5e8, result: 3e8, region: 1e8 };
 const FLY_MS = 760;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const fmt = new Intl.NumberFormat("en-GB");
@@ -151,14 +154,16 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     fly(viewFor(regionBox(i)));
   }
 
-  function flyToNode(i: number, rel?: number) {
+  function flyToNode(i: number, rel?: number, wide = false) {
     const sc = sceneRef.current;
     if (!sc) return;
     const { x, y } = sc.data.nodes;
     const g = sc.data.nodes.group[i];
     const b = sc.data.regions[g].box;
     // Close enough that the declaration and its neighbours are named, never closer than its group.
-    const half = Math.max(16 * sc.spacing, Math.min(30 * sc.spacing, Math.max(b[2] - b[0], b[3] - b[1]) / 2));
+    let half = Math.max(16 * sc.spacing, Math.min(30 * sc.spacing, Math.max(b[2] - b[0], b[3] - b[1]) / 2));
+    // Opened on a subject from the Reader: one level further out, so its region is in view too.
+    if (wide) half = Math.max(half * 2, Math.max(b[2] - b[0], b[3] - b[1]) / 2 + 4 * sc.spacing);
     const target = viewFor({ x0: x[i] - half, y0: y[i] - half, x1: x[i] + half, y1: y[i] + half }, rel ?? MAX_ZOOM);
     fly(target);
   }
@@ -475,10 +480,13 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       if (r.kind === "mathlib" && s < 120) continue;
       specs.push({
         id: `r${i}`, kind: "region", tier, text: r.label, sub, x: sx, y: sy, anchor: "centre",
-        priority: (tier === "a" ? 9.2e6 : tier === "b" ? 2e6 : 1e6) + r.n - (neighbour ? 5e5 : 0) - (r.kind === "mathlib" ? 4e5 : 0),
+        priority: PRI.region + (tier === "a" ? 3e6 : tier === "b" ? 2e6 : 1e6) + r.n - (neighbour ? 5e5 : 0) - (r.kind === "mathlib" ? 4e5 : 0),
         tone: r.tone, region: i, faint: neighbour || !!lit,
       });
     }
+    // A region whose parts are named gives way to them: the trail and the parts say where it is.
+    const namedParents = new Set(specs.map((sp) => regions[sp.region!].parent));
+    for (let q = specs.length - 1; q >= 0; q--) if (namedParents.has(specs[q].region!)) specs.splice(q, 1);
     // At most ten small regions are named at once, the largest; the rest are named while the
     // pointer is over one of their declarations.
     const under = new Set(hoverRef.current >= 0 ? sc.chain[hoverRef.current] : []);
@@ -494,8 +502,8 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     const namedHeads = new Set(specs.map((sp) => (sp.region !== undefined ? regions[sp.region].head : undefined)).filter((h) => h !== undefined));
     for (const key of Object.keys(sc.data.nodes.result)) {
       const i = +key;
-      if (namedHeads.has(i) && i !== sc.data.main && i !== sc.data.open) continue;
-      const always = i === sc.data.main || i === sc.data.open;
+      if (namedHeads.has(i) && i !== sc.data.main && i !== sc.data.open && i !== selectedRef.current) continue;
+      const always = i === sc.data.main || i === sc.data.open || i === selectedRef.current;
       if (!always && (now.length < 2 ? z < 1.7 : !sc.chain[i].includes(here))) continue;
       const sx = t.applyX(x[i]), sy = t.applyY(y[i]);
       if (sx < -10 || sx > width + 10 || sy < -10 || sy > height + 10) continue;
@@ -503,7 +511,8 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
       const words = i === sc.data.open ? "The open premise" : res.title;
       specs.push({
         id: `n${i}`, kind: "result", tier: "r", text: res.label, sub: words, x: sx + resultR + 7, y: sy, anchor: "left", r: resultR + 3,
-        priority: (i === sc.data.main ? 9.5e6 : always ? 9e6 : 5e6) + (sc.data.nodes.cites[i] ?? 0), node: i, open: i === sc.data.open,
+        priority: (i === selectedRef.current ? PRI.focus : i === sc.data.main ? PRI.main + 1 : always ? PRI.main : PRI.result) + (sc.data.nodes.cites[i] ?? 0),
+        node: i, open: i === sc.data.open,
         dim: !!lit && !lit[i],
       });
     }
@@ -522,7 +531,7 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
         cand.push(i);
       }
       const onChain = new Set(chainNow ?? []);
-      const score = (i: number) => (onChain.has(i) ? 8e6 : 0) + (lit && lit[i] ? 4e5 : 0) + (sc.data.nodes.title[i] ? 2e5 : 0) + (sc.data.nodes.cls[i] === AUTHOR ? 1e5 : 0) + sc.data.nodes.cites[i];
+      const score = (i: number) => (i === selectedRef.current ? PRI.focus : 0) + (onChain.has(i) ? 8e6 : 0) + (lit && lit[i] ? 4e5 : 0) + (sc.data.nodes.title[i] ? 2e5 : 0) + (sc.data.nodes.cls[i] === AUTHOR ? 1e5 : 0) + sc.data.nodes.cites[i];
       cand.sort((a, b) => score(b) - score(a));
       for (const i of cand.slice(0, 300)) {
         const lab = nodeLabel(sc.data, i);
@@ -582,6 +591,20 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     for (const [id, el] of labelEls.current) {
       if (!seen.has(id) && el.classList.contains("is-on")) el.classList.remove("is-on");
     }
+    // The placement measured text on a canvas; check it against the type as set. In order of
+    // importance, a name that crosses the map's edge or touches a name already kept is hidden.
+    const kept: DOMRect[] = [];
+    const frame = layer.getBoundingClientRect();
+    for (const p of placed) {
+      const el = labelEls.current.get(p.spec.id)!;
+      const b = el.getBoundingClientRect();
+      const out = b.left < frame.left || b.top < frame.top || b.right > frame.right || b.bottom > frame.bottom;
+      const hit = out || kept.some((o) => b.left < o.right + 2 && b.right > o.left - 2 && b.top < o.bottom + 1 && b.bottom > o.top - 1);
+      if (hit) {
+        el.classList.remove("is-on");
+        seen.delete(p.spec.id);
+      } else kept.push(b);
+    }
     // The tip for a hovered declaration that is not already named.
     const tip = tipRef.current;
     const hov = hoverRef.current;
@@ -607,12 +630,12 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
   }
 
   // ---- choosing
-  function choose(i: number, flyTo: boolean) {
+  function choose(i: number, flyTo: boolean, wide = false) {
     setSelected(i);
     selectedRef.current = i;
     setPathOn(false);
     pathRef.current = null;
-    if (flyTo) requestAnimationFrame(() => flyToNode(i));
+    if (flyTo) requestAnimationFrame(() => flyToNode(i, undefined, wide));
     schedule();
   }
 
@@ -724,9 +747,16 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
     resize();
-    document.fonts?.ready.then(() => schedule());
+    // Names are measured with their webfonts; when a face arrives, measure again.
+    const refit = () => {
+      resetMeasures();
+      schedule();
+    };
+    document.fonts?.ready.then(refit);
+    document.fonts?.addEventListener?.("loadingdone", refit);
     return () => {
       ro.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", refit);
       wrap.removeEventListener("wheel", onWheel);
       wrap.removeEventListener("pointerdown", stopFlight, { capture: true });
       wrap.removeEventListener("touchstart", stopFlight, { capture: true });
@@ -859,7 +889,7 @@ export function CloudMap(props: CloudMapProps): JSX.Element {
     if (!scene || !focus) return;
     const i = scene.data.nodes.name.indexOf(focus);
     if (i < 0) return;
-    const id = requestAnimationFrame(() => choose(i, true));
+    const id = requestAnimationFrame(() => choose(i, true, true));
     return () => cancelAnimationFrame(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, focus]);

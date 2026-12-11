@@ -65,7 +65,10 @@ function width(text: string, font: string): number {
     if (!ctx) ctx = document.createElement("canvas").getContext("2d");
     ctx!.font = font;
     w = ctx!.measureText(text).width;
-    widths.set(k, w);
+    // A face still loading measures as its fallback: ask for it, and keep no such width.
+    const ready = !document.fonts || document.fonts.check(font, text);
+    if (ready) widths.set(k, w);
+    else void document.fonts.load(font, text);
   }
   return w;
 }
@@ -107,7 +110,7 @@ export function placeLabels(specs: LabelSpec[], vw: number, vh: number, reserved
     const sub = spec.sub ? lines(spec.sub, f.subFont, maxW) : { n: 0, w: 0 };
     const w = Math.ceil(Math.max(main.w, sub.w)) + 2;
     const h = main.n * f.line + sub.n * f.subLine;
-    const pad = spec.tier === "a" || spec.tier === "b" ? 8 : spec.tier === "m" ? 10 : 4;
+    const pad = spec.tier === "a" || spec.tier === "b" ? 8 : spec.tier === "m" ? 10 : spec.tier === "r" ? 7 : 4;
     // Where the name may go, in order of preference.
     const spots: [number, number][] = [];
     if (spec.anchor === "centre") {
