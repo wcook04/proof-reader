@@ -195,20 +195,26 @@ export interface Scene {
   grey: Record<"light" | "dark", { fill: string; ring: string | null }[]>;
 }
 
-/** A cloud's colours, each already mixed with the ground so nested clouds stay opaque and cheap. */
+/** A cloud's colours, each already mixed with the ground so nested clouds stay opaque and cheap.
+ *  After the Plectis atlas universe map: a region is a flat tint of the ground edged by a hairline,
+ *  a heavier edge when pointed at; parts of one cloud alternate three tints of its topic colour so
+ *  neighbours read apart. */
 export interface RegionPaint {
   /** The focused cloud's own field. */
   focus: string;
-  /** A sub-cloud of the focused cloud. */
-  soft: string;
-  /** A sub-cloud's own parts, a step deeper in tone. */
-  inner: string;
-  /** A sub-cloud under the pointer. */
-  hot: string;
-  /** The crisp outline. */
+  /** Its crisp outline. */
   edge: string;
-  /** Outside the focus: desaturated. */
+  /** A part of the focused cloud: three tints, so neighbouring parts differ. */
+  shade: [string, string, string];
+  /** A part's hairline edge. */
+  line: string;
+  /** A part under the pointer. */
+  hot: string;
+  /** A part's own parts: a hairline only. */
+  inner: string;
+  /** Around the focus: a flat slice of the ground, edged by a hairline. */
   grey: string;
+  greyLine: string;
   greyHot: string;
   greyEdge: string;
 }
@@ -395,14 +401,18 @@ export function buildScene(data: CloudData): Scene {
     regions.forEach((_, i) => {
       const base = toneOf[i] >= 0 ? parseOklch(data.topics[toneOf[i]][theme]) : th.neutral;
       paint[theme].push({
-        focus: css(mix(base, g, dark ? 0.9 : 0.92)),
-        soft: css(mix(base, g, dark ? 0.82 : 0.86)),
-        inner: css(mix(base, g, dark ? 0.77 : 0.82)),
-        hot: css(mix(base, g, dark ? 0.7 : 0.76)),
-        edge: css(mix(base, g, dark ? 0.35 : 0.3)),
-        grey: css(mix(th.neutral, g, dark ? 0.94 : 0.93)),
-        greyHot: css(mix(th.neutral, g, dark ? 0.86 : 0.85)),
-        greyEdge: css(mix(th.neutral, g, 0.5)),
+        focus: css(mix(base, g, dark ? 0.9 : 0.935)),
+        edge: css(mix(base, g, dark ? 0.3 : 0.28)),
+        shade: dark
+          ? [css(mix(base, g, 0.76)), css(mix(base, g, 0.82)), css(mix(base, g, 0.71))]
+          : [css(mix(base, g, 0.83)), css(mix(base, g, 0.875)), css(mix(base, g, 0.79))],
+        line: css(mix(base, g, dark ? 0.5 : 0.55)),
+        hot: css(mix(base, g, dark ? 0.64 : 0.72)),
+        inner: css(mix(base, g, dark ? 0.6 : 0.66)),
+        grey: css(mix(th.neutral, g, dark ? 0.935 : 0.94)),
+        greyLine: css(mix(th.neutral, g, dark ? 0.82 : 0.8)),
+        greyHot: css(mix(th.neutral, g, dark ? 0.87 : 0.88)),
+        greyEdge: css(mix(th.neutral, g, 0.45)),
       });
     });
   }
